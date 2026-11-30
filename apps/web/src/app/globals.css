@@ -1,0 +1,21 @@
+@import "../../../../design/tokens/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--color-ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(15, 122, 92, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(20, 23, 26, 0.06), transparent 50%),
+    var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--fontSize-body);
+  line-height: 1.5;
+}
