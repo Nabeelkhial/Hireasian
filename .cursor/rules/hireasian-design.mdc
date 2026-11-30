@@ -1,0 +1,31 @@
+---
+description: HireAsian UI must match the design handoff in design/. Use for any frontend screen, component, style or copy work.
+alwaysApply: true
+---
+
+# HireAsian design rules
+
+The design source of truth lives in `design/` (this handoff folder). Before building or changing any screen:
+
+1. Find the screen in `design/inventory.json`, open its screenshot in `design/screenshots/<area>/` and its source in `design/screens/<area>/<Name>.dc.html`.
+2. Match the source exactly: spacing, sizes, radii, colors, font weights, copy and order of elements. Inline styles in the source are the real values.
+3. Read the behaviour for that area in `design/handoff.md` (swipe rules, onboarding validation, paywall, AI ranking, edge cases).
+
+Always:
+- Use tokens from `design/tokens/` (CSS variables or the Tailwind preset). Never hard-code hex values.
+- Headings and numbers use Space Grotesk; everything else uses Inter. No text below 12px.
+- Design frame is 390 × 844. Side margin 24px, 8px spacing grid, 44px minimum touch targets.
+- Every swipe gesture has a button that does the same thing.
+- Every data screen has loading, empty, error and retry states (see the `2-edge-cases` screens).
+- Disabled primary buttons say what is missing ("Add a valid email to continue").
+- Respect `prefers-reduced-motion`: turn animations off.
+- Use real `<button>`, `<a>`, `<label>` elements and the ARIA roles listed in the spec.
+- Children of a scrolling flex column get `flex-shrink: 0`.
+
+Never:
+- Show a match score as a chance of getting hired.
+- Auto-answer right-to-work questions or infer them.
+- Mark an application as Applied without user confirmation or a confirmation email.
+- Use name, photo, age, gender, ethnicity, religion or nationality in ranking.
+- Build the `6-agent-marketplace-later` screens unless asked.
+- Hard-code "US$9.99": use the app store's localized price string.

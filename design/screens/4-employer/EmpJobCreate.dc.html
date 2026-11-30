@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create job</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.fill{animation:fill .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:bottom;animation:grow .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.tap{transition:transform .15s ease,background .15s ease}.tap:active{transform:scale(.97)}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk{background:linear-gradient(90deg,#E8E4DB 0%,#F3F0EA 50%,#E8E4DB 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(180deg)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@keyframes pi{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.pop-in{animation:pi .6s cubic-bezier(.2,.9,.3,1.3) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column"><header style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px"><a href="EmpDashboard.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #FFFFFF; border: 1px solid #DCD7CC; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; flex: 1; text-align: center; font-size: 16px; font-weight: 600">New job</h1><span style="width: 44px; flex: none"></span></header><main style="flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px"><div class="up" style="animation-delay: 0.00s"><div style="display: flex; flex-direction: column; gap: 8px"><label for="f12" style="font-size: 14px; font-weight: 600">Describe the role in your words</label><textarea id="f12" rows="4" placeholder="" style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif; color: #14171A; padding: 14px 16px; line-height: 1.5; resize: none">We need a senior PM to own checkout and payouts for merchants in SG and MY. Payments experience a must. Hybrid in Singapore.</textarea></div></div><div class="up" style="animation-delay: 0.07s"><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: space-between; align-items: center"><h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6168">AI turned that into</h3></div><div style="border-radius: 20px; background: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 12px"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 14px"><div><div style="font-size: 12px; color: #5B6168">Title</div><div style="font-weight: 600">Senior Product Manager</div></div><div><div style="font-size: 12px; color: #5B6168">Seniority</div><div style="font-weight: 600">Senior · 5+ years</div></div><div><div style="font-size: 12px; color: #5B6168">Location</div><div style="font-weight: 600">Singapore · Hybrid</div></div><div><div style="font-size: 12px; color: #5B6168">Type</div><div style="font-weight: 600">Full-time</div></div></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5C45; white-space: nowrap">Payments</span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5C45; white-space: nowrap">Roadmaps</span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5C45; white-space: nowrap">SQL</span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5C45; white-space: nowrap">Stakeholders</span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EDEAE3; color: #3A3F45; white-space: nowrap">Lending (nice to have)</span></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBF1DC; color: #7A4F00; white-space: nowrap">AI draft. Check it</span></div></div></div></div><div class="up" style="animation-delay: 0.14s"><div style="display: flex; flex-direction: column; gap: 8px"><label for="f13" style="font-size: 14px; font-weight: 600">Monthly salary range (SGD)</label><input id="f13" type="text" value="9,000 – 12,000" placeholder="" style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif; color: #14171A; height: 52px; padding: 0 16px"><span style="font-size: 12px; color: #5B6168">Required. Jobs with a salary range get more applicants.</span></div></div><div class="up" style="animation-delay: 0.21s"><div style="padding: 14px 16px; border-radius: 14px; background: #E3F1EC; color: #0B5C45; font-size: 13px; line-height: 1.5; display: flex; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>We remove requirements about age, gender, race, religion, or marital status before a job goes live.</span></div></div></main><footer style="padding: 16px 24px 32px; border-top: 1px solid #E3DFD6; display: flex; flex-direction: column; gap: 8px"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><a href="EmpDashboard.dc.html" class="tap" style="height: 56px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none">Save draft</a><a href="EmpJobManage.dc.html" class="tap" style="height: 56px; border-radius: 14px; background: #0F7A5C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; text-decoration: none">Preview and post</a></div></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

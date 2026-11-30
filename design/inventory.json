@@ -1,0 +1,704 @@
+[
+ {
+  "name": "Main",
+  "title": "Brand: logo, color, type",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 1200,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "Onboarding",
+  "title": "1 Onboarding",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Discover",
+  "title": "2 Discover (drag the card)",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Job",
+  "title": "3 Job details",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Apply",
+  "title": "4 Prepare application",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Tracker",
+  "title": "5 Applications tracker",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Copilot",
+  "title": "6 AI Career",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "Profile",
+  "title": "7 Profile",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": true
+ },
+ {
+  "name": "TabBar",
+  "title": "Tab bar component",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 84,
+  "interactive": false
+ },
+ {
+  "name": "CSaved",
+  "title": "Saved jobs",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CAppPreview",
+  "title": "Application preview",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CSubmitStatus",
+  "title": "Submission status",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CAppDetail",
+  "title": "Application detail",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CMock",
+  "title": "Mock interview",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CResumes",
+  "title": "Resume manager",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CNotifications",
+  "title": "Notifications",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CSubscription",
+  "title": "Subscription",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CSettings",
+  "title": "Settings",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubLanding",
+  "title": "Landing",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubProduct",
+  "title": "Product overview",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubTalent",
+  "title": "Human talent overview",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubAgents",
+  "title": "AI agent marketplace overview",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubPricing",
+  "title": "Pricing",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubLogin",
+  "title": "Log in",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "PubSignup",
+  "title": "Sign up",
+  "page": "Public site",
+  "area": "3-public-site",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpOnboard",
+  "title": "Employer onboarding",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpCompany",
+  "title": "Company profile",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpDashboard",
+  "title": "Employer dashboard",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpJobCreate",
+  "title": "Job creation",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpJobManage",
+  "title": "Job detail management",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpTalent",
+  "title": "Candidate discovery",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpCandidate",
+  "title": "Candidate profile",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpShortlist",
+  "title": "Shortlist",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpPipeline",
+  "title": "Pipeline",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpSchedule",
+  "title": "Interview scheduling",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpMessages",
+  "title": "Messages",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpTeam",
+  "title": "Team management",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgDiscover",
+  "title": "Agent discovery",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgDetail",
+  "title": "Agent details",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgCompare",
+  "title": "Agent comparison",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgCapability",
+  "title": "Agent capability profile",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgDemo",
+  "title": "Agent demonstration",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgRequest",
+  "title": "Agent request",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgTrial",
+  "title": "Agent trial",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgProcure",
+  "title": "Agent procurement",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgDeploy",
+  "title": "Agent deployment",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AgPerformance",
+  "title": "Agent performance",
+  "page": "AI agent marketplace",
+  "area": "6-agent-marketplace-later",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmDash",
+  "title": "Admin dashboard",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmUsers",
+  "title": "Users",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmJobs",
+  "title": "Jobs moderation",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmEmployers",
+  "title": "Employers",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmAgents",
+  "title": "Agent listings",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmReports",
+  "title": "Reports",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmAbuse",
+  "title": "Abuse",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmHealth",
+  "title": "System health",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmAIQuality",
+  "title": "AI quality",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "AdmIntegrations",
+  "title": "Integrations",
+  "page": "Admin",
+  "area": "5-admin",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CPaywall",
+  "title": "Paywall",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "CPurchased",
+  "title": "Purchase success",
+  "page": "Candidate app",
+  "area": "1-candidate",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "EmpRankFeedback",
+  "title": "Ranking feedback",
+  "page": "Employer",
+  "area": "4-employer",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SDiscoverLoading",
+  "title": "Discover loading",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SOffline",
+  "title": "Offline",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SResumeTooBig",
+  "title": "Resume too large",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SResumeUnreadable",
+  "title": "Resume unreadable",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SResumePartial",
+  "title": "Resume partly read",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SJobClosed",
+  "title": "Job closed",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SScamWarning",
+  "title": "Scam warning",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SAIFailed",
+  "title": "AI tailoring failed",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SSubmitUnconfirmed",
+  "title": "Submission not confirmed",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SSessionExpired",
+  "title": "Session expired",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SPaymentFailed",
+  "title": "Payment failed",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SSavedEmpty",
+  "title": "Saved empty",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "STrackerEmpty",
+  "title": "Tracker empty",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SNotifEmpty",
+  "title": "Notifications empty",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SNotifPermission",
+  "title": "Notification permission",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SDeleteAccount",
+  "title": "Delete account",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SEmpVerifyPending",
+  "title": "Employer verification pending",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ },
+ {
+  "name": "SEmpNoMatches",
+  "title": "Employer no matches",
+  "page": "Edge cases and states",
+  "area": "2-edge-cases",
+  "w": 390,
+  "h": 844,
+  "interactive": false
+ }
+]

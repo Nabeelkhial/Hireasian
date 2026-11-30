@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prepare application</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+input:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 16px">
+    <a href="Job.dc.html" aria-label="Back to job" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DCD7CC; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Senior PM, Payments</div><div style="font-size: 12px; color: #5B6168">Kopi Pay · via company site</div></div>
+  </header>
+  <main style="flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+    <div class="up" role="radiogroup" aria-label="Application mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: #E8E4DB; gap: 4px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+        <button onClick="{{m.pick}}" role="radio" aria-checked="{{m.on}}" style="height: 40px; border: 0; border-radius: 10px; background: {{m.bg}}; color: #14171A; font: 600 13px Inter, sans-serif; cursor: pointer; box-shadow: {{m.sh}}; transition: background .2s">{{m.label}}</button>
+      </sc-for>
+    </div>
+
+    <a href="CPaywall.dc.html" class="up" style="margin-top: -12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; text-decoration: none; color: #5B6168"><span>2 of 3 free tailored applications left this month</span><span style="font-weight: 600; color: #0F7A5C">Get unlimited</span></a>
+
+    <section class="up d1" style="padding: 20px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Resume: Payments PM v3</h2><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FBF1DC; color: #7A4F00">AI-tailored</span></div>
+      <sc-for list="{{changes}}" as="c" hint-placeholder-count="3">
+        <div style="display: flex; gap: 12px; font-size: 14px; line-height: 1.45">
+          <span style="width: 24px; height: 24px; flex: none; border-radius: 12px; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">{{c.mark}}</span>
+          <span>{{c.text}}</span>
+        </div>
+      </sc-for>
+      <a href="Profile.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">Compare with original</a>
+    </section>
+
+    <section class="up d2" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6168">Employer questions</h2>
+      <div style="padding: 20px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 14px; color: #5B6168">Notice period</div>
+        <div style="font-size: 15px; font-weight: 500">1 month <span style="font-size: 12px; color: #0B5C45; font-weight: 600">· from your profile</span></div>
+      </div>
+      <div style="padding: 20px; border-radius: 20px; background: #FFFFFF; border: 2px solid {{qBorder}}; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s">
+        <label for="auth" style="font-size: 14px; font-weight: 600">Are you allowed to work in Singapore?</label>
+        <div style="font-size: 13px; color: #5B6168">We never guess this. Only you can answer.</div>
+        <div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px" id="auth">
+          <sc-for list="{{answers}}" as="a" hint-placeholder-count="3">
+            <button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="height: 44px; border-radius: 12px; border: 1px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font: 500 13px Inter, sans-serif; cursor: pointer; transition: all .2s">{{a.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section class="up d3" style="padding: 20px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Cover letter</h2><span style="font-size: 12px; color: #5B6168">142 words</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3A3F45">I led checkout at a regional wallet for three years, cutting failed card payments from 4.1% to 2.6%. Kopi Pay's move into merchant payouts is the problem I most want to work on next...</p>
+    </section>
+  </main>
+  <footer style="padding: 16px 24px 32px; border-top: 1px solid #E3DFD6; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+      <a href="CAppPreview.dc.html" class="up" style="height: 56px; border-radius: 14px; background: #0F7A5C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none">Preview application</a>
+    </sc-if>
+    <sc-if value="{{notReady}}" hint-placeholder-val="{{ true }}">
+      <button disabled style="height: 56px; border-radius: 14px; border: 0; background: #DCD7CC; color: #5B6168; font: 600 16px Inter, sans-serif">Answer 1 question to continue</button>
+    </sc-if>
+    <p style="margin: 0; font-size: 12px; color: #5B6168; text-align: center">We mark it Applied only after you confirm or the employer replies.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'AI-tailored', auth: null }; }
+  renderVals() {
+    const { mode, auth } = this.state;
+    const c = (mark, text, kind) => ({ mark, text, bg: kind === 'add' ? '#E3F1EC' : '#FBE7E2', fg: kind === 'add' ? '#0B5C45' : '#9A3A24' });
+    return {
+      modes: ['Quick', 'AI-tailored', 'Review all'].map((label) => ({ label, on: String(mode === label), bg: mode === label ? '#FFFFFF' : 'transparent', sh: mode === label ? '0 1px 3px rgba(20,23,26,.12)' : 'none', pick: () => this.setState({ mode: label }) })),
+      changes: [c('↑', 'Moved payments work to the top. It matches 4 of their requirements.', 'add'), c('+', 'Added "A/B testing" from your Kopi Pay role notes.', 'add'), c('−', 'Removed "led a 20-person team". Your profile says 8. Fix your profile if 20 is right.', 'cut')],
+      answers: ['Yes, citizen or PR', 'Yes, with a pass', 'No, need sponsor'].map((label) => ({ label, on: String(auth === label), bg: auth === label ? '#14171A' : '#FFFFFF', fg: auth === label ? '#FFFFFF' : '#14171A', border: auth === label ? '#14171A' : '#DCD7CC', pick: () => this.setState({ auth: label }) })),
+      qBorder: auth ? '#FFFFFF' : '#E7B9AC', ready: !!auth, notReady: !auth
+    };
+  }
+}
+</script>
+</body>
+</html>

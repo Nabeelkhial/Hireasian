@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment failed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.fill{animation:fill .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:bottom;animation:grow .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.tap{transition:transform .15s ease,background .15s ease}.tap:active{transform:scale(.97)}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk{background:linear-gradient(90deg,#E8E4DB 0%,#F3F0EA 50%,#E8E4DB 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(180deg)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@keyframes pi{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.pop-in{animation:pi .6s cubic-bezier(.2,.9,.3,1.3) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column"><header style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px"><a href="CSettings.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #FFFFFF; border: 1px solid #DCD7CC; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin: 0; flex: 1; text-align: center; font-size: 16px; font-weight: 600">Subscription</h1><span style="width: 44px; flex: none"></span></header><main style="flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px"><div class="up" style="animation-delay: 0.00s"><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 32px 8px 8px"><span class="pop-in" style="width: 72px; height: 72px; border-radius: 36px; background: #FBE7E2; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9A3A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"></path></svg></span><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 600">Your payment didn&#x27;t go through</h2><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5B6168; max-width: 300px">Plus is paused. Update your payment method in the App Store or Google Play to keep it at US$9.99 a month.</p></div></div><div class="up" style="animation-delay: 0.07s"><div style="padding: 14px 16px; border-radius: 14px; background: #E3F1EC; color: #0B5C45; font-size: 13px; line-height: 1.5; display: flex; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>Your saved jobs, applications and resumes are safe. Free features keep working.</span></div></div></main><footer style="padding: 16px 24px 32px; border-top: 1px solid #E3DFD6; display: flex; flex-direction: column; gap: 8px"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><a href="CSettings.dc.html" class="tap" style="height: 56px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none">Stay on Free</a><a href="CSubscription.dc.html" class="tap" style="height: 56px; border-radius: 14px; background: #0F7A5C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; text-decoration: none">Update payment</a></div></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

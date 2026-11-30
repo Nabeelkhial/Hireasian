@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Discover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.act{transition:transform .15s ease}.act:active{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#14171A"></rect><rect x="17" y="30" width="9" height="20" rx="4.5" fill="#F6F4EF"></rect><rect x="38" y="14" width="9" height="36" rx="4.5" fill="#F6F4EF"></rect><rect x="21" y="33" width="22" height="8" rx="4" fill="#F6F4EF"></rect><circle cx="21.5" cy="21" r="5" fill="#3FBF93"></circle></svg>
+    <h1 style="margin: 0; flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.03em">Discover</h1>
+    <a href="CNotifications.dc.html" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DCD7CC; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg></a>
+    <a href="Profile.dc.html" aria-label="Edit preferences" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DCD7CC; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></a>
+  </header>
+  <div style="height: 40px; padding: 0 24px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6168">
+    <span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DCD7CC">Remote or hybrid</span>
+    <span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DCD7CC">Singapore +2</span>
+    <span style="margin-left: auto; font-weight: 600; color: #14171A">{{left}} left</span>
+  </div>
+
+  <div style="flex: 1; position: relative; margin: 8px 24px 0">
+    <sc-if value="{{hasCard}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; transform: translateY(16px) scale(.92); border-radius: 24px; background: #E8E4DB"></div>
+      <div aria-hidden="true" style="position: absolute; inset: 0; transform: translateY(8px) scale(.96); border-radius: 24px; background: #EFEBE3; border: 1px solid #DCD7CC"></div>
+      <article onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; inset: 0; box-sizing: border-box; padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(20,23,26,.06), 0 12px 32px rgba(20,23,26,.10); display: flex; flex-direction: column; gap: 16px; touch-action: none; user-select: none; cursor: grab; transform: {{tf}}; transition: {{tr}}">
+        <div style="position: absolute; top: 24px; right: 24px; padding: 6px 12px; border-radius: 8px; border: 2px solid #0F7A5C; color: #0F7A5C; font-weight: 700; font-size: 13px; letter-spacing: .06em; opacity: {{yesO}}">INTERESTED</div>
+        <div style="position: absolute; top: 24px; right: 24px; padding: 6px 12px; border-radius: 8px; border: 2px solid #B4432B; color: #B4432B; font-weight: 700; font-size: 13px; letter-spacing: .06em; opacity: {{noO}}">PASS</div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: {{job.logoBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">{{job.initials}}</div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{job.company}}</span><span style="font-size: 12px; color: #5B6168">{{job.fresh}}</span></div>
+        </div>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">{{job.title}}</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; font-size: 14px">
+          <div><div style="font-size: 12px; color: #5B6168">Salary</div><div style="font-weight: 600">{{job.salary}}</div></div>
+          <div><div style="font-size: 12px; color: #5B6168">Location</div><div style="font-weight: 600">{{job.where}}</div></div>
+          <div><div style="font-size: 12px; color: #5B6168">Type</div><div style="font-weight: 600">{{job.type}}</div></div>
+          <div><div style="font-size: 12px; color: #5B6168">Apply via</div><div style="font-weight: 600">{{job.via}}</div></div>
+        </div>
+        <div style="margin-top: auto; padding: 16px; border-radius: 16px; background: #F6F4EF; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #0F7A5C">{{job.score}}</span><span style="font-size: 13px; color: #5B6168">/100 fit with your profile</span></div>
+          <sc-for list="{{job.why}}" as="w" hint-placeholder-count="2"><div style="font-size: 14px; display: flex; gap: 8px"><span style="color: #0F7A5C; font-weight: 700">+</span>{{w}}</div></sc-for>
+          <div style="font-size: 14px; display: flex; gap: 8px; color: #9A3A24"><span style="font-weight: 700">−</span>{{job.gap}}</div>
+          <a href="Job.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none; margin-top: 4px">See full details and reasons</a>
+        </div>
+      </article>
+    </sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="up" style="position: absolute; inset: 0; border-radius: 24px; border: 2px dashed #DCD7CC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">You're caught up</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">New matches arrive each morning. Widen your filters to see more now.</p>
+        <button onClick="{{reset}}" style="height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: #14171A; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Start over</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="height: 112px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 0 48px; position: relative">
+    <button class="act" onClick="{{pass}}" aria-label="Pass" style="width: 64px; height: 64px; border-radius: 32px; border: 1px solid #DCD7CC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4432B" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="act" onClick="{{prio}}" aria-label="Priority save" style="width: 52px; height: 52px; border-radius: 26px; border: 1px solid #DCD7CC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
+    <button class="act" onClick="{{yes}}" aria-label="Interested" style="width: 64px; height: 64px; border-radius: 32px; border: 0; background: #0F7A5C; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></button>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div class="up" role="status" style="position: absolute; left: 24px; right: 24px; top: -8px; height: 40px; padding: 0 8px 0 16px; border-radius: 12px; background: #14171A; color: #FFFFFF; display: flex; align-items: center; font-size: 14px">
+        <span style="flex: 1">{{toast}}</span><button onClick="{{undo}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #3FBF93; font: 600 14px Inter, sans-serif; cursor: pointer">Undo</button>
+      </div>
+    </sc-if>
+  </div>
+  <dc-import name="TabBar" active="discover" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, dx: 0, dy: 0, drag: false, fly: null, enter: false, toast: '' }; this.jobs = [
+    { title: 'Senior Product Manager, Payments', company: 'Kopi Pay', initials: 'KP', logoBg: '#14171A', fresh: 'Posted 2 days ago · 41 applicants', salary: 'SGD 9–12k / mo', where: 'Singapore · Hybrid', type: 'Full-time · Senior', via: 'Company site', score: 86, why: ['7 of 9 required skills found', 'Salary and hybrid setup match'], gap: 'Lending experience preferred, not found' },
+    { title: 'Product Lead, Growth', company: 'Lumen Health', initials: 'LH', logoBg: '#1F4FD1', fresh: 'Posted 5 days ago · 120 applicants', salary: 'MYR 22–28k / mo', where: 'Kuala Lumpur · Remote', type: 'Full-time · Lead', via: 'Quick apply', score: 78, why: ['6 years matches the 5+ asked', 'Remote matches your preference'], gap: 'Healthcare background preferred' },
+    { title: 'Product Manager, Platform', company: 'Sora Logistics', initials: 'SL', logoBg: '#B4432B', fresh: 'Posted today · 8 applicants', salary: 'IDR 45–60M / mo', where: 'Jakarta · On-site', type: 'Full-time · Mid-senior', via: 'Company site', score: 71, why: ['APIs and SQL both on your profile', 'Logistics domain fits past work'], gap: 'Bahasa Indonesia required, not on profile' }
+  ]; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  decide(dir) {
+    if (this.state.fly || this.state.i >= this.jobs.length) return;
+    const msg = { left: 'Passed', right: 'Saved as interested', up: 'Priority saved' }[dir];
+    this.setState({ fly: dir, drag: false });
+    this.t = setTimeout(() => {
+      this.setState({ i: this.state.i + 1, fly: null, dx: 0, dy: 0, enter: true, toast: msg });
+      requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ enter: false })));
+    }, 320);
+  }
+  renderVals() {
+    const { i, dx, dy, drag, fly, enter, toast } = this.state;
+    const job = this.jobs[Math.min(i, this.jobs.length - 1)];
+    let tf = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+    if (fly === 'right') tf = 'translate(520px, -40px) rotate(22deg)';
+    if (fly === 'left') tf = 'translate(-520px, -40px) rotate(-22deg)';
+    if (fly === 'up') tf = 'translate(0, -900px) scale(.9)';
+    if (enter) tf = 'translateY(8px) scale(.96)';
+    const tr = drag || enter ? 'none' : (fly ? 'transform .32s cubic-bezier(.4,0,1,1)' : 'transform .45s cubic-bezier(.2,.9,.3,1.25)');
+    return {
+      job, tf, tr, hasCard: i < this.jobs.length, empty: i >= this.jobs.length, left: Math.max(0, this.jobs.length - i),
+      yesO: fly === 'right' ? 1 : Math.min(1, Math.max(0, dx / 100)), noO: fly === 'left' ? 1 : Math.min(1, Math.max(0, -dx / 100)), toast,
+      down: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.sx = e.clientX; this.sy = e.clientY; this.setState({ drag: true, toast: '' }); },
+      move: (e) => { if (this.state.drag) this.setState({ dx: e.clientX - this.sx, dy: e.clientY - this.sy }); },
+      up: () => { const { dx, dy } = this.state; if (dx > 110) this.decide('right'); else if (dx < -110) this.decide('left'); else if (dy < -130) this.decide('up'); else this.setState({ drag: false, dx: 0, dy: 0 }); },
+      pass: () => this.decide('left'), yes: () => this.decide('right'), prio: () => this.decide('up'),
+      undo: () => this.setState({ i: Math.max(0, i - 1), toast: '', enter: false }),
+      reset: () => this.setState({ i: 0, toast: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

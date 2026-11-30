@@ -1,0 +1,62 @@
+:root {
+  --color-ink: #14171A;
+  --color-paper: #F6F4EF;
+  --color-surface: #FFFFFF;
+  --color-muted: #5B6168;
+  --color-line: #DCD7CC;
+  --color-divider: #EFECE5;
+  --color-jade: #0F7A5C;
+  --color-jade-dark: #0B5C45;
+  --color-jade-bright: #3FBF93;
+  --color-danger: #B4432B;
+  --color-tint-green: #E3F1EC;
+  --color-on-tint-green: #0B5C45;
+  --color-tint-amber: #FBF1DC;
+  --color-on-tint-amber: #7A4F00;
+  --color-tint-red: #FBE7E2;
+  --color-on-tint-red: #9A3A24;
+  --color-tint-blue: #E4EBFB;
+  --color-on-tint-blue: #1C3F9E;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --fontSize-label: 12px;
+  --fontSize-small: 13px;
+  --fontSize-body: 15px;
+  --fontSize-lead: 16px;
+  --fontSize-title: 24px;
+  --fontSize-headline: 30px;
+  --fontSize-display: 34px;
+  --radius-tag: 999px;
+  --radius-button: 14px;
+  --radius-input: 14px;
+  --radius-card: 20px;
+  --radius-swipeCard: 24px;
+  --radius-panel: 28px;
+  --space-unit: 8px;
+  --space-screenX: 24px;
+  --space-section: 24px;
+  --space-card: 16px;
+  --size-touch: 44px;
+  --size-buttonPrimary: 56px;
+  --size-buttonSecondary: 52px;
+  --size-header: 56px;
+  --size-tabBar: 84px;
+  --size-statusArea: 44px;
+  --size-frameW: 390px;
+  --size-frameH: 844px;
+  --shadow-swipeCard: 0 1px 2px rgba(20,23,26,.06), 0 12px 32px rgba(20,23,26,.10);
+  --shadow-welcomeCard: 0 18px 36px rgba(4,40,30,.35);
+  --easing-standard: cubic-bezier(.2,.8,.2,1);
+  --easing-spring: cubic-bezier(.2,.9,.3,1.3);
+  --easing-exit: cubic-bezier(.4,0,1,1);
+  --duration-press: 150ms;
+  --duration-control: 250ms;
+  --duration-flyOff: 320ms;
+  --duration-step: 420ms;
+  --duration-enter: 450ms;
+  --duration-meter: 900ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Applications · HireAsian</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.row{transition:background .15s}.row:hover{background:#FBFAF7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style>html,body{margin:0;background:#E9E6DF}#app{width:390px;min-height:844px;margin:0 auto;background:#F6F4EF}</style>
+<script src="runtime.js"></script>
+<script>
+DC["TabBar"] = { template: "\n\n<nav aria-label=\"Main\" style=\"width: 390px; height: 84px; box-sizing: border-box; padding: 8px 8px 22px; background: #FFFFFF; border-top: 1px solid #E3DFD6; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-family: Inter, system-ui, sans-serif\">\n  <sc-for list=\"{{tabs}}\" as=\"t\" hint-placeholder-count=\"5\">\n    <a href=\"{{t.href}}\" aria-current=\"{{t.current}}\" style=\"display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; text-decoration: none; font-size: 11px; font-weight: 600; color: {{t.color}}\">\n      <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{t.icon}}\"><\/path><\/svg>\n      <span>{{t.label}}<\/span>\n    <\/a>\n  <\/sc-for>\n<\/nav>\n", Component: (function () {
+
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      cards: 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 1h11v15', list: 'M4 5h16M4 12h16M4 19h10', mark: 'M6 3h12v18l-6-4-6 4z',
+      spark: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+      home: 'M4 11l8-7 8 7v9H4z', brief: 'M4 8h16v12H4zM9 8V5h6v3', people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6',
+      bot: 'M5 9h14v10H5zM12 4v5M9 14h.01M15 14h.01', cols: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z', flag: 'M5 21V4h11l-2 4 2 4H5', pulse: 'M3 12h4l3-7 4 14 3-7h4'
+    };
+    const sets = {
+      candidate: [['discover', 'Discover', 'Discover', 'cards'], ['applications', 'Applications', 'Tracker', 'list'], ['saved', 'Saved', 'CSaved', 'mark'], ['career', 'AI Career', 'Copilot', 'spark'], ['profile', 'Profile', 'Profile', 'user']],
+      employer: [['overview', 'Overview', 'EmpDashboard', 'home'], ['jobs', 'Jobs', 'EmpJobManage', 'brief'], ['talent', 'Talent', 'EmpTalent', 'people'], ['agents', 'AI Agents', 'AgDiscover', 'bot'], ['pipeline', 'Pipeline', 'EmpPipeline', 'cols']],
+      admin: [['overview', 'Overview', 'AdmDash', 'home'], ['users', 'Users', 'AdmUsers', 'people'], ['jobs', 'Jobs', 'AdmJobs', 'brief'], ['reports', 'Reports', 'AdmReports', 'flag'], ['health', 'Health', 'AdmHealth', 'pulse']]
+    };
+    const active = this.props.active ?? 'discover';
+    const set = sets[this.props.set ?? 'candidate'] || sets.candidate;
+    return { tabs: set.map(([id, label, file, icon]) => ({ label, href: file + '.dc.html', icon: I[icon], color: id === active ? '#0F7A5C' : '#5B6168', current: id === active ? 'page' : 'false' })) };
+  }
+}
+
+return Component; })() };
+DC["Tracker"] = { template: "\n\n<div style=\"width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column\">\n  <header style=\"padding: 0 24px; height: 56px; display: flex; align-items: center\">\n    <h1 style=\"margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.03em\">Applications<\/h1>\n  <\/header>\n  <div style=\"padding: 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px\">\n    <div style=\"padding: 16px; border-radius: 16px; background: #FFFFFF\"><div style=\"font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700\">9<\/div><div style=\"font-size: 12px; color: #5B6168\">Active<\/div><\/div>\n    <div style=\"padding: 16px; border-radius: 16px; background: #FFFFFF\"><div style=\"font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700\">2<\/div><div style=\"font-size: 12px; color: #5B6168\">Interviews<\/div><\/div>\n    <div style=\"padding: 16px; border-radius: 16px; background: #14171A; color: #FFFFFF\"><div style=\"font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #3FBF93\">1<\/div><div style=\"font-size: 12px; color: #B9BEC4\">Offer<\/div><\/div>\n  <\/div>\n  <div role=\"radiogroup\" aria-label=\"View\" style=\"margin: 16px 24px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: #E8E4DB; gap: 4px\">\n    <sc-for list=\"{{views}}\" as=\"v\" hint-placeholder-count=\"2\">\n      <button onClick=\"{{v.pick}}\" role=\"radio\" aria-checked=\"{{v.on}}\" style=\"height: 40px; border: 0; border-radius: 10px; background: {{v.bg}}; box-shadow: {{v.sh}}; font: 600 13px Inter, sans-serif; color: #14171A; cursor: pointer; transition: background .2s\">{{v.label}}<\/button>\n    <\/sc-for>\n  <\/div>\n\n  <sc-if value=\"{{isList}}\" hint-placeholder-val=\"{{ true }}\">\n    <main class=\"up\" style=\"flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px\">\n      <sc-for list=\"{{groups}}\" as=\"g\" hint-placeholder-count=\"4\">\n        <section style=\"display: flex; flex-direction: column; gap: 8px\">\n          <h2 style=\"margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6168\"><span style=\"width: 8px; height: 8px; border-radius: 4px; background: {{g.dot}}\"><\/span>{{g.name}} \u00b7 {{g.count}}<\/h2>\n          <div style=\"border-radius: 16px; background: #FFFFFF; overflow: hidden\">\n            <sc-for list=\"{{g.items}}\" as=\"it\" hint-placeholder-count=\"1\">\n              <a href=\"Job.html\" class=\"row\" style=\"min-height: 72px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #14171A; border-bottom: 1px solid #EFECE5\">\n                <span style=\"width: 40px; height: 40px; flex: none; border-radius: 10px; background: {{it.bg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px\">{{it.ini}}<\/span>\n                <span style=\"flex: 1; display: flex; flex-direction: column; gap: 2px\"><span style=\"font-size: 15px; font-weight: 600\">{{it.role}}<\/span><span style=\"font-size: 13px; color: #5B6168\">{{it.co}} \u00b7 {{it.note}}<\/span><\/span>\n                <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5B6168\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"><\/path><\/svg>\n              <\/a>\n            <\/sc-for>\n          <\/div>\n        <\/section>\n      <\/sc-for>\n    <\/main>\n  <\/sc-if>\n  <sc-if value=\"{{isPipe}}\" hint-placeholder-val=\"{{ false }}\">\n    <main class=\"up\" style=\"flex: 1; overflow-x: auto; padding: 16px 24px 24px; display: flex; gap: 12px\">\n      <sc-for list=\"{{groups}}\" as=\"g\" hint-placeholder-count=\"4\">\n        <section style=\"flex: none; width: 220px; padding: 12px; box-sizing: border-box; border-radius: 16px; background: #EFEBE3; display: flex; flex-direction: column; gap: 8px\">\n          <h2 style=\"margin: 0 4px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600\"><span style=\"width: 8px; height: 8px; border-radius: 4px; background: {{g.dot}}\"><\/span>{{g.name}}<span style=\"margin-left: auto; color: #5B6168\">{{g.count}}<\/span><\/h2>\n          <sc-for list=\"{{g.items}}\" as=\"it\" hint-placeholder-count=\"1\">\n            <a href=\"Job.html\" style=\"padding: 12px; border-radius: 12px; background: #FFFFFF; text-decoration: none; color: #14171A; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(20,23,26,.06)\"><span style=\"font-size: 14px; font-weight: 600\">{{it.role}}<\/span><span style=\"font-size: 12px; color: #5B6168\">{{it.co}}<\/span><span style=\"font-size: 12px; color: #0B5C45; font-weight: 600\">{{it.note}}<\/span><\/a>\n          <\/sc-for>\n        <\/section>\n      <\/sc-for>\n    <\/main>\n  <\/sc-if>\n  <dc-import name=\"TabBar\" active=\"applications\" hint-size=\"390px,84px\"><\/dc-import>\n<\/div>\n", Component: (function () {
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'List' }; }
+  renderVals() {
+    const view = this.state.view;
+    const it = (role, co, ini, bg, note) => ({ role, co, ini, bg, note });
+    return {
+      isList: view === 'List', isPipe: view === 'Pipeline',
+      views: ['List', 'Pipeline'].map((label) => ({ label, on: String(view === label), bg: view === label ? '#FFFFFF' : 'transparent', sh: view === label ? '0 1px 3px rgba(20,23,26,.12)' : 'none', pick: () => this.setState({ view: label }) })),
+      groups: [
+        { name: 'Offer', dot: '#3FBF93', count: 1, items: [it('Product Manager', 'Halo Travel', 'HT', '#7A4F00', 'Reply by Fri')] },
+        { name: 'Interview', dot: '#0F7A5C', count: 2, items: [it('Product Lead, Growth', 'Lumen Health', 'LH', '#1F4FD1', 'Thu 10:00, round 2'), it('Senior PM', 'Bento Cloud', 'BC', '#5B6168', 'Mon 14:30, panel')] },
+        { name: 'Applied', dot: '#14171A', count: 1, items: [it('Senior PM, Payments', 'Kopi Pay', 'KP', '#14171A', 'Confirmed by email · 2d')] },
+        { name: 'Ready to submit', dot: '#C68A1D', count: 1, items: [it('PM, Platform', 'Sora Logistics', 'SL', '#B4432B', 'Waiting on you')] }
+      ]
+    };
+  }
+}
+
+return Component; })() };
+</script>
+</head>
+<body><div id="app"></div><script>DCMount("Tracker", document.getElementById('app'))</script></body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Reports · HireAsian</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.fill{animation:fill .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:bottom;animation:grow .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.tap{transition:transform .15s ease,background .15s ease}.tap:active{transform:scale(.97)}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk{background:linear-gradient(90deg,#E8E4DB 0%,#F3F0EA 50%,#E8E4DB 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(180deg)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@keyframes pi{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.pop-in{animation:pi .6s cubic-bezier(.2,.9,.3,1.3) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style>html,body{margin:0;background:#E9E6DF}#app{width:390px;min-height:844px;margin:0 auto;background:#F6F4EF}</style>
+<script src="runtime.js"></script>
+<script>
+DC["TabBar"] = { template: "\n\n<nav aria-label=\"Main\" style=\"width: 390px; height: 84px; box-sizing: border-box; padding: 8px 8px 22px; background: #FFFFFF; border-top: 1px solid #E3DFD6; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-family: Inter, system-ui, sans-serif\">\n  <sc-for list=\"{{tabs}}\" as=\"t\" hint-placeholder-count=\"5\">\n    <a href=\"{{t.href}}\" aria-current=\"{{t.current}}\" style=\"display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; text-decoration: none; font-size: 11px; font-weight: 600; color: {{t.color}}\">\n      <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{t.icon}}\"><\/path><\/svg>\n      <span>{{t.label}}<\/span>\n    <\/a>\n  <\/sc-for>\n<\/nav>\n", Component: (function () {
+
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      cards: 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 1h11v15', list: 'M4 5h16M4 12h16M4 19h10', mark: 'M6 3h12v18l-6-4-6 4z',
+      spark: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+      home: 'M4 11l8-7 8 7v9H4z', brief: 'M4 8h16v12H4zM9 8V5h6v3', people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6',
+      bot: 'M5 9h14v10H5zM12 4v5M9 14h.01M15 14h.01', cols: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z', flag: 'M5 21V4h11l-2 4 2 4H5', pulse: 'M3 12h4l3-7 4 14 3-7h4'
+    };
+    const sets = {
+      candidate: [['discover', 'Discover', 'Discover', 'cards'], ['applications', 'Applications', 'Tracker', 'list'], ['saved', 'Saved', 'CSaved', 'mark'], ['career', 'AI Career', 'Copilot', 'spark'], ['profile', 'Profile', 'Profile', 'user']],
+      employer: [['overview', 'Overview', 'EmpDashboard', 'home'], ['jobs', 'Jobs', 'EmpJobManage', 'brief'], ['talent', 'Talent', 'EmpTalent', 'people'], ['agents', 'AI Agents', 'AgDiscover', 'bot'], ['pipeline', 'Pipeline', 'EmpPipeline', 'cols']],
+      admin: [['overview', 'Overview', 'AdmDash', 'home'], ['users', 'Users', 'AdmUsers', 'people'], ['jobs', 'Jobs', 'AdmJobs', 'brief'], ['reports', 'Reports', 'AdmReports', 'flag'], ['health', 'Health', 'AdmHealth', 'pulse']]
+    };
+    const active = this.props.active ?? 'discover';
+    const set = sets[this.props.set ?? 'candidate'] || sets.candidate;
+    return { tabs: set.map(([id, label, file, icon]) => ({ label, href: file + '.dc.html', icon: I[icon], color: id === active ? '#0F7A5C' : '#5B6168', current: id === active ? 'page' : 'false' })) };
+  }
+}
+
+return Component; })() };
+DC["AdmReports"] = { template: "\n\n<div style=\"width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column\"><header style=\"height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px\"><h1 style=\"margin: 0; flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.03em\">Reports<\/h1><\/header><main style=\"flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px\"><div class=\"up\" style=\"animation-delay: 0.00s\"><div style=\"display: flex; flex-wrap: wrap; gap: 8px\"><button aria-pressed=\"true\" class=\"tap\" style=\"height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #14171A; background: #14171A; color: #FFFFFF; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none\">Open 14<\/button><button aria-pressed=\"false\" class=\"tap\" style=\"height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none\">Mine 3<\/button><button aria-pressed=\"false\" class=\"tap\" style=\"height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none\">Closed<\/button><\/div><\/div><div class=\"up\" style=\"animation-delay: 0.07s\"><div style=\"border-radius: 20px; background: #FFFFFF; overflow: hidden\"><a href=\"AdmAbuse.html\" class=\"tap\" style=\"min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none\"><span style=\"flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px\"><span style=\"font-size: 15px; font-weight: 600\">Recruiter asked for passport photo<\/span><span style=\"font-size: 13px; color: #5B6168; line-height: 1.4\">Reported by candidate \u00b7 2 h ago<\/span><\/span><span style=\"flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBE7E2; color: #9A3A24; white-space: nowrap\">Urgent<\/span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5B6168\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"><\/path><\/svg><\/a><a href=\"AdmJobs.html\" class=\"tap\" style=\"min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none\"><span style=\"flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px\"><span style=\"font-size: 15px; font-weight: 600\">Job post asks for a deposit<\/span><span style=\"font-size: 13px; color: #5B6168; line-height: 1.4\">3 reports \u00b7 auto-hidden<\/span><\/span><span style=\"flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBF1DC; color: #7A4F00; white-space: nowrap\">Hidden<\/span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5B6168\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"><\/path><\/svg><\/a><a href=\"AdmAgents.html\" class=\"tap\" style=\"min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none\"><span style=\"flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px\"><span style=\"font-size: 15px; font-weight: 600\">Agent listing overstates accuracy<\/span><span style=\"font-size: 13px; color: #5B6168; line-height: 1.4\">Reported by employer<\/span><\/span><span style=\"flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EDEAE3; color: #3A3F45; white-space: nowrap\">Review<\/span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5B6168\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"><\/path><\/svg><\/a><a href=\"AdmUsers.html\" class=\"tap\" style=\"min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none\"><span style=\"flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px\"><span style=\"font-size: 15px; font-weight: 600\">Candidate profile has fake employer<\/span><span style=\"font-size: 13px; color: #5B6168; line-height: 1.4\">Reported by employer<\/span><\/span><span style=\"flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EDEAE3; color: #3A3F45; white-space: nowrap\">Review<\/span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5B6168\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"><\/path><\/svg><\/a><\/div><\/div><\/main><dc-import name=\"TabBar\" set=\"admin\" active=\"reports\" hint-size=\"390px,84px\"><\/dc-import><\/div>\n", Component: (function () {
+
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+
+return Component; })() };
+</script>
+</head>
+<body><div id="app"></div><script>DCMount("AdmReports", document.getElementById('app'))</script></body>
+</html>

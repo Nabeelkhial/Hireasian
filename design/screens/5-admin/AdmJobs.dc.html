@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jobs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fill{from{width:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.fill{animation:fill .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:bottom;animation:grow .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.tap{transition:transform .15s ease,background .15s ease}.tap:active{transform:scale(.97)}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk{background:linear-gradient(90deg,#E8E4DB 0%,#F3F0EA 50%,#E8E4DB 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(180deg)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@keyframes pi{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.pop-in{animation:pi .6s cubic-bezier(.2,.9,.3,1.3) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding-top: 44px; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column"><header style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.03em">Jobs</h1></header><main style="flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 24px"><div class="up" style="animation-delay: 0.00s"><div style="display: flex; flex-wrap: wrap; gap: 8px"><button aria-pressed="true" class="tap" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #14171A; background: #14171A; color: #FFFFFF; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none">Flagged 11</button><button aria-pressed="false" class="tap" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none">New today 240</button><button aria-pressed="false" class="tap" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 500 13px Inter, sans-serif; cursor: pointer; flex: none">Expired</button></div></div><div class="up" style="animation-delay: 0.07s"><div style="border-radius: 20px; background: #FFFFFF; overflow: hidden"><a href="AdmReports.dc.html" class="tap" style="min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Data entry, earn SGD 500/day</span><span style="font-size: 13px; color: #5B6168; line-height: 1.4">Asks for a deposit to start</span></span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBE7E2; color: #9A3A24; white-space: nowrap">Likely scam</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a><a href="AdmReports.dc.html" class="tap" style="min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Sales exec, under 25 only</span><span style="font-size: 13px; color: #5B6168; line-height: 1.4">Age requirement in post</span></span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBE7E2; color: #9A3A24; white-space: nowrap">Discriminatory</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a><a href="AdmEmployers.dc.html" class="tap" style="min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Remote analyst</span><span style="font-size: 13px; color: #5B6168; line-height: 1.4">Company not verified</span></span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FBF1DC; color: #7A4F00; white-space: nowrap">Needs check</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a><a href="AdmJobs.dc.html" class="tap" style="min-height: 64px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5; color: #14171A; text-decoration: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Senior PM, Payments</span><span style="font-size: 13px; color: #5B6168; line-height: 1.4">Kopi Pay · reported once, looks fine</span></span><span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5C45; white-space: nowrap">Cleared</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></div></div></main><dc-import name="TabBar" set="admin" active="jobs" hint-size="390px,84px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

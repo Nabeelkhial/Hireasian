@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.venv/
+services/api/.venv/
+__pycache__/
+*.py[cod]
+.python-version
+
+# Build / tooling
+.turbo/
+.next/
+dist/
+build/
+.expo/
+ios/
+android/
+*.tsbuildinfo
+.uv-cache/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# Test / coverage
+coverage/
+.pytest_cache/
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# SDD scratch
+.superpowers/

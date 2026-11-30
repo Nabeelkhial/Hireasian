@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7A5C}a:hover{color:#0B5C45}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes inA{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes backA{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes backB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(176px)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-14px)}70%{transform:translateY(2px)}100%{opacity:1;transform:none}}
+.inA{animation:inA .42s cubic-bezier(.2,.8,.2,1) both}.inB{animation:inB .42s cubic-bezier(.2,.8,.2,1) both}
+.backA{animation:backA .42s cubic-bezier(.2,.8,.2,1) both}.backB{animation:backB .42s cubic-bezier(.2,.8,.2,1) both}
+.up{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.45s}.d4{animation-delay:.7s}.d5{animation-delay:1s}.d6{animation-delay:1.35s}
+.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}.scan{animation:scan 1.1s ease-in-out infinite alternate}
+.g1,.g2{transform-box:fill-box;transform-origin:bottom;animation:grow .6s .3s cubic-bezier(.2,.8,.2,1) both}.g2{animation-delay:.45s}
+.b1{transform-box:fill-box;transform-origin:left;animation:bar .4s .85s cubic-bezier(.2,.8,.2,1) both}
+.dot{transform-box:fill-box;animation:drop .6s 1.1s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes cyc{0%,20%{transform:none;opacity:1;z-index:2;filter:none}29%{transform:translate(300px,-30px) rotate(20deg);opacity:1;z-index:2}30%{transform:translate(300px,-30px) rotate(20deg);opacity:0;z-index:2}31%{transform:translateY(24px) scale(.9);opacity:0;z-index:1;filter:brightness(.86)}44%,70%{transform:translateY(24px) scale(.9);opacity:1;z-index:1;filter:brightness(.86)}80%{transform:none;opacity:1;z-index:1;filter:none}81%,100%{transform:none;opacity:1;z-index:2;filter:none}}
+@keyframes stp{0%,10%{opacity:0}18%,30%{opacity:1}31%,100%{opacity:0}}
+.cA,.cB{animation:cyc 7.2s cubic-bezier(.4,0,.2,1) infinite}.cA{animation-delay:1.2s}.cB{animation-delay:-2.4s}
+.cA .stp,.cB .stp{animation:stp 7.2s infinite}.cA .stp{animation-delay:1.2s}.cB .stp{animation-delay:-2.4s}
+main>*{flex-shrink:0}
+input:focus,select:focus{outline:2px solid #0F7A5C;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F4EF; color: #14171A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <sc-if value="{{s.welcome}}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1 0 auto; padding: 44px 24px 24px; display: flex; flex-direction: column; background: #F6F4EF; color: #14171A; overflow: hidden">
+      <div style="height: 44px; display: flex; align-items: center; gap: 10px">
+        <svg class="pop" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#14171A"></rect><rect class="g1" x="17" y="30" width="9" height="20" rx="4.5" fill="#F6F4EF"></rect><rect class="g2" x="38" y="14" width="9" height="36" rx="4.5" fill="#F6F4EF"></rect><rect class="b1" x="21" y="33" width="22" height="8" rx="4" fill="#F6F4EF"></rect><circle class="dot" cx="21.5" cy="21" r="5" fill="#3FBF93"></circle></svg>
+        <span style="flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.03em">HireAsian</span>
+        <label for="lang" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Language</label>
+        <select id="lang" style="height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 500 13px Inter, sans-serif"><option>English</option><option>中文</option><option>日本語</option><option>한국어</option><option>Bahasa Indonesia</option><option>Bahasa Melayu</option><option>Tiếng Việt</option><option>ไทย</option><option>Filipino</option><option>हिन्दी</option><option>اردو</option><option>العربية</option></select>
+      </div>
+      <div aria-hidden="true" class="stage" style="position: relative; flex: none; height: 330px; margin-top: 16px; border-radius: 28px; background: #0F7A5C; overflow: hidden">
+        <div style="position: absolute; left: 50%; top: 140px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; border: 1px solid rgba(255,255,255,.10)"></div>
+        <div style="position: absolute; left: 50%; top: 140px; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14)"></div>
+        <div style="position: absolute; left: 50%; top: 22px; width: 224px; height: 232px; margin-left: -112px; border-radius: 20px; background: #0B5C45; transform: translateY(44px) scale(.8); z-index: 0"></div>
+        <div class="cA" style="position: absolute; left: 50%; top: 22px; width: 224px; height: 232px; margin-left: -112px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 18px 36px rgba(4,40,30,.35); z-index: 2">
+          <div class="stp" style="position: absolute; top: 16px; right: 16px; padding: 3px 8px; border-radius: 6px; border: 2px solid #0F7A5C; color: #0F7A5C; font-size: 10px; font-weight: 700; letter-spacing: .06em; opacity: 0">INTERESTED</div>
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: #14171A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">KP</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; line-height: 1.15">Senior PM, Payments</div>
+          <div style="font-size: 12px; color: #5B6168">Kopi Pay · Singapore · Hybrid</div>
+          <div style="margin-top: auto; padding: 10px; border-radius: 12px; background: #F6F4EF; display: flex; flex-direction: column; gap: 3px; font-size: 12px">
+            <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #0F7A5C">86</span><span style="color: #5B6168"> /100 fit</span></div>
+            <div><span style="color: #0F7A5C; font-weight: 700">+</span> 7 of 9 skills match</div>
+            <div style="color: #9A3A24"><span style="font-weight: 700">&#8722;</span> Lending experience</div>
+          </div>
+        </div>
+        <div class="cB" style="position: absolute; left: 50%; top: 22px; width: 224px; height: 232px; margin-left: -112px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 18px 36px rgba(4,40,30,.35); z-index: 1; transform: translateY(24px) scale(.9); filter: brightness(.86)">
+          <div class="stp" style="position: absolute; top: 16px; right: 16px; padding: 3px 8px; border-radius: 6px; border: 2px solid #0F7A5C; color: #0F7A5C; font-size: 10px; font-weight: 700; letter-spacing: .06em; opacity: 0">INTERESTED</div>
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">LH</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; line-height: 1.15">Product Lead, Growth</div>
+          <div style="font-size: 12px; color: #5B6168">Lumen Health · Kuala Lumpur</div>
+          <div style="margin-top: auto; padding: 10px; border-radius: 12px; background: #F6F4EF; display: flex; flex-direction: column; gap: 3px; font-size: 12px">
+            <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #0F7A5C">78</span><span style="color: #5B6168"> /100 fit</span></div>
+            <div><span style="color: #0F7A5C; font-weight: 700">+</span> Remote matches</div>
+            <div style="color: #9A3A24"><span style="font-weight: 700">&#8722;</span> Healthcare preferred</div>
+          </div>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; z-index: 3">
+          <span style="height: 30px; padding: 0 14px; border-radius: 15px; background: rgba(0,0,0,.24); color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px">Swipe right on jobs that fit<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </div>
+      </div>
+      <h1 class="up d2" style="margin: 28px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; line-height: 1.06; letter-spacing: -0.03em; font-weight: 600">Find work<br>that fits you.</h1>
+      <p class="up d3" style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: #5B6168">Jobs across Asia, one at a time. Every match explained. Every application approved by you.</p>
+      <div class="up d4" style="margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+        <button onClick="{{next}}" style="height: 56px; border: 0; border-radius: 14px; background: #14171A; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">Get started</button>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button onClick="{{next}}" style="height: 52px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 600 15px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"></path><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"></path><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9z"></path><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 5.9 12 5.9z"></path></svg>Google</button>
+          <button onClick="{{next}}" style="height: 52px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; color: #14171A; font: 600 15px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#14171A" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.7a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.8 3-.5 7.5 1.2 10 .8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4a10 10 0 0 0 1.3-2.8 4.3 4.3 0 0 1-2.6-4.1zM14 5.2A4.3 4.3 0 0 0 15 2a4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3.1A3.6 3.6 0 0 0 14 5.2z"></path></svg>Apple</button>
+        </div>
+        <a href="PubLogin.dc.html" style="height: 40px; display: flex; align-items: center; justify-content: center; color: #14171A; font-size: 15px; font-weight: 600; text-decoration: none">I already have an account</a>
+        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5B6168; text-align: center">By continuing you agree to the <a href="PubLanding.dc.html" style="color: #14171A">Terms</a> and <a href="PubLanding.dc.html" style="color: #14171A">Privacy Policy</a>.</p>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showBar}}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 44px; padding: 0 24px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 56px; display: flex; align-items: center; gap: 16px">
+        <button onClick="{{back}}" aria-label="Back" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid #DCD7CC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0F7A5C">{{section}}</span><span style="font-size: 13px; color: #5B6168">Step {{stepNo}} of 12</span></div>
+        <sc-if value="{{canSkip}}" hint-placeholder-val="{{ false }}"><button onClick="{{skip}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; font: 600 14px Inter, sans-serif; color: #5B6168; cursor: pointer">Skip</button></sc-if>
+      </div>
+      <div role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="{{stepNo}}" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{segs}}" as="sg" hint-placeholder-count="5"><div style="height: 5px; border-radius: 3px; background: #E3DFD6; overflow: hidden"><div style="height: 100%; width: {{sg.w}}; background: #0F7A5C; border-radius: 3px; transition: width .5s cubic-bezier(.2,.8,.2,1)"></div></div></sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="{{anim}}" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+
+    <sc-if value="{{s.basics}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">First, the basics</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="fn" style="font-size: 14px; font-weight: 600">First name</label><input id="fn" value="{{f.first}}" onChange="{{f.setFirst}}" autocomplete="given-name" style="height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif; min-width: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="ln" style="font-size: 14px; font-weight: 600">Last name</label><input id="ln" value="{{f.last}}" onChange="{{f.setLast}}" autocomplete="family-name" style="height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif; min-width: 0"></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="em" style="font-size: 14px; font-weight: 600">Email</label><input id="em" type="email" value="{{f.email}}" onChange="{{f.setEmail}}" autocomplete="email" style="height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid {{f.emailBd}}; background: #FFFFFF; font: 15px Inter, sans-serif"><sc-if value="{{f.emailBad}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9A3A24">Enter an email like name@example.com</span></sc-if></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="ct" style="font-size: 14px; font-weight: 600">Country you live in</label><select id="ct" value="{{f.country}}" onChange="{{f.setCountry}}" style="height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif"><option value="">Choose a country</option><sc-for list="{{regions}}" as="rg" hint-placeholder-count="9"><optgroup label="{{rg.name}}"><sc-for list="{{rg.list}}" as="cn" hint-placeholder-count="8"><option value="{{cn}}">{{cn}}</option></sc-for></optgroup></sc-for></select></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="ph" style="font-size: 14px; font-weight: 600">Phone <span style="font-weight: 400; color: #5B6168">(optional)</span></label><input id="ph" type="tel" value="{{f.phone}}" onChange="{{f.setPhone}}" placeholder="+65 8123 4567" autocomplete="tel" style="height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif"><span style="font-size: 12px; color: #5B6168">Never shown to employers unless you share it.</span></div>
+        <div style="padding: 16px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+          <label style="display: flex; gap: 12px; font-size: 14px; line-height: 1.45"><input type="checkbox" checked="{{f.terms}}" onChange="{{f.togTerms}}" style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #0F7A5C; flex: none">I agree to the Terms and Privacy Policy.</label>
+          <label style="display: flex; gap: 12px; font-size: 14px; line-height: 1.45"><input type="checkbox" checked="{{f.consent}}" onChange="{{f.togConsent}}" style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #0F7A5C; flex: none">HireAsian may use my resume and answers to match me with jobs. I can delete them any time.</label>
+          <label style="display: flex; gap: 12px; font-size: 14px; line-height: 1.45; color: #5B6168"><input type="checkbox" checked="{{f.news}}" onChange="{{f.togNews}}" style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #0F7A5C; flex: none">Send me career tips by email (optional).</label>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.method}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">How should we build your profile?</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">A resume is fastest. You check every line before anyone sees it.</p>
+        <button onClick="{{upload}}" style="margin-top: 8px; text-align: left; padding: 24px; border-radius: 16px; border: 2px solid #0F7A5C; background: #FFFFFF; display: flex; gap: 16px; align-items: center; cursor: pointer; font-family: Inter, sans-serif">
+          <span style="width: 48px; height: 48px; border-radius: 12px; background: #E3F1EC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F7A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 600; color: #14171A">Upload resume</span><span style="font-size: 13px; color: #5B6168">PDF or Word, up to 5 MB · about 30 sec</span></span>
+        </button>
+        <button onClick="{{manual}}" style="text-align: left; padding: 24px; border-radius: 16px; border: 1px solid #DCD7CC; background: transparent; display: flex; gap: 16px; align-items: center; cursor: pointer; font-family: Inter, sans-serif">
+          <span style="width: 48px; height: 48px; border-radius: 12px; background: #EDEAE3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 600; color: #14171A">No resume? Answer questions</span><span style="font-size: 13px; color: #5B6168">Students and first jobs welcome · about 4 min</span></span>
+        </button>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.parse}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 24px; align-items: center">
+        <div style="position: relative; width: 160px; height: 200px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DCD7CC; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+          <div style="height: 10px; width: 70%; border-radius: 5px; background: #14171A"></div><div style="height: 6px; width: 45%; border-radius: 3px; background: #CFCAC0"></div>
+          <div style="height: 6px; width: 100%; border-radius: 3px; background: #E3DFD6; margin-top: 8px"></div><div style="height: 6px; width: 90%; border-radius: 3px; background: #E3DFD6"></div><div style="height: 6px; width: 95%; border-radius: 3px; background: #E3DFD6"></div><div style="height: 6px; width: 60%; border-radius: 3px; background: #E3DFD6"></div>
+          <div style="height: 6px; width: 85%; border-radius: 3px; background: #E3DFD6; margin-top: 8px"></div><div style="height: 6px; width: 75%; border-radius: 3px; background: #E3DFD6"></div>
+          <div class="scan" style="position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: #0F7A5C; box-shadow: 0 0 16px 4px rgba(15,122,92,.35)"></div>
+        </div>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; text-align: center" aria-live="polite">Reading resume.pdf</h2>
+        <div style="align-self: stretch; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{found}}" as="fd" hint-placeholder-count="4">
+            <div class="{{fd.cls}}" style="height: 48px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 12px; font-size: 15px">
+              <span style="width: 24px; height: 24px; border-radius: 12px; background: #0F7A5C; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+              <span style="flex: 1">{{fd.label}}</span><span style="font-weight: 600">{{fd.n}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.review}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">Does this look like you?</h2>
+        <div style="display: flex; gap: 8px; font-size: 12px; font-weight: 600"><span style="padding: 4px 10px; border-radius: 999px; background: #E3F1EC; color: #0B5C45">From resume</span><span style="padding: 4px 10px; border-radius: 999px; background: #FBF1DC; color: #7A4F00">AI guessed, please check</span></div>
+        <sc-for list="{{review}}" as="rv" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5B6168">{{rv.title}}</h3>
+            <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
+              <sc-for list="{{rv.items}}" as="r" hint-placeholder-count="2">
+                <div style="min-height: 56px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EFECE5">
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 0"><span style="font-size: 15px; font-weight: 500">{{r.v}}</span><span style="font-size: 12px; color: #5B6168">{{r.k}}</span></div>
+                  <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}">{{r.src}}</span>
+                  <a href="Profile.dc.html" aria-label="Edit" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></a>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.q}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">{{q.title}}</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">{{q.sub}}</p>
+        </div>
+        <sc-if value="{{q.empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 16px; border-radius: 14px; background: #EDEAE3; font-size: 14px; color: #3A3F45">{{q.emptyText}}</div></sc-if>
+        <sc-for list="{{q.groups}}" as="g" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">{{g.label}}</h3><span style="font-size: 12px; color: #5B6168; text-align: right; flex: none">{{g.hint}}</span></div>
+            <sc-if value="{{g.single}}" hint-placeholder-val="{{ true }}">
+              <div role="radiogroup" aria-label="{{g.label}}" style="background: #FFFFFF; border-radius: 16px; overflow: hidden">
+                <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+                  <button onClick="{{o.pick}}" role="radio" aria-checked="{{o.on}}" style="width: 100%; min-height: 56px; padding: 12px 16px; border: 0; border-bottom: 1px solid #EFECE5; background: {{o.rowBg}}; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font: 500 15px Inter, sans-serif; color: #14171A; transition: background .2s">
+                    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 400; color: #5B6168">{{o.sub}}</span></sc-if></span>
+                    <span style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; border: 2px solid {{o.bd}}; display: flex; align-items: center; justify-content: center; transition: border-color .2s"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0F7A5C; transform: {{o.dotTf}}; transition: transform .25s cubic-bezier(.2,.9,.3,1.4)"></span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{g.picker}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div style="position: relative"><label for="cs" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search countries</label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 16px; top: 17px"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="cs" value="{{g.search}}" onChange="{{g.setSearch}}" placeholder="Search any country" autocomplete="off" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px 0 44px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif"></div>
+                <sc-if value="{{g.hasSel}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{g.sel}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-label="Remove {{o.label}}" style="height: 36px; padding: 0 10px 0 14px; border-radius: 18px; border: 0; background: #0F7A5C; color: #FFFFFF; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">{{o.label}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-for></div>
+                </sc-if>
+                <sc-for list="{{g.regions}}" as="r" hint-placeholder-count="3">
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <h4 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5B6168">{{r.name}}</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <sc-for list="{{r.opts}}" as="o" hint-placeholder-count="6">
+                        <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 10px 0 12px; border-radius: 18px; border: 1px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: 500 13px Inter, sans-serif; display: flex; align-items: center; gap: 5px; cursor: pointer; transition: background .2s, color .2s, border-color .2s">{{o.label}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"></path></svg></button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{g.noResults}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #5B6168">No country matches "{{g.search}}".</div></sc-if>
+                <sc-if value="{{g.browsing}}" hint-placeholder-val="{{ true }}"><button onClick="{{g.toggleAll}}" style="height: 44px; border-radius: 12px; border: 1px dashed #CFCAC0; background: transparent; font: 600 14px Inter, sans-serif; color: #14171A; cursor: pointer">{{g.allLabel}}</button></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{g.multi}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4">
+                  <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; padding: 0 12px 0 14px; border-radius: 20px; border: 1px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font: 500 14px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: background .2s, color .2s, border-color .2s">{{o.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"></path></svg></button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{q.note}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 16px; border-radius: 14px; background: #E3F1EC; color: #0B5C45; font-size: 13px; line-height: 1.5">{{q.note}}</div></sc-if>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.rtw}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">Your right to work</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">Answer for each country you want to work in. Optional, and we never guess it.</p>
+        </div>
+        <div style="padding: 14px 16px; border-radius: 14px; background: #E4EBFB; color: #1C3F9E; font-size: 13px; line-height: 1.5; display: flex; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>We use this to show jobs you can legally take, and to put jobs that sponsor visas first. It never lowers your match score.</span></div>
+        <sc-for list="{{rtw.items}}" as="c" hint-placeholder-count="2">
+          <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid {{c.cardBd}}; transition: border-color .2s">
+            <button onClick="{{c.toggle}}" aria-expanded="{{c.openStr}}" style="width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: Inter, sans-serif; color: #14171A">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{c.name}}</span><span style="font-size: 12px; color: #5B6168">{{c.why}}</span></span>
+              <span style="flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{c.tagBg}}; color: {{c.tagFg}}">{{c.tag}}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; transform: {{c.chev}}; transition: transform .25s"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
+              <div class="up" style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; animation-duration: .3s">
+                <div role="radiogroup" aria-label="Right to work in {{c.name}}" style="border-radius: 12px; border: 1px solid #EFECE5; overflow: hidden">
+                  <sc-for list="{{c.opts}}" as="o" hint-placeholder-count="6">
+                    <button onClick="{{o.pick}}" role="radio" aria-checked="{{o.on}}" style="width: 100%; min-height: 52px; padding: 10px 14px; border: 0; border-bottom: 1px solid #EFECE5; background: {{o.rowBg}}; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font: 500 14px Inter, sans-serif; color: #14171A; transition: background .2s">
+                      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 400; color: #5B6168; line-height: 1.4">{{o.sub}}</span></sc-if></span>
+                      <span style="width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 10px; border: 2px solid {{o.bd}}; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: #0F7A5C; transform: {{o.dotTf}}; transition: transform .25s cubic-bezier(.2,.9,.3,1.4)"></span></span>
+                    </button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{c.hasVisa}}" hint-placeholder-val="{{ false }}">
+                  <div class="up" style="display: flex; flex-direction: column; gap: 14px; animation-duration: .3s">
+                    <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">Can you work for any employer?</span>
+                      <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{c.tied}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font: 500 13px Inter, sans-serif; cursor: pointer; transition: all .2s">{{t.label}}</button></sc-for></div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px"><label for="{{c.untilId}}" style="font-size: 14px; font-weight: 600">Valid until</label><select id="{{c.untilId}}" value="{{c.until}}" onChange="{{c.setUntil}}" style="height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif"><option value="">Choose a year</option><sc-for list="{{years}}" as="y" hint-placeholder-count="8"><option value="{{y}}">{{y}}</option></sc-for></select></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{c.needs}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #FBF1DC; color: #7A4F00; font-size: 13px; line-height: 1.5">We will show jobs that offer sponsorship first, and tell you when a job says it cannot sponsor.</div></sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="addc" style="font-size: 14px; font-weight: 600">Add another country</label><select id="addc" value="" onChange="{{rtw.add}}" style="height: 48px; padding: 0 12px; border-radius: 12px; border: 1px dashed #CFCAC0; background: transparent; font: 15px Inter, sans-serif"><option value="">For example, where you hold citizenship</option><sc-for list="{{regions}}" as="rg" hint-placeholder-count="9"><optgroup label="{{rg.name}}"><sc-for list="{{rg.list}}" as="cn" hint-placeholder-count="8"><option value="{{cn}}">{{cn}}</option></sc-for></optgroup></sc-for></select></div>
+        <div style="display: flex; flex-direction: column; gap: 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Who can see your answers?</h3>
+          <div role="radiogroup" aria-label="Who can see your right to work" style="background: #FFFFFF; border-radius: 16px; overflow: hidden">
+            <sc-for list="{{rtw.share}}" as="o" hint-placeholder-count="3">
+              <button onClick="{{o.pick}}" role="radio" aria-checked="{{o.on}}" style="width: 100%; min-height: 56px; padding: 12px 16px; border: 0; border-bottom: 1px solid #EFECE5; background: {{o.rowBg}}; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font: 500 15px Inter, sans-serif; color: #14171A; transition: background .2s">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{o.label}}</span><span style="font-size: 13px; font-weight: 400; color: #5B6168">{{o.sub}}</span></span>
+                <span style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; border: 2px solid {{o.bd}}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0F7A5C; transform: {{o.dotTf}}; transition: transform .25s cubic-bezier(.2,.9,.3,1.4)"></span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.pay}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">What is the lowest pay you would accept?</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">We use it to hide jobs that pay less. It stays private unless you share it.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="cur" style="font-size: 14px; font-weight: 600">Currency</label><select id="cur" value="{{p.cur}}" onChange="{{p.setCur}}" style="height: 56px; padding: 0 12px; border-radius: 14px; border: 1px solid #DCD7CC; background: #FFFFFF; font: 15px Inter, sans-serif"><option>SGD</option><option>MYR</option><option>IDR</option><option>PHP</option><option>THB</option><option>VND</option><option>CNY</option><option>HKD</option><option>TWD</option><option>JPY</option><option>KRW</option><option>INR</option><option>PKR</option><option>BDT</option><option>LKR</option><option>NPR</option><option>AED</option><option>SAR</option><option>QAR</option><option>KWD</option><option>BHD</option><option>OMR</option><option>KZT</option><option>UZS</option><option>AUD</option><option>NZD</option><option>GBP</option><option>EUR</option><option>USD</option><option>CAD</option></select></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="amt" style="font-size: 14px; font-weight: 600">Amount</label><input id="amt" inputmode="numeric" value="{{p.amt}}" onChange="{{p.setAmt}}" placeholder="9,000" style="height: 56px; padding: 0 16px; border-radius: 14px; border: 1px solid {{p.bd}}; background: #FFFFFF; font: 600 20px Inter, sans-serif; min-width: 0"></div>
+        </div>
+        <sc-if value="{{p.bad}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9A3A24; margin-top: -12px">Numbers only, for example 9000</span></sc-if>
+        <div role="radiogroup" aria-label="Pay period" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: #E8E4DB; gap: 4px">
+          <sc-for list="{{p.periods}}" as="pp" hint-placeholder-count="3"><button onClick="{{pp.pick}}" role="radio" aria-checked="{{pp.on}}" style="height: 40px; border: 0; border-radius: 10px; background: {{pp.bg}}; box-shadow: {{pp.sh}}; font: 600 13px Inter, sans-serif; color: #14171A; cursor: pointer; transition: background .2s">{{pp.label}}</button></sc-for>
+        </div>
+        <div style="padding: 16px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; gap: 12px">
+          <div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Show this to employers</div><div style="font-size: 13px; color: #5B6168">Off by default</div></div>
+          <button onClick="{{p.togShow}}" role="switch" aria-checked="{{p.showStr}}" aria-label="Show pay to employers" style="width: 52px; height: 32px; flex: none; border-radius: 16px; border: 0; padding: 3px; background: {{p.track}}; display: flex; cursor: pointer; transition: background .25s"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.2); transform: {{p.knob}}; transition: transform .3s cubic-bezier(.2,.9,.3,1.3)"></span></button>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}">
+      <main style="flex: 1; overflow-y: auto; padding: 68px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+        <div class="pop" style="width: 64px; height: 64px; border-radius: 32px; background: #0F7A5C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600">You're set, {{f.first}}.</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5B6168">This is what we match on. Tap any line to change it.</p>
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden">
+          <sc-for list="{{summary}}" as="sm" hint-placeholder-count="6">
+            <button onClick="{{sm.edit}}" style="width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-bottom: 1px solid #EFECE5; background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: Inter, sans-serif; color: #14171A">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6168">{{sm.k}}</span><span style="font-size: 15px; font-weight: 500">{{sm.v}}</span></span>
+              <span style="font-size: 13px; font-weight: 600; color: #0F7A5C">Edit</span>
+            </button>
+          </sc-for>
+        </div>
+      </main>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{showFooter}}" hint-placeholder-val="{{ false }}">
+    <footer style="padding: 16px 24px 32px; border-top: 1px solid #E3DFD6; display: flex; flex-direction: column; gap: 8px">
+      <sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><a href="Discover.dc.html" style="height: 56px; border-radius: 14px; background: #0F7A5C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; text-decoration: none">See my matches</a></sc-if>
+      <sc-if value="{{showNext}}" hint-placeholder-val="{{ true }}"><button onClick="{{next}}" disabled="{{blocked}}" style="height: 56px; border-radius: 14px; border: 0; background: {{nextBg}}; color: {{nextFg}}; font: 600 16px Inter, sans-serif; cursor: pointer; transition: background .25s, color .25s">{{nextLabel}}</button></sc-if>
+    </footer>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 0, dir: 1, a: {}, f: { first: '', last: '', email: 'meilin.tan@example.com', country: '', phone: '', terms: false, consent: false, news: false }, p: { cur: 'SGD', amt: '', per: 'Monthly', show: false }, search: '', showAll: false, open: null, rtw: {}, extra: [], share: 'Only employers I apply to' };
+    this.ASIA = [
+      ['East Asia', ['China', 'Hong Kong', 'Japan', 'Macau', 'Mongolia', 'North Korea', 'South Korea', 'Taiwan']],
+      ['Southeast Asia', ['Brunei', 'Cambodia', 'Indonesia', 'Laos', 'Malaysia', 'Myanmar', 'Philippines', 'Singapore', 'Thailand', 'Timor-Leste', 'Vietnam']],
+      ['South Asia', ['Afghanistan', 'Bangladesh', 'Bhutan', 'India', 'Maldives', 'Nepal', 'Pakistan', 'Sri Lanka']],
+      ['Central Asia', ['Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Turkmenistan', 'Uzbekistan']],
+      ['West Asia and the Gulf', ['Armenia', 'Azerbaijan', 'Bahrain', 'Cyprus', 'Georgia', 'Iran', 'Iraq', 'Israel', 'Jordan', 'Kuwait', 'Lebanon', 'Oman', 'Palestine', 'Qatar', 'Saudi Arabia', 'Syria', 'Türkiye', 'United Arab Emirates', 'Yemen']]
+    ];
+    this.WORLD = [
+      ['Oceania', ['Australia', 'Fiji', 'Kiribati', 'Marshall Islands', 'Micronesia', 'Nauru', 'New Zealand', 'Palau', 'Papua New Guinea', 'Samoa', 'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu']],
+      ['Europe', ['Albania', 'Andorra', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 'Bulgaria', 'Croatia', 'Czechia', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland', 'Ireland', 'Italy', 'Kosovo', 'Latvia', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Malta', 'Moldova', 'Monaco', 'Montenegro', 'Netherlands', 'North Macedonia', 'Norway', 'Poland', 'Portugal', 'Romania', 'Russia', 'San Marino', 'Serbia', 'Slovakia', 'Slovenia', 'Spain', 'Sweden', 'Switzerland', 'Ukraine', 'United Kingdom', 'Vatican City']],
+      ['Americas', ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 'Bolivia', 'Brazil', 'Canada', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador', 'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras', 'Jamaica', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Suriname', 'Trinidad and Tobago', 'United States', 'Uruguay', 'Venezuela']],
+      ['Africa', ['Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Congo', 'Côte d\'Ivoire', 'DR Congo', 'Djibouti', 'Egypt', 'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Mauritius', 'Morocco', 'Mozambique', 'Namibia', 'Niger', 'Nigeria', 'Rwanda', 'São Tomé and Príncipe', 'Senegal', 'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe']]
+    ];
+    this.POPULAR = ['Australia', 'New Zealand', 'United Kingdom', 'United States', 'Canada', 'Germany', 'Netherlands', 'Ireland'];
+    this.REMOTE = 'Anywhere (remote)';
+    // ponytail: common visa names for big job markets; everything else gets the generic wording
+    this.PASSES = {
+      'Singapore': 'Employment Pass, S Pass, Work Permit, or ONE Pass', 'Malaysia': 'Employment Pass or Residence Pass-Talent', 'Hong Kong': 'General Employment Policy, Top Talent Pass, or IANG',
+      'Japan': 'Engineer/Specialist, Highly Skilled Professional, or Specified Skilled Worker', 'South Korea': 'E-7, D-10, F-2, or F-5', 'China': 'Work permit with a Z visa and residence permit',
+      'Taiwan': 'Work permit or Employment Gold Card', 'Thailand': 'Non-B visa with work permit, LTR, or SMART visa', 'Vietnam': 'Work permit with a temporary residence card',
+      'Philippines': '9(g) visa with an Alien Employment Permit', 'Indonesia': 'KITAS work permit', 'India': 'Employment visa, or OCI card', 'United Arab Emirates': 'Employment residence visa, Golden Visa, or Green Visa',
+      'Saudi Arabia': 'Iqama (work residency) or Premium Residency', 'Qatar': 'Residence permit for work', 'Australia': 'Skills in Demand (482), Graduate (485), or Working Holiday',
+      'New Zealand': 'Accredited Employer Work Visa or open work visa', 'United Kingdom': 'Skilled Worker, Graduate, or Global Talent', 'United States': 'H-1B, L-1, O-1, or OPT',
+      'Canada': 'Open or employer-specific work permit, or PGWP', 'Germany': 'EU Blue Card or work residence permit'
+    };
+    this.SECTIONS = [['Account', [1]], ['Resume', [2, 3, 4]], ['Goals', [5, 6]], ['Preferences', [7, 8, 9, 10, 11]], ['Privacy', [12]]];
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(step, dir) {
+    clearTimeout(this.t);
+    this.setState({ step, dir: dir ?? (step > this.state.step ? 1 : -1) });
+    // ponytail: fake parse delay; real build waits on the resume-processing job
+    if (step === 3) this.t = setTimeout(() => this.setState({ step: 4, dir: 1 }), 2600);
+  }
+  questions() {
+    const a = this.state.a;
+    return {
+      5: { title: 'Where are you in your career?', sub: 'This decides which roles we show first.', groups: [
+        { k: 'status', label: 'Are you looking for a job right now?', hint: 'Only you see this', req: true, opts: [['Yes, actively', 'Applying in the next few weeks'], ['Not really, but open', 'Show me great fits only'], ['Just exploring']] },
+        { k: 'stage', label: 'Career stage', req: true, opts: [['Student or intern'], ['Recent graduate', '0 to 2 years'], ['Mid-level', '3 to 6 years'], ['Senior', '7+ years'], ['Manager or director'], ['Executive'], ['Changing careers'], ['Returning to work']] } ] },
+      6: { title: 'What work are you after?', sub: 'Pick up to 5 roles.', groups: [
+        { k: 'roles', label: 'Roles', hint: 'Up to 5', multi: true, max: 5, req: true, opts: ['Product manager', 'Senior product manager', 'Product lead', 'Product owner', 'Program manager', 'Business analyst', 'Product operations', 'Product marketing'] },
+        { k: 'goal', label: 'What matters most next?', req: true, opts: [['A step up in seniority'], ['Same role, better company'], ['Higher pay'], ['Better work-life balance'], ['A new industry']] },
+        { k: 'industries', label: 'Industries', hint: 'Optional', multi: true, opts: ['Fintech', 'E-commerce', 'Health', 'Logistics', 'SaaS', 'Gaming', 'Travel', 'Public sector', 'Any'] } ] },
+      7: { title: 'How do you want to work?', sub: 'Choose all that apply.', groups: [
+        { k: 'type', label: 'Job type', multi: true, req: true, opts: ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Internship', 'Freelance'] },
+        { k: 'style', label: 'Workplace', multi: true, req: true, opts: ['On-site', 'Hybrid', 'Remote'] },
+        { k: 'where', label: 'Countries', hint: 'Pick any number', picker: true, req: true, opts: [] },
+        { k: 'relocate', label: 'Open to relocating?', opts: [['Yes'], ['Maybe, for the right role'], ['No']] } ] },
+      9: { title: 'When could you start?', sub: 'Employers filter on this, so be realistic.', groups: [
+        { k: 'start', label: 'Earliest start', req: true, opts: [['Immediately'], ['Within 2 weeks'], ['Within 1 month'], ['1 to 3 months'], ['More than 3 months']] },
+        { k: 'notice', label: 'Notice period at your current job', hint: 'Optional', opts: [['No notice needed'], ['2 weeks'], ['1 month'], ['2 months'], ['3 months or more']] } ] },
+      11: { title: 'Which languages do you work in?', sub: 'Pick every language you could use in a job interview.', groups: [
+        { k: 'langs', label: 'Languages', multi: true, req: true, opts: ['English', 'Mandarin', 'Cantonese', 'Japanese', 'Korean', 'Malay', 'Bahasa Indonesia', 'Tagalog', 'Thai', 'Vietnamese', 'Burmese', 'Khmer', 'Hindi', 'Urdu', 'Bengali', 'Punjabi', 'Tamil', 'Sinhala', 'Nepali', 'Arabic', 'Persian', 'Turkish', 'Russian', 'Kazakh', 'Uzbek', 'French', 'German', 'Spanish', 'Other'] },
+        { k: 'eng', label: 'English level', req: true, opts: [['Native or bilingual'], ['Fluent', 'Lead meetings with ease'], ['Professional', 'Work comfortably, some effort'], ['Basic', 'Simple conversations']] } ] },
+      12: { title: 'Who can see you?', sub: 'You can change this any time in Settings.', note: 'Your current employer never sees your profile, and you never appear in their searches.', groups: [
+        { k: 'vis', label: 'Profile visibility', req: true, opts: [['Only me', 'Apply to jobs, but nobody can find you'], ['Verified employers', 'Recommended. Only companies we have checked'], ['All employers on HireAsian']] },
+        { k: 'ai', label: 'AI help with applications', req: true, opts: [['Draft, and I approve every one', 'Recommended'], ['Ask me first each time'], ['Off']] },
+        { k: 'notify', label: 'Tell me about', hint: 'Optional', multi: true, opts: ['New strong matches', 'Employer replies', 'Interview reminders', 'Weekly summary'] } ] }
+    };
+  }
+  renderVals() {
+    const { step, dir, a, f, p } = this.state;
+    const Q = this.questions();
+    const set = (patch) => this.setState({ a: { ...this.state.a, ...patch } });
+    const setF = (patch) => this.setState({ f: { ...this.state.f, ...patch } });
+    const setP = (patch) => this.setState({ p: { ...this.state.p, ...patch } });
+    const val = (e) => e.target.value;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+    const amtNum = Number(String(p.amt).replace(/[,\s]/g, ''));
+    const amtOk = p.amt !== '' && isFinite(amtNum) && amtNum > 0;
+
+    let q = null, missing = '';
+    if (Q[step]) {
+      const def = Q[step];
+      q = { title: def.title, sub: def.sub, note: def.note || '', empty: !!def.empty, emptyText: def.emptyText || '', groups: def.groups.map((g) => {
+        const cur = a[g.k];
+        if (g.picker) {
+          const sel = cur || [];
+          const chip = (label) => {
+            const on = sel.includes(label);
+            return { label, on: String(on), pick: () => set({ [g.k]: on ? sel.filter((x) => x !== label) : [...sel, label] }),
+              bg: on ? '#14171A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#14171A', bd: on ? '#14171A' : '#DCD7CC', icon: on ? 'M5 12l5 5 9-10' : 'M12 5v14M5 12h14' };
+          };
+          const term = this.state.search.trim().toLowerCase();
+          const all = [...this.ASIA, ...this.WORLD].flatMap(([, l]) => l);
+          let regions;
+          if (term) {
+            const hits = all.filter((c) => c.toLowerCase().includes(term)).slice(0, 24);
+            regions = hits.length ? [{ name: hits.length + ' matches', opts: hits.map(chip) }] : [];
+          } else {
+            regions = [{ name: 'Work from anywhere', opts: [chip(this.REMOTE)] }, ...this.ASIA.map(([name, l]) => ({ name, opts: l.map(chip) }))];
+            regions = regions.concat(this.state.showAll ? this.WORLD.map(([name, l]) => ({ name, opts: l.map(chip) })) : [{ name: 'Popular outside Asia', opts: this.POPULAR.map(chip) }]);
+          }
+          const others = this.WORLD.reduce((n, [, l]) => n + l.length, 0);
+          return { label: g.label, hint: g.hint, single: false, multi: false, picker: true, opts: [], search: this.state.search,
+            setSearch: (e) => this.setState({ search: e.target.value }), hasSel: sel.length > 0, sel: sel.map(chip), regions,
+            noResults: !!term && !regions.length, browsing: !term, toggleAll: () => this.setState({ showAll: !this.state.showAll }),
+            allLabel: this.state.showAll ? 'Show fewer countries' : 'Show all ' + others + ' other countries' };
+        }
+        const opts = g.opts.map((o) => {
+          const [label, sub] = Array.isArray(o) ? o : [o];
+          const on = g.multi ? (cur || []).includes(label) : cur === label;
+          const pick = () => {
+            if (!g.multi) return set({ [g.k]: label });
+            const list = cur || [];
+            if (on) return set({ [g.k]: list.filter((x) => x !== label) });
+            if (g.max && list.length >= g.max) return;
+            set({ [g.k]: [...list, label] });
+          };
+          return { label, sub: sub || '', hasSub: !!sub, on: String(on), pick,
+            rowBg: on ? '#F3FAF7' : '#FFFFFF', bd: on ? '#0F7A5C' : '#CFCAC0', dotTf: on ? 'scale(1)' : 'scale(0)',
+            bg: on ? '#14171A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#14171A', icon: on ? 'M5 12l5 5 9-10' : 'M12 5v14M5 12h14' };
+        });
+        return { label: g.label, hint: g.hint || (g.req ? '' : 'Optional'), single: !g.multi, multi: !!g.multi, picker: false, opts };
+      }) };
+      const need = def.groups.find((g) => g.req && (Array.isArray(a[g.k]) ? !a[g.k].length : !a[g.k]));
+      missing = need ? need.label.replace(/\?$/, '').toLowerCase() : '';
+      if (need && need.k === 'status') missing = 'your job search status';
+    }
+    if (step === 1) missing = !f.first.trim() || !f.last.trim() ? 'your name' : !emailOk ? 'a valid email' : !f.country ? 'your country' : !f.terms || !f.consent ? 'both agreements' : '';
+    if (step === 8) missing = amtOk ? '' : 'an amount';
+
+    const s = { welcome: step === 0, basics: step === 1, method: step === 2, parse: step === 3, review: step === 4, q: !!Q[step], pay: step === 8, rtw: step === 10, done: step === 13 };
+    const { rtw: R, extra, open, share } = this.state;
+    const rtwList = [...new Set([f.country, ...(a.where || []).filter((x) => x !== this.REMOTE), ...extra])].filter(Boolean);
+    const VISA = ['Work visa or permit', 'Dependant or spouse visa with work rights', 'Student visa'];
+    const radio = (label, sub, on, pick) => ({ label, sub: sub || '', hasSub: !!sub, on: String(on), pick, rowBg: on ? '#F3FAF7' : '#FFFFFF', bd: on ? '#0F7A5C' : '#CFCAC0', dotTf: on ? 'scale(1)' : 'scale(0)' });
+    const rtwItems = rtwList.map((c, i) => {
+      const r = R[c] || {};
+      const setR = (patch) => this.setState({ rtw: { ...this.state.rtw, [c]: { ...(this.state.rtw[c] || {}), ...patch } } });
+      const isOpen = open === c || (open === null && i === 0);
+      const st = r.status;
+      const tag = !st ? ['Not answered', '#EDEAE3', '#3A3F45'] : ['Citizen', 'Permanent resident'].includes(st) ? ['Can work', '#E3F1EC', '#0B5C45']
+        : VISA.includes(st) ? [st === 'Student visa' ? 'Limited hours' : (r.until && r.until !== 'No end date' ? 'Visa to ' + r.until : 'Has visa'), '#E4EBFB', '#1C3F9E']
+        : st === 'I would need sponsorship' ? ['Needs sponsorship', '#FBF1DC', '#7A4F00'] : ['Private', '#EDEAE3', '#3A3F45'];
+      const opts = [['Citizen'], ['Permanent resident', 'PR, green card, or similar'], ['Work visa or permit', this.PASSES[c] || 'A visa or permit that lets you work'],
+        ['Dependant or spouse visa with work rights', 'Some countries need a separate work pass'], ['Student visa', 'Work hours are usually limited'],
+        ['I would need sponsorship', 'The employer applies for your visa'], ['Prefer not to say']].map(([l, sub]) => radio(l, sub, st === l, () => setR({ status: l })));
+      return { name: c, why: c === f.country ? 'Where you live' : extra.includes(c) ? 'Added by you' : 'From your job preferences',
+        tag: tag[0], tagBg: tag[1], tagFg: tag[2], open: isOpen, openStr: String(isOpen), chev: isOpen ? 'rotate(180deg)' : 'none', cardBd: isOpen ? '#0F7A5C' : '#FFFFFF',
+        toggle: () => this.setState({ open: isOpen ? '' : c }), opts, hasVisa: VISA.includes(st), needs: st === 'I would need sponsorship',
+        tied: ['Any employer', 'Only my current employer', 'Not sure'].map((l) => ({ label: l, on: String(r.tied === l), pick: () => setR({ tied: l }),
+          bg: r.tied === l ? '#14171A' : '#FFFFFF', fg: r.tied === l ? '#FFFFFF' : '#14171A', bd: r.tied === l ? '#14171A' : '#DCD7CC' })),
+        until: r.until || '', untilId: 'until' + i, setUntil: (e) => setR({ until: e.target.value }) };
+    });
+    const blocked = !!missing;
+    const segs = this.SECTIONS.map(([, steps]) => {
+      const done = steps.filter((x) => x < step).length + (steps.includes(step) ? 0.5 : 0);
+      return { w: Math.min(100, Math.round(done / steps.length * 100)) + '%' };
+    });
+    const section = (this.SECTIONS.find(([, st]) => st.includes(step)) || ['Done'])[0];
+    const green = ['#E3F1EC', '#0B5C45'], amber = ['#FBF1DC', '#7A4F00'];
+    const fact = (k, v, ai) => ({ k, v, src: ai ? 'AI' : 'Resume', bg: (ai ? amber : green)[0], fg: (ai ? amber : green)[1] });
+    const list = (x) => (Array.isArray(x) ? x.join(', ') : x) || 'Not set';
+    const payText = amtOk ? `${p.cur} ${amtNum.toLocaleString()} ${p.per.toLowerCase()}` : 'Not shared';
+    const authText = Object.entries(R).filter(([, r]) => r.status).map(([c, r]) => c + ': ' + r.status).join('; ') || 'Not shared';
+
+    return {
+      s, q: q || { groups: [] }, f: { ...f,
+        setFirst: (e) => setF({ first: val(e) }), setLast: (e) => setF({ last: val(e) }), setEmail: (e) => setF({ email: val(e) }),
+        setCountry: (e) => setF({ country: val(e) }), setPhone: (e) => setF({ phone: val(e) }),
+        togTerms: () => setF({ terms: !f.terms }), togConsent: () => setF({ consent: !f.consent }), togNews: () => setF({ news: !f.news }),
+        emailBad: f.email !== '' && !emailOk, emailBd: f.email !== '' && !emailOk ? '#B4432B' : '#DCD7CC' },
+      p: { ...p, setCur: (e) => setP({ cur: val(e) }), setAmt: (e) => setP({ amt: val(e) }), togShow: () => setP({ show: !p.show }),
+        bad: p.amt !== '' && !amtOk, bd: p.amt !== '' && !amtOk ? '#B4432B' : '#DCD7CC', showStr: String(p.show), track: p.show ? '#0F7A5C' : '#CFCAC0', knob: p.show ? 'translateX(20px)' : 'none',
+        periods: ['Monthly', 'Yearly', 'Hourly'].map((label) => ({ label, on: String(p.per === label), bg: p.per === label ? '#FFFFFF' : 'transparent', sh: p.per === label ? '0 1px 3px rgba(20,23,26,.12)' : 'none', pick: () => setP({ per: label }) })) },
+      regions: [...this.ASIA, ...this.WORLD].map(([name, list]) => ({ name, list })),
+      years: ['2026', '2027', '2028', '2029', '2030', '2031', '2032', '2033', '2034', '2035', 'No end date'],
+      rtw: { items: rtwItems,
+        add: (e) => { const v = e.target.value; if (v && !rtwList.includes(v)) this.setState({ extra: [...this.state.extra, v], open: v }); },
+        share: [['Only employers I apply to', 'Recommended'], ['Employers who view my profile', 'Useful if you need sponsorship'], ['Nobody', 'Used only to filter jobs for you']]
+          .map(([l, sub]) => radio(l, sub, share === l, () => this.setState({ share: l }))) },
+      anim: (dir > 0 ? 'in' : 'back') + (step % 2 ? 'A' : 'B'),
+      showBar: step > 0 && step < 13, stepNo: step, section, segs,
+      canSkip: step === 8 || step === 10, skip: () => this.go(step + 1, 1),
+      showFooter: step > 0 && step !== 2 && step !== 3, showNext: step !== 13,
+      blocked, nextLabel: blocked ? 'Add ' + missing + ' to continue' : (step === 12 ? 'Finish' : 'Continue'),
+      nextBg: blocked ? '#DCD7CC' : '#14171A', nextFg: blocked ? '#5B6168' : '#FFFFFF',
+      next: () => { if (blocked) return; if (step === 4 && !a.roles) set({ roles: ['Product manager'] }); this.go(step + 1, 1); },
+      back: () => this.go(step === 4 ? 2 : (step === 5 && a.fromResume === false) ? 2 : step - 1, -1),
+      upload: () => { set({ fromResume: true }); this.go(3, 1); },
+      manual: () => { set({ fromResume: false }); this.go(5, 1); },
+      found: [['Roles', 4, 'd2'], ['Skills', 23, 'd3'], ['Education', 2, 'd4'], ['Certifications', 1, 'd5']].map(([label, n, d]) => ({ label, n, cls: 'up ' + d })),
+      review: [
+        { title: 'Experience', items: [fact('Kopi Pay · 2023 to now', 'Senior Product Manager'), fact('Halo Wallet · 2020 to 2023', 'Product Manager, Payments'), fact('Total experience', '6 years', true)] },
+        { title: 'Education', items: [fact('National University of Singapore · 2019', 'BSc Computer Science')] },
+        { title: 'Skills', items: [fact('From work history', 'Roadmaps, SQL, Payments, A/B testing'), fact('Guessed from job titles', 'Stakeholder management', true)] }
+      ],
+      summary: [['Looking', a.status, 5], ['Career stage', a.stage, 5], ['Roles', list(a.roles), 6], ['Job type', list(a.type), 7], ['Workplace', list(a.style), 7],
+        ['Countries', list(a.where), 7], ['Lowest pay', payText, 8], ['Start', a.start, 9], ['Work rights', authText, 10], ['Languages', list(a.langs), 11], ['Visibility', a.vis, 12]]
+        .map(([k, v, to]) => ({ k, v: v || 'Not set', edit: () => this.go(to, -1) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
