@@ -1,0 +1,25 @@
+[project]
+name = "hireasian-ingestion"
+version = "0.1.0"
+description = "HireAsian job ingestion workers"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "sqlalchemy>=2.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../api"]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hireasian_ingestion"]

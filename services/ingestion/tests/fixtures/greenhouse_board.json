@@ -1,0 +1,24 @@
+{
+  "jobs": [
+    {
+      "id": 4001001,
+      "title": "Senior Backend Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4001001",
+      "location": { "name": "Singapore" },
+      "content": "<p>Build APIs for Asia markets.</p>",
+      "updated_at": "2026-11-01T10:00:00Z"
+    },
+    {
+      "id": 4001002,
+      "title": "Product Designer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4001002",
+      "location": { "name": "Remote - Asia" },
+      "content": "<p>Design HireAsian-quality flows.</p>",
+      "updated_at": "2026-11-02T10:00:00Z"
+    },
+    {
+      "title": "Broken Row Without Id",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/missing"
+    }
+  ]
+}
