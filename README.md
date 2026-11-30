@@ -56,12 +56,28 @@ npx pnpm@9.15.0 dev:web
 npx pnpm@9.15.0 dev:mobile
 ```
 
+## Job ingestion (Phase 1)
+
+Audit: `docs/architecture/oss-job-ingestion-audit.md` — own Greenhouse connector; no LinkedIn/Indeed scrapers.
+
+```bash
+# Migrate Postgres (compose must be up)
+cd services/api && DATABASE_URL=postgresql+psycopg://hireasian:hireasian@localhost:5432/hireasian uv run alembic upgrade head
+
+# Seed from offline Greenhouse fixture (creates tables if needed)
+cd services/ingestion && PYTHONPATH=../api uv run python -m hireasian_ingestion seed-fixture
+
+# List jobs
+curl -s http://localhost:8000/api/v1/jobs | jq
+```
+
 ## Test
 
 ```bash
 npx pnpm@9.15.0 --filter @hireasian/tokens test
 npx pnpm@9.15.0 --filter @hireasian/contracts test
 cd services/api && uv run pytest -v
+cd services/ingestion && uv run pytest -v
 npx pnpm@9.15.0 --filter @hireasian/mobile typecheck
 npx pnpm@9.15.0 --filter @hireasian/web build
 ```
@@ -72,8 +88,9 @@ npx pnpm@9.15.0 --filter @hireasian/web build
 apps/mobile          Expo candidate app
 apps/web             Next.js public shell
 services/api         FastAPI
+services/ingestion   Greenhouse normalize + upsert CLI
 packages/tokens      Design tokens (from design/tokens)
 packages/contracts   Shared API types
 design/              UI handoff (source of truth for screens)
-docs/                Specs, plans, ADRs
+docs/                Specs, plans, ADRs, OSS audit
 ```

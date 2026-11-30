@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -19,5 +20,9 @@ def make_engine(url: str | None = None):
 SessionLocal = sessionmaker(autoflush=False, autocommit=False, class_=Session)
 
 
-def get_session() -> Session:
-    return SessionLocal(bind=make_engine())
+def get_session() -> Generator[Session, None, None]:
+    session = SessionLocal(bind=make_engine())
+    try:
+        yield session
+    finally:
+        session.close()
