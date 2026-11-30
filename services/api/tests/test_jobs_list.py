@@ -70,6 +70,7 @@ def _seed():
 
 
 def test_list_jobs_active_only():
+    app.dependency_overrides[get_session] = override_get_session
     _seed()
     r = client.get("/api/v1/jobs")
     assert r.status_code == 200
@@ -82,6 +83,7 @@ def test_list_jobs_active_only():
 
 
 def test_list_jobs_empty():
+    app.dependency_overrides[get_session] = override_get_session
     session = TestingSession()
     for row in session.scalars(select(Job)).all():
         session.delete(row)

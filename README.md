@@ -72,7 +72,15 @@ cd services/ingestion && PYTHONPATH=../api uv run python -m hireasian_ingestion 
 
 # List jobs
 curl -s http://localhost:8000/api/v1/jobs | jq
+
+# Record a swipe (idempotent per device + job)
+curl -s -X POST http://localhost:8000/api/v1/swipes \
+  -H 'Content-Type: application/json' -H 'X-Device-Id: mobile-dev-1' \
+  -d '{"job_id":"<uuid>","decision":"interested"}'
 ```
+
+Discover on mobile: swipe right = interested, left = pass, up = priority; buttons mirror gestures; Undo toast; empty = “You're caught up”.
+
 
 ## Test
 

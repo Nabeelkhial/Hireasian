@@ -1,36 +1,28 @@
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { SwipeDeck } from "@/components/discover/SwipeDeck";
+import type { SwipeCardJob } from "@/components/discover/SwipeCard";
+import type { Decision } from "@/lib/discover/deck";
+import { colors, fontSize, space } from "@hireasian/tokens";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
-  RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type JobCard = {
-  id: string;
-  title: string;
-  company_name: string;
-  location: string | null;
-  apply_url: string;
-  source: string;
-  fit_score: number | null;
-};
-
 type JobsResponse = {
-  data: JobCard[];
+  data: SwipeCardJob[];
   meta: { count: number };
 };
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
+const DEVICE_ID = "mobile-dev-1";
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
-  const [jobs, setJobs] = useState<JobCard[]>([]);
+  const [jobs, setJobs] = useState<SwipeCardJob[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error">(
     "loading",
   );
@@ -55,10 +47,27 @@ export default function DiscoverScreen() {
     void load();
   }, [load]);
 
+  const onDecision = useCallback(async (jobId: string, decision: Decision) => {
+    try {
+      await fetch(`${API_URL}/api/v1/swipes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Device-Id": DEVICE_ID,
+        },
+        body: JSON.stringify({ job_id: jobId, decision }),
+      });
+    } catch {
+      // Local deck already advanced; retry later.
+    }
+  }, []);
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-      <Text style={styles.title}>Discover</Text>
-      <Text style={styles.sub}>Matches from your HireAsian feed</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Discover</Text>
+        <Text style={styles.sub}>Swipe jobs that fit — every gesture has a button.</Text>
+      </View>
 
       {status === "loading" ? (
         <View style={styles.center} accessibilityRole="progressbar">
@@ -82,9 +91,9 @@ export default function DiscoverScreen() {
 
       {status === "empty" ? (
         <View style={styles.center}>
-          <Text style={styles.stateTitle}>You’re caught up</Text>
+          <Text style={styles.stateTitle}>You're caught up</Text>
           <Text style={styles.stateBody}>
-            Seed jobs via the ingestion CLI, then pull to refresh.
+            Seed jobs via the ingestion CLI, then refresh.
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -96,35 +105,16 @@ export default function DiscoverScreen() {
         </View>
       ) : null}
 
-      {status === "ready" ? (
-        <FlatList
-          data={jobs}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 12 }}
-          refreshControl={
-            <RefreshControl refreshing={false} onRefresh={() => void load()} />
-          }
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardMeta}>
-                {item.company_name}
-                {item.location ? ` · ${item.location}` : ""}
-              </Text>
-              <Text style={styles.cardSource}>{item.source}</Text>
-            </View>
-          )}
-        />
-      ) : null}
+      {status === "ready" ? <SwipeDeck jobs={jobs} onDecision={onDecision} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.paper,
+  screen: { flex: 1, backgroundColor: colors.paper },
+  header: {
     paddingHorizontal: parseInt(space.screenX, 10),
+    marginBottom: 4,
   },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
@@ -134,54 +124,25 @@ const styles = StyleSheet.create({
   },
   sub: {
     marginTop: 4,
-    marginBottom: 16,
     fontFamily: "Inter_400Regular",
-    fontSize: 15,
+    fontSize: 14,
     color: colors.muted,
   },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
   stateTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
     fontSize: 20,
     fontWeight: "600",
     color: colors.ink,
   },
-  stateBody: {
-    fontSize: 14,
-    color: colors.muted,
-    textAlign: "center",
-    maxWidth: 280,
-  },
+  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center", maxWidth: 280 },
   retry: {
     marginTop: 8,
     height: 44,
     paddingHorizontal: 16,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: 14,
     backgroundColor: colors.ink,
     justifyContent: "center",
   },
   retryText: { color: colors.surface, fontWeight: "600" },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.swipeCard, 10),
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: 4,
-  },
-  cardTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  cardMeta: { fontSize: 13, color: colors.muted },
-  cardSource: {
-    marginTop: 6,
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    color: colors.jade,
-  },
 });
