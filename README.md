@@ -45,9 +45,12 @@ cd services/api && uv run uvicorn app.main:app --reload --port 8000
 # Web — http://localhost:3000
 npx pnpm@9.15.0 --filter @hireasian/web dev
 
-# Mobile
-npx pnpm@9.15.0 --filter @hireasian/mobile start
+# Mobile (starts at Welcome → onboarding → Discover)
+EXPO_PUBLIC_API_URL=http://localhost:8000 npx pnpm@9.15.0 --filter @hireasian/mobile start
 ```
+
+On a physical device, set `EXPO_PUBLIC_API_URL` to your machine’s LAN IP (not localhost).
+
 
 Root shortcuts (same as above after install):
 

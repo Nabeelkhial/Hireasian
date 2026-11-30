@@ -11,16 +11,20 @@ export default function TabLayout() {
           backgroundColor: colors.surface,
           borderTopColor: colors.line,
         },
-        headerStyle: { backgroundColor: colors.paper },
-        headerTintColor: colors.ink,
         headerShown: false,
       }}
     >
       <Tabs.Screen
+        name="discover"
+        options={{
+          title: "Discover",
+          tabBarAccessibilityLabel: "Discover",
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
-          tabBarAccessibilityLabel: "Home",
+          href: null,
         }}
       />
     </Tabs>

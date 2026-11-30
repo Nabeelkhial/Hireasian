@@ -17,10 +17,6 @@ import "react-native-reanimated";
 
 export { ErrorBoundary } from "expo-router";
 
-export const unstable_settings = {
-  anchor: "(tabs)",
-};
-
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -52,6 +48,8 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: colors.paper },
       }}
     >
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding/[step]" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>
   );
