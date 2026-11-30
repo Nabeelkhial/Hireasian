@@ -7,10 +7,14 @@ dependencies = [
   "fastapi>=0.115.0",
   "uvicorn[standard]>=0.32.0",
   "pydantic>=2.9.0",
+  "sqlalchemy>=2.1.9",
+  "alembic>=1.20.1",
+  "psycopg[binary]>=3.3.9",
 ]
 
 [dependency-groups]
 dev = [
+  "aiosqlite>=0.22.1",
   "httpx>=0.28.0",
   "pytest>=8.3.0",
 ]
