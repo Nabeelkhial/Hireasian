@@ -1,0 +1,62 @@
+{
+  "tests": [
+    {
+      "name": "web_employer_login",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "authenticated employer URL",
+      "actual": "http://127.0.0.1:3000/employer"
+    },
+    {
+      "name": "web_authenticated_page",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "interviews content while signed in",
+      "actual": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nInterviews\n\nOrg-wide sche"
+    },
+    {
+      "name": "web_reload_session_persists",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "still on interviews after reload",
+      "actual": "http://127.0.0.1:3000/employer/interviews | Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example"
+    },
+    {
+      "name": "web_localStorage_token_present",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "ha_employer_token set",
+      "actual": "present=true"
+    },
+    {
+      "name": "web_logout",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "redirect/login + token cleared",
+      "actual": "url=http://127.0.0.1:3000/employer/login token_present=false"
+    },
+    {
+      "name": "web_protected_rejects_after_logout",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "redirect or sign-in gate",
+      "actual": "url=http://127.0.0.1:3000/employer/login?next=%2Femployer%2Finterviews body=Employer sign in\nWORK EMAIL\nPASSWORD\nSign in\n\nNew here? Create employer account. Candidates use the mobile app."
+    },
+    {
+      "name": "web_console_no_token_leak",
+      "result": "PASS",
+      "endpoint": "employer web UI",
+      "expected": "no JWT/password patterns in console",
+      "actual": "hits=0"
+    }
+  ],
+  "screenshots": [
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_employer_after_login.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_employer_interviews_authed.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_employer_after_reload.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_employer_after_logout.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_employer_protected_after_logout.png"
+  ],
+  "pass": 7,
+  "fail": 0
+}

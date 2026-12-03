@@ -1,0 +1,25 @@
+{
+  "blank_page_diagnosis": {
+    "metro": "packager-status:running",
+    "root_cause": "Cold-start race: fonts+hydrate gate + index Redirect left blank/index shell before /welcome",
+    "fix": "initialRouteName=welcome; index router.replace + headerShown false"
+  },
+  "expo_web_workflows": {
+    "welcome": "PASS",
+    "root_redirect_to_welcome": "PASS (wait ~3s)",
+    "onboarding_step1_basics": "PASS",
+    "onboarding_step2_resume_path": "PASS",
+    "onboarding_step3_goals": "PASS",
+    "onboarding_finish_full_12_via_hard_navigate": "FAIL/fragile \u2014 full document navigate wiped zustand; finishOnboarding did not complete in automation",
+    "discover_authed_job_cards": "PASS",
+    "discover_interested_button": "PASS (aria Interested)",
+    "saved_lists_swipes": "PASS \u2014 All 2 jobs visible",
+    "applications_empty_then_draft": "PASS \u2014 after API prepare shows Ready to submit",
+    "career_stub": "PASS UI / NOT IMPLEMENTED chat",
+    "profile": "PENDING/partial"
+  },
+  "native": {
+    "ios": "BLOCKED \u2014 no Xcode/simctl",
+    "android": "BLOCKED \u2014 no adb / no android project folder"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "steps": [
+    {
+      "name": "employer_login_browser",
+      "result": "PASS",
+      "detail": "http://127.0.0.1:3000/employer"
+    },
+    {
+      "name": "interview_calendar_loaded",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nInterviews\n\nOrg-wide schedule. No Google or Outlook sync; calendar invitations are not emailed without a configured provider.\n\nUpcoming\nPast\nAll\n\nP17 Candidate\n\nP17 UAT Engineer\n\nscheduled\nVideo\n\nDec 9, 2026, 1:04 PM – 1:49 P"
+    },
+    {
+      "name": "no_false_invite_claim_calendar",
+      "result": "PASS",
+      "detail": "calendar copy checked"
+    },
+    {
+      "name": "list_or_empty_state",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nInterviews\n\nOrg-wide schedule. No Google or Outlook sync; calendar invitations are not emailed without a configured provider."
+    },
+    {
+      "name": "mobile_viewport_interviews",
+      "result": "PASS",
+      "detail": "390x844 screenshot"
+    },
+    {
+      "name": "ats_detail_interviews_section",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nCandidate review\n\nP17 UAT Engineer\n\nBack to pipeline\nInterview\nNo fit score yet\nResume unlocked\nPROFILE SUMMARY\n\nP17 Candidate · p17-cand-87797@example.com · Resume missing\n\nPreview resume (authorized)\nSTAGE HISTORY\n— → Appli"
+    },
+    {
+      "name": "schedule_disabled_without_start",
+      "result": "PASS",
+      "detail": "disabled=true"
+    },
+    {
+      "name": "schedule_interview_browser",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nCandidate review\n\nP17 UAT Engineer\n\nBack to pipeline\nInterview\nNo fit score yet\nResume unlocked\nPROFILE SUMMARY\n\nP17 Candidate · p17-cand-87797@example.com · Resume missing\n\nPreview resume (authorized)\nSTAGE HISTORY\n— → Applied · Candidate applied · 2026-12-02T05:03:19.248801+00:00\napplied → Interview · Interview scheduled "
+    },
+    {
+      "name": "no_false_invite_claim_after_schedule",
+      "result": "PASS",
+      "detail": "post-schedule copy"
+    },
+    {
+      "name": "edit_button_present",
+      "result": "PASS",
+      "detail": "edit_buttons=2"
+    },
+    {
+      "name": "edit_interview_browser",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nCandidate review\n\nP17 UAT Engineer\n\nBack to pipeline\nInterview\nNo fit score yet\nResume unlocked\nPROFILE SUMMARY\n\nP17 Candidate · p17-cand-87797@example.com · Resume missing\n\nPreview resume (authorized)\nSTAGE HISTORY\n— → Applied · Candidate applied · 2026-12-02T05:03:19.248801+00:00\napplied → Interview · Interview scheduled "
+    },
+    {
+      "name": "cancel_interview_browser",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nCandidate review\n\nP17 UAT Engineer\n\nBack to pipeline\nInterview\nNo fit score yet\nResume unlocked\nPROFILE SUMMARY\n\nP17 Candidate · p17-cand-87797@example.com · Resume missing\n\nPreview resume (authorized)\nSTAGE HISTORY\n— → Applied · Candidate applied · 2026-12-02T05:03:19.248801+00:00\napplied → Interview · Interview scheduled "
+    },
+    {
+      "name": "calendar_shows_history_or_status",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 UAT Org 87797\nVerified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-emp-87797@example.com\n\nSign out\nInterviews\n\nOrg-wide schedule. No Google or Outlook sync; calendar invitations are not emailed without a configured provider.\n\nUpcoming\nPast\nAll\n\nP17 Candidate\n\nP17 UAT Engineer\n\nscheduled\nVideo\n\nDec 9, 2026, 1:04 PM – 1:49 P"
+    },
+    {
+      "name": "cross_org_ats_denied_browser",
+      "result": "PASS",
+      "detail": "Employer\nORGANIZATION\nPhase17 Other Org 87797\nUnverified\nOverview\nJobs\nTalent\nAssistant\n\nMORE\n\nTeam\nInterviews\nSettings\nNotifications\nBilling\n\np17-other-87797@example.com\n\nSign out\n\nApplication not found\n\nTry again"
+    },
+    {
+      "name": "ops_token_saved",
+      "result": "PASS",
+      "detail": "token form submitted"
+    },
+    {
+      "name": "ops_queue_page",
+      "result": "PASS",
+      "detail": "← Ops home\nDeletion requests\n\nReview workflow only — approving a request does not hard-delete organization data.\n\nSTATUS\nQueue (pending + processing)\nPending\nProcessing\nApproved\nRejected\nORGANIZATION ID\nCREATED FROM\nCREATED TO\nApply filters\nNo matching requests\n\nTry different filters or check the ops token."
+    },
+    {
+      "name": "ops_approved_filter",
+      "result": "PASS",
+      "detail": "← Ops home\nDeletion requests\n\nReview workflow only — approving a request does not hard-delete organization data.\n\nSTATUS\nQueue (pending + processing)\nPending\nProcessing\nApproved\nRejected\nORGANIZATION ID\nCREATED FROM\nCREATED TO\nApply filters\n\nPhase17 UAT Org 87797\n\napproved\n\n12/2/2026, 10:03:41 AM · Assigned: p17-reviewer\n\nReview"
+    },
+    {
+      "name": "ops_without_token_message",
+      "result": "PASS",
+      "detail": "← Ops home\nDeletion requests\n\nReview workflow only — approving a request does not hard-delete organization data.\n\nOps token required — enter it on the Ops home page\n\nTry again\nSTATUS\nQueue (pending + processing)\nPending\nProcessing\nApproved\nRejected\nORGANIZATION ID\nCREATED FROM\nCREATED TO\nApply filte"
+    }
+  ],
+  "screenshots": [
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_after_login.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_interviews_desktop.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_interviews_mobile.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_ats_before_schedule.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_ats_after_schedule.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_ats_after_edit.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_ats_after_cancel.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_employer_interviews_after_cancel.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_cross_org_denied.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_ops_deletion_requests.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p17_ops_no_token.png"
+  ],
+  "pass_count": 18,
+  "fail_count": 0
+}

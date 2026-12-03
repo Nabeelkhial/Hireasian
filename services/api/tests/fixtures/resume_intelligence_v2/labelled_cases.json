@@ -1,0 +1,1003 @@
+{
+  "version": "ri-eval-2026.12.step3",
+  "cases": [
+    {
+      "id": "early_swe",
+      "label": "early_career_swe",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Junior Engineer \u2014 Startup \u00b7 Jan 2023 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Implemented React components and TypeScript types for the dashboard.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "bullet"
+        },
+        {
+          "kind": "skill",
+          "value": "React, TypeScript, Git",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skills"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1,
+        "rq_not_null": true
+      }
+    },
+    {
+      "id": "senior_pm",
+      "label": "senior_pm",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Product leader with payments and roadmap ownership across multi-team programmes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "s"
+        },
+        {
+          "kind": "role",
+          "value": "Senior Product Manager \u2014 FinCo \u00b7 2018 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Led roadmaps and stakeholder management for payments platform launch.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing on onboarding conversion.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b2"
+        },
+        {
+          "kind": "skill",
+          "value": "Product management, Roadmaps, A/B testing, Stakeholder management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 2
+      }
+    },
+    {
+      "id": "sales_b2b",
+      "label": "sales",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Account Executive \u2014 SaaS Co \u00b7 2020 \u2013 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned B2B sales pipeline and CRM hygiene in Salesforce.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "freelance_projects",
+      "label": "project_heavy",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "project",
+          "value": "Open source FastAPI service with PostgreSQL \u2014 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "p"
+        },
+        {
+          "kind": "project",
+          "value": "Built Python ETL for nonprofit analytics \u2014 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "p2"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "user_entered",
+          "confirmed": true,
+          "evidence": "u"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "career_changer",
+      "label": "career_changer",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Teacher \u2014 School \u00b7 2015 \u2013 2020",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "role",
+          "value": "Product Operations Associate \u2014 EdTech \u00b7 2021 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r2"
+        },
+        {
+          "kind": "experience",
+          "value": "Improved customer onboarding and CRM reporting with SQL.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL, Customer success, Notion",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "expect_transferable_possible": true
+      }
+    },
+    {
+      "id": "concurrent",
+      "label": "concurrent_employment",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 CoA \u00b7 Jan 2022 \u2013 Dec 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "role",
+          "value": "Consultant \u2014 CoB \u00b7 Jun 2023 \u2013 Dec 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r2"
+        },
+        {
+          "kind": "experience",
+          "value": "Designed APIs in Python for both engagements.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "overlap_or_union": true
+      }
+    },
+    {
+      "id": "with_gap",
+      "label": "employment_gap",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Analyst \u2014 Bank \u00b7 2016 \u2013 2018",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "role",
+          "value": "Analyst \u2014 Fintech \u00b7 2021 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r2"
+        },
+        {
+          "kind": "experience",
+          "value": "Built financial analysis models in Excel.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel, Financial analysis",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "no_gap_penalty": true
+      }
+    },
+    {
+      "id": "sparse",
+      "label": "sparse_resume",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "rq_may_be_low": true
+      }
+    },
+    {
+      "id": "unicode",
+      "label": "unicode_name",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "contact",
+          "value": "sofia.reyes@example.com",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "e"
+        },
+        {
+          "kind": "role",
+          "value": "Product Operations Intern \u2014 Island Cart \u00b7 2024 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Used SQL queries for catalog ops.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL, Notion",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "cert_only",
+      "label": "certification_not_competence",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "certification",
+          "value": "AWS Certified Cloud Practitioner",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "c"
+        },
+        {
+          "kind": "skill",
+          "value": "AWS",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "cert_not_demonstrated_bucket": true
+      }
+    },
+    {
+      "id": "edu_support",
+      "label": "education_support",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "degree",
+          "value": "BSc Computer Science \u2014 NUS \u00b7 2020",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "d"
+        },
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "claimed_or_edu": true
+      }
+    },
+    {
+      "id": "react_alias",
+      "label": "react_js_equivalent",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped React.js checkout flows.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "React.js",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "skill_id_contains": "react"
+      }
+    },
+    {
+      "id": "js_react_related",
+      "label": "js_react_not_equivalent",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        },
+        {
+          "kind": "experience",
+          "value": "Maintained JavaScript tooling; no React mentioned here.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "must_not_auto_add_react_as_equivalent": true
+      }
+    },
+    {
+      "id": "po_pm",
+      "label": "product_ownership_overlap",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product ownership",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "skill_id_contains": "product_ownership"
+      }
+    },
+    {
+      "id": "missing_dates",
+      "label": "missing_dates",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Acme",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "chrono_unknown": true
+      }
+    },
+    {
+      "id": "year_only",
+      "label": "year_only_dates",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Designer \u2014 Studio 2019 \u2013 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Created Figma design systems.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "finance",
+      "label": "finance_modelling",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "FP&A Analyst \u2014 Corp \u00b7 2019 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned financial modelling and financial analysis for board packs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "marketing",
+      "label": "growth_marketing",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Growth Marketer \u2014 AppCo \u00b7 2021 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Scaled acquisition with A/B testing and marketing experiments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Marketing, A/B testing",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "proj_mgmt",
+      "label": "project_management",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Project Manager \u2014 BuildCo \u00b7 2017 \u2013 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered cross-functional roadmaps and project management rituals.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "unmapped",
+      "label": "emerging_unmapped_skill",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Ziglang",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Lab \u00b7 2024 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        }
+      ],
+      "expect": {
+        "unmapped_ok": true
+      }
+    },
+    {
+      "id": "cs_ops",
+      "label": "customer_success",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "CS Manager \u2014 CloudCo \u00b7 2019 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Led customer success and customer onboarding playbooks with CRM.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "expect_transferable_possible": true
+      }
+    },
+    {
+      "id": "django",
+      "label": "django_backend",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Maintained Django and PostgreSQL services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Django, PostgreSQL, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 2
+      }
+    },
+    {
+      "id": "almost_empty",
+      "label": "insufficient",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "contact",
+          "value": "a@b.com",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "c"
+        }
+      ],
+      "expect": {
+        "insufficient_or_low": true
+      }
+    },
+    {
+      "id": "intern",
+      "label": "internship",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Software Intern \u2014 BigTech \u00b7 Jun 2022 \u2013 Aug 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote Python scripts and SQL reports.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "ops_health",
+      "label": "ops_nontech",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Operations Coordinator \u2014 Clinic \u00b7 2018 \u2013 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Coordinated schedules and improved Excel trackers for operations.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel, Project management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "payments",
+      "label": "payments_domain",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Owned payments reconciliation APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Payments, APIs, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "summary_claim",
+      "label": "summary_not_demo",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Experienced with React and Python looking for remote roles.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "s"
+        }
+      ],
+      "expect": {
+        "summary_claimed_not_demo": true
+      }
+    },
+    {
+      "id": "dup_evidence",
+      "label": "duplicate_evidence",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services in Python.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services in Python.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "FastAPI, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "dedupe": true
+      }
+    },
+    {
+      "id": "data_analyst",
+      "label": "data_analyst",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Data Analyst \u2014 Retail \u00b7 2019 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Performed data analysis with SQL and Excel for commercial teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 2
+      }
+    },
+    {
+      "id": "designer",
+      "label": "product_designer",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Product Designer \u2014 Studio \u00b7 2020 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Led product design in Figma for mobile onboarding.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma, Product design",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_pk",
+      "label": "corridor_PK",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote PK \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_ae",
+      "label": "corridor_AE",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote AE \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_sg",
+      "label": "corridor_SG",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote SG \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_ph",
+      "label": "corridor_PH",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote PH \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_in",
+      "label": "corridor_IN",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote IN \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    },
+    {
+      "id": "corridor_my",
+      "label": "corridor_MY",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Remote MY \u00b7 2022 \u2013 Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "r"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Python APIs and SQL dashboards for regional customers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "b"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "sk"
+        }
+      ],
+      "expect": {
+        "min_demonstrated": 1
+      }
+    }
+  ]
+}

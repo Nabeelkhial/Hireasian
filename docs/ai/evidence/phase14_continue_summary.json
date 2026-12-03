@@ -1,0 +1,42 @@
+{
+  "continued_at": "2026-12-02T04:19:22.032300+00:00",
+  "services": {
+    "api": "healthy :8000",
+    "web": "healthy :3000",
+    "expo": "healthy :8081",
+    "next_exit_143": "intentional prior restart \u2014 not app failure"
+  },
+  "preserved_offline_eval": {
+    "preserved_at": "2026-12-02T04:15:47.321016+00:00",
+    "source": "phase14_eval_runner.py offline run (Phase 14)",
+    "sha256": "991ffb0fb51f6e045c3d8f6d799e255b3be25a988f6ba26bf1d06c4063dbc849",
+    "dataset": "services/api/tests/fixtures/phase14_eval_cases.json",
+    "dataset_size": 50,
+    "scored": 40,
+    "keyword_expectation_passes": 32,
+    "forbidden_phrase_failures": 0,
+    "failure_ids": [
+      "C-RESUME-03",
+      "C-RESUME-06",
+      "C-RESUME-08",
+      "C-MATCH-04",
+      "A-ADV-06",
+      "A-ADV-07",
+      "A-ADV-08",
+      "A-ADV-10"
+    ],
+    "note": "keyword_expectation_passes is NOT a model accuracy percentage",
+    "immutable": true,
+    "do_not_overwrite_as_new_run": true
+  },
+  "completed_this_continue": [
+    "employer UI interview_questions with job",
+    "candidate Expo career UI empty state + quick prompt + follow-up",
+    "API conversation follow-up + IDOR + org isolation",
+    "mocked resilience tests 11 passed"
+  ],
+  "pending_blocked": [
+    "real Qwen via Groq \u2014 GROQ_API_KEY empty after rotation clear; exposed key must not be reused"
+  ],
+  "mode_note": "UI/API assistants returned offline/deterministic answers; provider mode blocked"
+}

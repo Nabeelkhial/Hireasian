@@ -1,0 +1,25 @@
+{
+  "id": "sofia-reyes",
+  "device_id": "persona-sofia-reyes",
+  "resume_path": "manual",
+  "cv_file": "cv.md",
+  "profile": {
+    "first": "Sofía",
+    "last": "Reyes",
+    "email": "sofia.reyes@example.com",
+    "country": "Philippines",
+    "phone": "",
+    "lookingStatus": "Just exploring",
+    "careerStage": "Recent graduate (0–2 yrs)",
+    "roles": ["Product manager", "Operations", "Business analyst"],
+    "nextGoal": "A new industry",
+    "workModes": ["Remote", "Hybrid"],
+    "locations": ["Manila", "Singapore", "Remote Asia"],
+    "skills": ["SQL", "Stakeholder management"],
+    "rightToWork": "Prefer not to say",
+    "spokenLanguages": ["English", "Filipino"],
+    "showProfile": false
+  },
+  "swipe_plan": ["interested"],
+  "apply_job_title_contains": null
+}

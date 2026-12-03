@@ -1,0 +1,44 @@
+{"id": "ENV-01", "module": "bootstrap", "status": "PASS", "expected": "health ok", "actual": "200 {'status': 'ok', 'service': 'api', 'version': '0.1.0'}", "severity": ""}
+{"id": "AUTH-01", "module": "auth", "status": "PASS", "expected": "register/login returns token", "actual": "200", "severity": ""}
+{"id": "AUTH-02", "module": "auth", "status": "PASS", "expected": "invalid email rejected", "actual": "422", "severity": ""}
+{"id": "AUTH-03", "module": "auth", "status": "PASS", "expected": "short password rejected", "actual": "422", "severity": ""}
+{"id": "AUTH-04", "module": "auth", "status": "PASS", "expected": "duplicate email 409", "actual": "409", "severity": ""}
+{"id": "AUTH-05", "module": "auth", "status": "PASS", "expected": "bad password 401", "actual": "401", "severity": ""}
+{"id": "AUTH-06", "module": "auth", "status": "PASS", "expected": "unknown email 401", "actual": "401", "severity": ""}
+{"id": "AUTH-07", "module": "auth", "status": "PASS", "expected": "me requires auth", "actual": "401", "severity": ""}
+{"id": "AUTH-08", "module": "auth", "status": "NOT IMPLEMENTED", "expected": "password reset flow", "actual": "no /auth/forgot or reset endpoints", "severity": ""}
+{"id": "AUTH-09", "module": "auth", "status": "NOT IMPLEMENTED", "expected": "email verification", "actual": "no verification endpoints", "severity": ""}
+{"id": "AUTH-10", "module": "auth", "status": "PASS", "expected": "me returns candidate", "actual": "200", "severity": ""}
+{"id": "ONB-01", "module": "profile", "status": "PASS", "expected": "patch country persists", "actual": "200 country=Singapore", "severity": ""}
+{"id": "DISC-01", "module": "discover", "status": "PASS", "expected": "jobs feed non-empty", "actual": "200 count=3", "severity": ""}
+{"id": "DISC-02", "module": "discover", "status": "PASS", "expected": "jobs search works", "actual": "200 backend=typesense", "severity": ""}
+{"id": "DISC-03", "module": "discover", "status": "NOT IMPLEMENTED", "expected": "job filters (salary/remote/etc)", "actual": "no filter query params beyond q", "severity": ""}
+{"id": "DISC-04", "module": "discover", "status": "PASS", "expected": "job detail loads", "actual": "200", "severity": ""}
+{"id": "DISC-05", "module": "swipe", "status": "PASS", "expected": "swipe interested", "actual": "200", "severity": ""}
+{"id": "SAVE-01", "module": "saved", "status": "PASS", "expected": "saved lists interested", "actual": "200 count=1", "severity": ""}
+{"id": "DISC-06", "module": "swipe", "status": "PASS", "expected": "undo swipe", "actual": "200 {'job_id': '46f03adc-49b0-486f-97de-9afc63a0e52f', 'undone': True}", "severity": ""}
+{"id": "DISC-07", "module": "jobs", "status": "PASS", "expected": "report job", "actual": "200", "severity": ""}
+{"id": "PAY-01", "module": "billing", "status": "PASS", "expected": "activate yearly plan", "actual": "200 yearly", "severity": ""}
+{"id": "PAY-02", "module": "billing", "status": "NOT IMPLEMENTED", "expected": "RevenueCat / real store payments", "actual": "QA plan toggle only; no store receipts", "severity": ""}
+{"id": "APPLY-01", "module": "apply", "status": "PASS", "expected": "prepare gated or created", "actual": "200 None", "severity": ""}
+{"id": "RESUME-01", "module": "resume", "status": "PASS", "expected": "from-template ready", "actual": "200 ready=True", "severity": ""}
+{"id": "APPLY-02", "module": "apply", "status": "PASS", "expected": "tailor package created", "actual": "200 cover=True", "severity": ""}
+{"id": "APPLY-03", "module": "apply", "status": "PASS", "expected": "preview detail", "actual": "200", "severity": ""}
+{"id": "APPLY-04", "module": "apply", "status": "PASS", "expected": "Applied requires confirmed", "actual": "422", "severity": ""}
+{"id": "APPLY-05", "module": "apply", "status": "PASS", "expected": "confirmed Applied", "actual": "200", "severity": ""}
+{"id": "SEC-01", "module": "security", "status": "PASS", "expected": "IDOR blocked on application", "actual": "404", "severity": ""}
+{"id": "RESUME-02", "module": "resume", "status": "PASS", "expected": "upload parses facts", "actual": "200 facts=5", "severity": ""}
+{"id": "RESUME-06", "module": "resume", "status": "PASS", "expected": "confirm facts \u2192 ready", "actual": "200 status=ready", "severity": ""}
+{"id": "RESUME-03", "module": "resume", "status": "PASS", "expected": "reject >5MB", "actual": "422 {'code': 'too_large', 'message': 'File too large (max 5 MB)'}", "severity": ""}
+{"id": "RESUME-04", "module": "resume", "status": "PASS", "expected": "reject unsupported ext", "actual": "422", "severity": ""}
+{"id": "RESUME-05", "module": "resume", "status": "PASS", "expected": "PDF download", "actual": "status=200 bytes=940", "severity": ""}
+{"id": "APPLY-06", "module": "apply", "status": "PASS", "expected": "webhook requires secret", "actual": "401", "severity": ""}
+{"id": "AI-01", "module": "career", "status": "NOT IMPLEMENTED", "expected": "AI career chat API", "actual": "career tab is stub UI only", "severity": ""}
+{"id": "NOTIF-01", "module": "notifications", "status": "NOT IMPLEMENTED", "expected": "Expo Push / email delivery", "actual": "permission UI + sample inbox only", "severity": ""}
+{"id": "SET-01", "module": "settings", "status": "PASS", "expected": "data export", "actual": "200", "severity": ""}
+{"id": "SET-02", "module": "settings", "status": "PASS", "expected": "delete requires DELETE", "actual": "422", "severity": ""}
+{"id": "SET-03", "module": "settings", "status": "PASS", "expected": "soft-delete schedules", "actual": "200", "severity": ""}
+{"id": "SET-04", "module": "settings", "status": "PASS", "expected": "deleted session blocked", "actual": "401", "severity": ""}
+{"id": "MATCH-01", "module": "matching", "status": "PASS", "expected": "fit_score present when authed+resume", "actual": "score=63 factors=5", "severity": ""}
+{"id": "MATCH-02", "module": "matching", "status": "PASS", "expected": "fit factors explained", "actual": "n=5", "severity": ""}
+{"id": "OPS-01", "module": "ops", "status": "PASS", "expected": "stack status", "actual": "200 {'typesense_enabled': True, 'typesense_up': True, 'temporal_enabled': False, 'temporal_host': 'temporal:7233'}", "severity": ""}

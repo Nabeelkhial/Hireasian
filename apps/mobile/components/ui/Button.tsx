@@ -1,4 +1,5 @@
-import { colors, radius, size } from "@hireasian/tokens";
+import { useThemeColors } from "@/lib/theme/colors";
+import { radius, size } from "@hireasian/tokens";
 import {
   ActivityIndicator,
   Pressable,
@@ -22,16 +23,11 @@ export function Button({
   disabled,
   ...rest
 }: Props) {
+  const theme = useThemeColors();
   const isDisabled = Boolean(disabled || loading);
-  const bg =
-    variant === "secondary"
-      ? colors.surface
-      : variant === "jade"
-        ? colors.jade
-        : colors.ink;
-  const fg = variant === "secondary" ? colors.ink : colors.surface;
-  const border =
-    variant === "secondary" ? colors.line : "transparent";
+  const bg = variant === "secondary" ? theme.surface : theme.jade;
+  const fg = variant === "secondary" ? theme.ink : theme.surface;
+  const border = variant === "secondary" ? theme.line : "transparent";
 
   return (
     <Pressable
@@ -41,7 +37,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: isDisabled ? colors.line : bg,
+          backgroundColor: isDisabled ? theme.line : bg,
           borderColor: border,
           opacity: pressed && !isDisabled ? 0.92 : 1,
           transform: [{ scale: pressed && !isDisabled ? 0.97 : 1 }],
@@ -54,10 +50,7 @@ export function Button({
         <ActivityIndicator color={fg} />
       ) : (
         <Text
-          style={[
-            styles.label,
-            { color: isDisabled ? colors.muted : fg },
-          ]}
+          style={[styles.label, { color: isDisabled ? theme.muted : fg }]}
         >
           {label}
         </Text>

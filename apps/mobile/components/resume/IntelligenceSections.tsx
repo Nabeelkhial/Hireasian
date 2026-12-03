@@ -1,0 +1,441 @@
+import {
+  SKILL_GROUP_LABELS,
+  dimensionTitle,
+  evidencePreview,
+  formatScoreLabel,
+  scoreStatus,
+  type RiAnalysis,
+  type RiDimension,
+  type RiRecommendation,
+  type RiSkill,
+  type SkillGroupKey,
+} from "@/lib/resume/intelligence";
+import { colors, radius, space } from "@hireasian/tokens";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+
+const STATUS_COPY: Record<ReturnType<typeof scoreStatus>, string> = {
+  insufficient: "Add a few more confirmed facts to score document quality.",
+  unscored: "Run analysis when your resume facts are ready.",
+  developing: "Useful baseline — focus on clearer evidence in a few sections.",
+  solid: "Solid document quality — a few targeted improvements will help.",
+  strong: "Strong document evidence quality across most dimensions.",
+};
+
+export function QualityHero({
+  analysis,
+  analyzing,
+}: {
+  analysis: RiAnalysis;
+  analyzing?: boolean;
+}) {
+  const rq = analysis.resume_quality;
+  const score = rq?.score ?? null;
+  const insuff = Boolean(rq?.insufficient_evidence);
+  const status = scoreStatus(score, insuff);
+  const when = analysis.stored_at || analysis.created_at;
+
+  return (
+    <View style={styles.hero} accessibilityRole="summary">
+      <Text style={styles.kicker}>Resume Quality</Text>
+      <Text style={styles.score} accessibilityLabel={`Resume quality ${formatScoreLabel(score, insuff)}`}>
+        {analyzing ? "…" : formatScoreLabel(score, insuff)}
+      </Text>
+      <Text style={styles.status}>{STATUS_COPY[status]}</Text>
+      <Text style={styles.measure}>
+        Measures how clearly your resume documents your experience — not your worth or chance of being hired.
+      </Text>
+      {when ? (
+        <Text style={styles.meta}>Last analysed {new Date(when).toLocaleString()}</Text>
+      ) : null}
+      {analysis.engine_version || analysis.ruleset_version ? (
+        <Text style={styles.meta}>
+          {[analysis.ruleset_version, analysis.engine_version].filter(Boolean).join(" · ")}
+        </Text>
+      ) : null}
+      {insuff && (rq?.insufficient_reasons?.length || 0) > 0 ? (
+        <View style={styles.callout}>
+          {(rq?.insufficient_reasons ?? []).map((r) => (
+            <Text key={r} style={styles.calloutText}>
+              {r}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function DimensionList({ dimensions }: { dimensions: RiDimension[] }) {
+  if (!dimensions.length) {
+    return (
+      <Text style={styles.emptyInline}>
+        Dimension detail appears once there is enough resume information to score.
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.stack}>
+      {dimensions.map((d) => (
+        <View key={d.key} style={styles.panel}>
+          <View style={styles.dimHead}>
+            <Text style={styles.panelTitle}>{dimensionTitle(d.key)}</Text>
+            <Text style={styles.dimScore}>
+              {d.unavailable || d.score == null ? "—" : `${Math.round(d.score)}/${d.max}`}
+            </Text>
+          </View>
+          <Text style={styles.body}>{d.explanation}</Text>
+          {(d.recommendations ?? []).slice(0, 2).map((r) => (
+            <Text key={r} style={styles.tip}>
+              → {r}
+            </Text>
+          ))}
+          {(d.limitations ?? []).slice(0, 1).map((l) => (
+            <Text key={l} style={styles.limit}>
+              {l}
+            </Text>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Studio pipeline legend — Detected → Why → Propose → You decide */
+export function StudioPipeline() {
+  return (
+    <View style={styles.pipeline} accessibilityRole="summary">
+      {(["Detected", "Why it matters", "Proposal", "You decide"] as const).map((label, i) => (
+        <View key={label} style={styles.pipelineStep}>
+          <Text style={styles.pipelineNum}>{i + 1}</Text>
+          <Text style={styles.pipelineLabel}>{label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function RecommendationsList({ items }: { items: RiRecommendation[] }) {
+  const [dismissed, setDismissed] = useState<Record<string, true>>({});
+
+  if (!items.length) {
+    return (
+      <Text style={styles.emptyInline}>
+        No engine recommendations right now. Keep your facts accurate — we won’t invent achievements.
+      </Text>
+    );
+  }
+
+  const visible = items.filter((_, i) => !dismissed[String(i)]);
+  if (!visible.length) {
+    return (
+      <Text style={styles.emptyInline}>
+        Suggestions cleared for this session. Skill confirm/reject above is saved; mute-rule persistence isn’t wired yet.
+      </Text>
+    );
+  }
+
+  return (
+    <View style={styles.stack}>
+      {items.map((r, i) => {
+        const key = String(i);
+        if (dismissed[key]) return null;
+        return (
+          <View key={`${r.dimension}-${i}-${r.action}`} style={styles.panel}>
+            <Text style={styles.kicker}>
+              {r.priority != null ? `Priority ${r.priority}` : "Suggestion"}
+              {r.dimension ? ` · ${dimensionTitle(r.dimension)}` : ""}
+            </Text>
+            <Text style={styles.panelTitle}>
+              {r.problem || dimensionTitle(r.dimension || "improvement")}
+            </Text>
+            {r.why ? (
+              <View style={styles.whyBox}>
+                <Text style={styles.whyLabel}>Why it matters</Text>
+                <Text style={styles.muted}>{r.why}</Text>
+              </View>
+            ) : null}
+            <View style={styles.proposalBox}>
+              <Text style={styles.whyLabel}>What to change</Text>
+              <Text style={styles.body}>{r.action}</Text>
+            </View>
+            <Text style={styles.limit}>
+              Edit facts yourself to accept — we never auto-write achievements or invent mute rules.
+            </Text>
+            <View style={styles.actionRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Dismiss suggestion for this session"
+                onPress={() => setDismissed((d) => ({ ...d, [key]: true }))}
+                style={[styles.actionBtn, styles.rejectBtn]}
+              >
+                <Text style={styles.rejectLabel}>Dismiss</Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function SkillCard({
+  skill,
+  onConfirm,
+  onReject,
+  busyId,
+  showActions,
+}: {
+  skill: RiSkill;
+  onConfirm?: (id: string) => void;
+  onReject?: (id: string) => void;
+  busyId?: string | null;
+  showActions?: boolean;
+}) {
+  const evidence = evidencePreview(skill);
+  const busy = busyId === skill.skill_id;
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.panelTitle}>{skill.display_name}</Text>
+      {skill.note &&
+      skill.note.trim().toLowerCase() !== "confidence is not proficiency" ? (
+        <Text style={styles.limit}>{skill.note}</Text>
+      ) : null}
+      {skill.unmapped ? (
+        <Text style={styles.muted}>Unmapped skill — kept as you wrote it.</Text>
+      ) : null}
+      {evidence.map((e) => (
+        <Text key={e} style={styles.evidence}>
+          “{e}”
+        </Text>
+      ))}
+      <Text style={styles.muted}>
+        Confidence is not proficiency
+        {skill.max_evidence_confidence != null
+          ? ` · evidence signal ${Math.round(skill.max_evidence_confidence * 100)}%`
+          : ""}
+      </Text>
+      {skill.candidate_review === "confirmed" ? (
+        <Text style={styles.muted}>Confirmed by you</Text>
+      ) : null}
+      {showActions &&
+      skill.candidate_review !== "confirmed" &&
+      skill.candidate_review !== "rejected" ? (
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Confirm ${skill.display_name}`}
+            disabled={busy}
+            onPress={() => onConfirm?.(skill.skill_id)}
+            style={[styles.actionBtn, styles.confirmBtn]}
+          >
+            {busy ? <ActivityIndicator color={colors.jade} /> : <Text style={styles.confirmLabel}>Confirm</Text>}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Reject ${skill.display_name}`}
+            disabled={busy}
+            onPress={() => onReject?.(skill.skill_id)}
+            style={[styles.actionBtn, styles.rejectBtn]}
+          >
+            <Text style={styles.rejectLabel}>Reject</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function SkillGroups({
+  groups,
+  onConfirm,
+  onReject,
+  busyId,
+}: {
+  groups: Record<SkillGroupKey, RiSkill[]>;
+  onConfirm: (id: string) => void;
+  onReject: (id: string) => void;
+  busyId: string | null;
+}) {
+  const order: SkillGroupKey[] = [
+    "needs_review",
+    "demonstrated_employment",
+    "demonstrated_project",
+    "claimed",
+    "supported",
+    "transferable",
+    "rejected",
+  ];
+  const any = order.some((k) => groups[k].length > 0);
+  if (!any) {
+    return (
+      <Text style={styles.emptyInline}>
+        No skills extracted yet. Confirm roles, experience, and skills on your resume facts first.
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.stack}>
+      {order.map((key) => {
+        const list = groups[key];
+        if (!list.length) return null;
+        const showActions = key === "needs_review" || key === "transferable" || key === "claimed";
+        return (
+          <View key={key} style={styles.group}>
+            <Text style={styles.groupTitle}>{SKILL_GROUP_LABELS[key]}</Text>
+            {key === "supported" ? (
+              <Text style={styles.limit}>
+                Education or a certificate supports a topic — it does not prove hands-on competence.
+              </Text>
+            ) : null}
+            {key === "transferable" ? (
+              <Text style={styles.limit}>Inferred only. Confirm if true for you; reject if not.</Text>
+            ) : null}
+            {key === "claimed" ? (
+              <Text style={styles.muted}>Listed on your resume but not yet evidenced in work bullets.</Text>
+            ) : null}
+            {list.map((s) => (
+              <SkillCard
+                key={s.skill_id}
+                skill={s}
+                showActions={showActions}
+                onConfirm={onConfirm}
+                onReject={onReject}
+                busyId={busyId}
+              />
+            ))}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: {
+    borderRadius: parseInt(radius.card, 10),
+    backgroundColor: colors.surface,
+    padding: parseInt(space.card, 10),
+    gap: 8,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  kicker: {
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 0.96,
+    textTransform: "uppercase",
+    color: colors.jade,
+  },
+  score: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 34,
+    color: colors.ink,
+  },
+  status: { fontSize: 15, lineHeight: 22, color: colors.ink, fontWeight: "600" },
+  measure: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  meta: { fontSize: 12, color: colors.muted },
+  callout: {
+    marginTop: 4,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors["tint-amber"],
+    gap: 4,
+  },
+  calloutText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+  stack: { gap: 10 },
+  group: { gap: 8 },
+  groupTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 16,
+    color: colors.ink,
+    marginTop: 4,
+  },
+  panel: {
+    borderRadius: parseInt(radius.card, 10),
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: 14,
+    gap: 6,
+  },
+  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  dimHead: { flexDirection: "row", justifyContent: "space-between", gap: 12, alignItems: "center" },
+  dimScore: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 15, color: colors.ink },
+  body: { fontSize: 14, lineHeight: 20, color: colors.ink },
+  muted: { fontSize: 13, lineHeight: 18, color: colors.muted },
+  tip: { fontSize: 13, lineHeight: 19, color: colors["on-tint-green"] },
+  limit: { fontSize: 12, lineHeight: 17, color: colors.muted },
+  evidence: { fontSize: 13, lineHeight: 19, color: colors.muted, fontStyle: "italic" },
+  emptyInline: { fontSize: 14, lineHeight: 21, color: colors.muted },
+  actions: { flexDirection: "row", gap: 8, marginTop: 6 },
+  actionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 8,
+  },
+  actionBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+  },
+  confirmBtn: {
+    backgroundColor: colors["tint-green"],
+    borderColor: colors["tint-green"],
+  },
+  rejectBtn: { backgroundColor: colors.surface, borderColor: colors.line },
+  confirmLabel: { fontSize: 14, fontWeight: "600", color: colors["on-tint-green"] },
+  rejectLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  pipeline: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 4,
+  },
+  pipelineStep: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  pipelineNum: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 12,
+    color: colors.jade,
+    fontWeight: "600",
+  },
+  pipelineLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  whyBox: {
+    gap: 4,
+    paddingTop: 4,
+  },
+  proposalBox: {
+    gap: 4,
+    marginTop: 2,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  whyLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: colors.jade,
+  },
+});

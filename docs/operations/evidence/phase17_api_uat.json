@@ -1,0 +1,160 @@
+{
+  "results": [
+    {
+      "name": "employer_login",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "list_upcoming_before",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 0
+      }
+    },
+    {
+      "name": "schedule_end_before_start_422",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "schedule_interview",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "133949db-874d-496b-8edb-dcc7c3cea719",
+        "delivery": "not_sent",
+        "tz": "Asia/Singapore",
+        "notes": "INTERNAL UAT NOTE \u2014 must stay private"
+      }
+    },
+    {
+      "name": "list_upcoming_after",
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "when": "upcoming"
+      }
+    },
+    {
+      "name": "edit_interview",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "tz": "Asia/Karachi"
+      }
+    },
+    {
+      "name": "cross_org_list_denied",
+      "pass": true,
+      "detail": 403
+    },
+    {
+      "name": "cross_org_ats_404",
+      "pass": true,
+      "detail": 404
+    },
+    {
+      "name": "candidate_login",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "ats_has_application_id",
+      "pass": false,
+      "detail": null
+    },
+    {
+      "name": "candidate_applications",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 0
+      }
+    },
+    {
+      "name": "candidate_sees_interview",
+      "pass": false,
+      "detail": "no application_id"
+    },
+    {
+      "name": "cancel_interview",
+      "pass": true,
+      "detail": "cancelled"
+    },
+    {
+      "name": "employer_deletion_request",
+      "pass": true,
+      "detail": "pending"
+    },
+    {
+      "name": "ops_anonymous_denied",
+      "pass": true,
+      "detail": 401
+    },
+    {
+      "name": "ops_candidate_denied",
+      "pass": true,
+      "detail": 401
+    },
+    {
+      "name": "ops_employer_denied",
+      "pass": true,
+      "detail": 401
+    },
+    {
+      "name": "ops_queue",
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "as_of": "2026-12-02T05:03:41.244212+00:00"
+      }
+    },
+    {
+      "name": "ops_assign",
+      "pass": true,
+      "detail": "processing"
+    },
+    {
+      "name": "ops_decide_short_reason_422",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "ops_approve_no_hard_delete",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "org_deleted": false,
+        "req_status": "approved"
+      }
+    },
+    {
+      "name": "ops_duplicate_decision_422",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "ops_history",
+      "pass": true,
+      "detail": {
+        "history": 3
+      }
+    },
+    {
+      "name": "org_still_exists_after_approve",
+      "pass": true,
+      "detail": 200
+    }
+  ],
+  "pass_count": 22,
+  "fail_count": 2,
+  "fixture": {
+    "employer_email": "p17-emp-87797@example.com",
+    "candidate_email": "p17-cand-87797@example.com",
+    "org_id": "e92f5d0d-f099-4fd3-99ea-9af743abc671",
+    "ats_id": "13665337-76cd-4c89-824d-aa15576be7e0",
+    "job_id": "189c4fe0-f453-4363-bfe0-46de17cfdbf7"
+  }
+}

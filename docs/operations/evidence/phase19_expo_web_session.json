@@ -1,0 +1,76 @@
+{
+  "tests": [
+    {
+      "name": "expo_web_launches",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "welcome or app shell",
+      "actual": "HireAsian\nEnglish\n中文\n日本語\n한국어\nBahasa Indonesia\nBahasa Melayu\nTiếng Việt\nไทย\nFilipino\nहिन्दी\nاردو\nالعربية\nKP\nSenior PM, Payments\nKopi Pay · Singapore · Hybrid\n86 /100 fit\n+ 7 of 9 skills match\n− Lending"
+    },
+    {
+      "name": "expo_web_sessionStorage_tokens",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "tokens in sessionStorage; meta in localStorage; no legacy token blob",
+      "actual": "{\"access\":true,\"refresh\":true,\"meta\":true,\"legacy\":false}"
+    },
+    {
+      "name": "expo_web_authenticated_settings",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "settings shows account/logout while session injected",
+      "actual": "‹\nSettings\nACCOUNT\nEmail\np17-cand-87797@example.com\nSubscription\nFree plan\n›\nResumes\nMaster resume on your profile\n›\nNotifications\nMatches, replies, reminders\n›\nPRIVACY\nVisible to employers\nOnly verified employers\nShow my salary target\nEmployers see your range\nLet AI tailor applications\nYou approve "
+    },
+    {
+      "name": "expo_web_reload_sessionStorage_persists",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "session survives reload in same tab",
+      "actual": "‹\nSettings\nACCOUNT\nEmail\np17-cand-87797@example.com\nSubscription\nFree plan\n›\nResumes\nMaster resume on your profile\n›\nNotifications\nMatches, replies, reminders\n›\nPRIVACY\nVisible to employers\nOnly verified employers\nShow my salary target\nEmployers see "
+    },
+    {
+      "name": "expo_web_logout_clears_sessionStorage",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "tokens cleared",
+      "actual": "{\"access\":false,\"refresh\":false}"
+    },
+    {
+      "name": "expo_web_unauthenticated_after_logout",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "no sessionStorage access token",
+      "actual": "cleared={\"access\":false,\"refresh\":false} body=‹\nSettings\nACCOUNT\nEmail\n—\nSubscription\nFree plan\n›\nResumes\nMaster resume on your profile\n›\nNotifications\nMatches, replies, reminders\n›\nPRIVACY\nVisible to employers\nOnly verified e"
+    },
+    {
+      "name": "expo_web_new_tab_no_sessionStorage",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "sessionStorage not shared to new tab/context",
+      "actual": "access_present=false"
+    },
+    {
+      "name": "expo_web_console_no_token_leak",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "no JWT/password patterns in console",
+      "actual": "hits=0"
+    },
+    {
+      "name": "expo_web_not_claimed_as_native_securestore",
+      "result": "PASS",
+      "endpoint": "expo web :8081",
+      "expected": "explicitly web sessionStorage only",
+      "actual": "NOT native SecureStore verification"
+    }
+  ],
+  "screenshots": [
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_expo_welcome.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_expo_settings_authed.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_expo_after_reload.png",
+    "/Users/nabeelkhayal/HireAsian/docs/operations/evidence/p19_expo_after_logout.png"
+  ],
+  "note": "Expo web uses sessionStorage — NOT native SecureStore",
+  "pass": 9,
+  "fail": 0
+}

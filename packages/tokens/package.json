@@ -7,7 +7,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./css": "../../design/tokens/tokens.css"
+    "./css": "./css/tokens.css"
   },
   "scripts": {
     "test": "vitest run",

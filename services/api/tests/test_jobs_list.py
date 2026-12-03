@@ -1,4 +1,8 @@
+import os
 import uuid
+
+# Isolate from any live Typesense pointed at by the developer shell (PYTEST-01).
+os.environ["TYPESENSE_ENABLED"] = "0"
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
@@ -69,7 +73,17 @@ def _seed():
     session.close()
 
 
-def test_list_jobs_active_only():
+def _force_postgres_search(monkeypatch):
+    monkeypatch.setenv("TYPESENSE_ENABLED", "0")
+    import app.modules.search.jobs_index as jobs_index
+
+    jobs_index._client = None
+    jobs_index._ensured = False
+    jobs_index._down_until = 0.0
+
+
+def test_list_jobs_active_only(monkeypatch):
+    _force_postgres_search(monkeypatch)
     app.dependency_overrides[get_session] = override_get_session
     _seed()
     r = client.get("/api/v1/jobs")
@@ -80,9 +94,11 @@ def test_list_jobs_active_only():
     assert body["data"][0]["title"] == "Engineer"
     assert body["data"][0]["fit_score"] is None
     assert "source" in body["data"][0]
+    assert body["meta"]["search_backend"] == "postgres"
 
 
-def test_list_jobs_empty():
+def test_list_jobs_empty(monkeypatch):
+    _force_postgres_search(monkeypatch)
     app.dependency_overrides[get_session] = override_get_session
     session = TestingSession()
     for row in session.scalars(select(Job)).all():
@@ -91,4 +107,7 @@ def test_list_jobs_empty():
     session.close()
     r = client.get("/api/v1/jobs")
     assert r.status_code == 200
-    assert r.json() == {"data": [], "meta": {"count": 0}}
+    body = r.json()
+    assert body["data"] == []
+    assert body["meta"]["count"] == 0
+    assert body["meta"]["search_backend"] == "postgres"

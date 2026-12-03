@@ -1,47 +1,68 @@
+import { DiscoverSkeleton } from "@/components/discover/DiscoverSkeleton";
+import {
+  DiscoverFilters,
+  EMPTY_FILTERS,
+  countActiveFilters,
+  filtersToQuery,
+  type DiscoverFilterState,
+} from "@/components/discover/DiscoverFilters";
 import { SwipeDeck } from "@/components/discover/SwipeDeck";
 import type { SwipeCardJob } from "@/components/discover/SwipeCard";
+import { DataState } from "@/components/ui/DataState";
+import { apiDelete, apiGet, apiPost } from "@/lib/api";
+import { capture } from "@/lib/analytics";
 import type { Decision } from "@/lib/discover/deck";
-import { colors, fontSize, space } from "@hireasian/tokens";
+import { isBrowserOffline, isLikelyOfflineError } from "@/lib/network";
+import { useThemeColors } from "@/lib/theme/colors";
+import { fontSize, space } from "@hireasian/tokens";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type JobsResponse = {
   data: SwipeCardJob[];
-  meta: { count: number };
+  meta: { count: number; search_backend?: string };
 };
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
-const DEVICE_ID = "mobile-dev-1";
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const theme = useThemeColors();
   const [jobs, setJobs] = useState<SwipeCardJob[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error">(
+  const [filters, setFilters] = useState<DiscoverFilterState>(EMPTY_FILTERS);
+  const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error" | "offline">(
     "loading",
   );
   const [error, setError] = useState<string | null>(null);
+  const activeFilters = countActiveFilters(filters);
 
   const load = useCallback(async () => {
     setStatus("loading");
     setError(null);
+    if (isBrowserOffline()) {
+      setStatus("offline");
+      return;
+    }
     try {
-      const res = await fetch(`${API_URL}/api/v1/jobs`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = (await res.json()) as JobsResponse;
+      const qs = filtersToQuery(filters);
+      const body = await apiGet<JobsResponse>(`/api/v1/jobs?${qs}`);
       setJobs(body.data);
       setStatus(body.data.length ? "ready" : "empty");
+      capture("discover_feed_loaded", {
+        count: body.data.length,
+        backend: body.meta?.search_backend,
+        active_filters: countActiveFilters(filters),
+      });
     } catch (e) {
+      if (isLikelyOfflineError(e)) {
+        setStatus("offline");
+        return;
+      }
       setError(e instanceof Error ? e.message : "Network error");
       setStatus("error");
     }
-  }, []);
+  }, [filters]);
 
   useEffect(() => {
     void load();
@@ -49,100 +70,137 @@ export default function DiscoverScreen() {
 
   const onDecision = useCallback(async (jobId: string, decision: Decision) => {
     try {
-      await fetch(`${API_URL}/api/v1/swipes`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Device-Id": DEVICE_ID,
-        },
-        body: JSON.stringify({ job_id: jobId, decision }),
-      });
+      await apiPost("/api/v1/swipes", { job_id: jobId, decision });
+      capture("job_decision", { job_id: jobId, decision, input: "swipe_or_button" });
     } catch {
       // Local deck already advanced; retry later.
     }
   }, []);
 
+  const onUndo = useCallback(async (jobId: string) => {
+    try {
+      await apiDelete(`/api/v1/swipes/${jobId}`);
+      capture("job_decision_undone", { job_id: jobId });
+    } catch {
+      // Local undo already applied.
+    }
+  }, []);
+
+  const openPrefs = () => {
+    router.push("/(tabs)/profile");
+  };
+
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+    <View
+      style={[styles.screen, { paddingTop: insets.top + 8, backgroundColor: theme.paper }]}
+    >
       <View style={styles.header}>
-        <Text style={styles.title}>Discover</Text>
-        <Text style={styles.sub}>Swipe jobs that fit — every gesture has a button.</Text>
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: theme.ink }]}>Discover</Text>
+            <Text style={[styles.sub, { color: theme.muted }]}>
+              Swipe jobs that fit — every gesture has a button.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit preferences"
+              onPress={openPrefs}
+              hitSlop={8}
+              style={styles.prefsLink}
+            >
+              <Text style={[styles.prefsLinkText, { color: theme.jade }]}>
+                Edit preferences
+              </Text>
+            </Pressable>
+          </View>
+          <DiscoverFilters
+            value={filters}
+            onApply={(next) => {
+              setFilters(next);
+            }}
+          />
+        </View>
       </View>
 
-      {status === "loading" ? (
-        <View style={styles.center} accessibilityRole="progressbar">
-          <ActivityIndicator color={colors.jade} />
-        </View>
+      {status === "loading" ? <DiscoverSkeleton /> : null}
+
+      {status === "offline" ? (
+        <DataState
+          kind="offline"
+          title="You’re offline"
+          body="Open Saved to review starred roles, or try again when you’re back online."
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Edit preferences"
+          onSecondary={openPrefs}
+        />
       ) : null}
 
       {status === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t load jobs</Text>
-          <Text style={styles.stateBody}>{error}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void load()}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load jobs"
+          body={error || "Something went wrong loading Discover."}
+          actionLabel="Try again"
+          onAction={() => void load()}
+        />
       ) : null}
 
       {status === "empty" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>You're caught up</Text>
-          <Text style={styles.stateBody}>
-            Seed jobs via the ingestion CLI, then refresh.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void load()}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Refresh</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="empty"
+          title={activeFilters ? "No jobs match these filters" : "You’re caught up"}
+          body={
+            activeFilters
+              ? "Clear filters or broaden workplace, seniority, or skills, then apply again."
+              : "No open jobs in your feed right now. Refresh, widen preferences, or check back after the next ingestion run."
+          }
+          actionLabel={activeFilters ? "Clear filters" : "Refresh"}
+          onAction={() =>
+            activeFilters ? setFilters(EMPTY_FILTERS) : void load()
+          }
+          secondaryLabel={activeFilters ? "Refresh" : "Edit preferences"}
+          onSecondary={() => (activeFilters ? void load() : openPrefs())}
+        />
       ) : null}
 
-      {status === "ready" ? <SwipeDeck jobs={jobs} onDecision={onDecision} /> : null}
+      {status === "ready" ? (
+        <SwipeDeck
+          jobs={jobs}
+          onDecision={onDecision}
+          onUndo={onUndo}
+          emptyTitle="You’re caught up"
+          emptyBody="New matches arrive each morning. Start over to review this deck, or edit preferences to widen your feed."
+          emptyPrimaryLabel="Start over"
+          emptySecondaryLabel="Edit preferences"
+          onEmptySecondary={openPrefs}
+        />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1 },
   header: {
     paddingHorizontal: parseInt(space.screenX, 10),
     marginBottom: 4,
   },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
     fontSize: parseInt(fontSize.headline, 10),
     fontWeight: "700",
-    color: colors.ink,
   },
   sub: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",
     fontSize: 14,
-    color: colors.muted,
   },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
-  stateTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
+  prefsLink: { marginTop: 8, minHeight: 44, justifyContent: "center" },
+  prefsLinkText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
     fontWeight: "600",
-    color: colors.ink,
   },
-  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center", maxWidth: 280 },
-  retry: {
-    marginTop: 8,
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    backgroundColor: colors.ink,
-    justifyContent: "center",
-  },
-  retryText: { color: colors.surface, fontWeight: "600" },
 });

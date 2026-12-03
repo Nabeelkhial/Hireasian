@@ -1,0 +1,42 @@
+{
+  "followup": {
+    "chat1": 200,
+    "chat2": 200,
+    "hist": 200,
+    "same_conversation": true,
+    "history_len": 4,
+    "provider": "deterministic",
+    "live_qwen": false
+  },
+  "conversation_idor": {
+    "status": 404,
+    "blocked": true
+  },
+  "org_isolation_assistant": {
+    "status": 403,
+    "blocked": true,
+    "detail_preview": "{'detail': 'Not a member of this organization'}"
+  },
+  "org1_assistant": {
+    "status": 200,
+    "has_answer": true,
+    "provider": {
+      "mode": "blocked",
+      "reason": "OPENAI_API_KEY / AI_PROVIDER_API_KEY not set",
+      "fallback": "offline_handler"
+    }
+  },
+  "resume_intel": {
+    "status": 200,
+    "review_required": true,
+    "overwrite": null
+  },
+  "llm_status": {
+    "provider": "openai_compatible",
+    "configured": false,
+    "status": "blocked",
+    "model": "gpt-4o-mini",
+    "base_url": "https://api.openai.com/v1",
+    "detail": "OPENAI_API_KEY / AI_PROVIDER_API_KEY not set"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "application_id": "fb5acd03-aaee-444f-8ea1-ebe2006034ea",
+  "scheduled_visible": true,
+  "update_reflected_tz": "America/New_York",
+  "update_ok": true,
+  "cancel_reflected": true,
+  "notes_private_on_candidate": true,
+  "employer_notes_retained": true,
+  "other_candidate_denied": true,
+  "no_false_invite_delivery": true
+}

@@ -1,0 +1,629 @@
+import { EnterUp } from "@/components/job/EnterUp";
+import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
+import { capture } from "@/lib/analytics";
+import { useSessionStore } from "@/stores/session";
+import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+type ApplyMode = "quick" | "full";
+
+type JobSummary = {
+  id: string;
+  title: string;
+  company_name: string;
+  location: string | null;
+  source: string;
+  apply_url?: string;
+};
+
+type ResumeSuggestion = {
+  id: string;
+  label: string;
+  detail: string;
+};
+
+const RESUME_SUGGESTIONS: ResumeSuggestion[] = [
+  {
+    id: "lead",
+    label: "Lead with your most relevant role",
+    detail: "Moves the strongest match to the top of your resume for this posting.",
+  },
+  {
+    id: "skills",
+    label: "Add missing keywords from the job",
+    detail: "Suggests skills already in your profile wording — you approve before we apply.",
+  },
+  {
+    id: "trim",
+    label: "Trim unrelated bullet points",
+    detail: "Shortens older roles so the first page stays focused.",
+  },
+];
+
+type ApplicationOut = { data: { id: string; job_id: string; status: string } };
+
+export default function ApplyScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [job, setJob] = useState<JobSummary | null>(null);
+  const [loadStatus, setLoadStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [mode, setMode] = useState<ApplyMode>("quick");
+  const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+  const [notice, setNotice] = useState("");
+  const [workAuth, setWorkAuth] = useState("");
+  const [motivation, setMotivation] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const candidate = useSessionStore((s) => s.candidate);
+  const resumeReady = candidate?.resume_ready;
+  const accessToken = useSessionStore((s) => s.accessToken);
+  const refreshMe = useSessionStore((s) => s.refreshMe);
+
+  const dailyCap = candidate?.applications_daily_cap ?? 0;
+  const usedToday = candidate?.applications_count_day ?? 0;
+  const remainingToday =
+    dailyCap > 0 ? Math.max(0, dailyCap - usedToday) : candidate?.can_prepare ? null : 0;
+  const prepBlocked = !candidate?.can_prepare || (dailyCap > 0 && remainingToday === 0);
+
+  const loadJob = useCallback(async () => {
+    if (!id) return;
+    setLoadStatus("loading");
+    try {
+      await refreshMe();
+      const body = await apiGet<{ data: JobSummary }>(`/api/v1/jobs/${id}`);
+      setJob(body.data);
+      setLoadStatus("ready");
+    } catch {
+      setLoadStatus("error");
+    }
+  }, [id, refreshMe]);
+
+  useEffect(() => {
+    void loadJob();
+  }, [loadJob]);
+
+  useEffect(() => {
+    if (!accessToken) {
+      router.replace("/welcome");
+      return;
+    }
+    if (resumeReady === false) {
+      router.replace("/resume");
+    }
+  }, [accessToken, resumeReady, router]);
+
+  const locationLabel = job?.location ?? "this country";
+
+  const allSuggestionsAccepted = useMemo(
+    () => RESUME_SUGGESTIONS.every((s) => accepted[s.id]),
+    [accepted],
+  );
+
+  const questionsComplete =
+    notice.trim().length > 0 &&
+    workAuth.trim().length > 0 &&
+    motivation.trim().length > 0;
+
+  const canCreateDraft =
+    allSuggestionsAccepted && questionsComplete && !prepBlocked;
+
+  const disabledReason = useMemo(() => {
+    if (prepBlocked) {
+      if (!candidate?.can_prepare) {
+        return "Subscribe to prepare applications";
+      }
+      return "Daily application cap reached — come back tomorrow or upgrade";
+    }
+    if (!allSuggestionsAccepted) {
+      return "Review and accept each resume suggestion";
+    }
+    if (!notice.trim()) return "Add your notice period";
+    if (!workAuth.trim()) {
+      return "Answer right-to-work — we never guess this";
+    }
+    if (!motivation.trim()) return "Add a short note on why this role";
+    return null;
+  }, [
+    prepBlocked,
+    candidate?.can_prepare,
+    allSuggestionsAccepted,
+    notice,
+    workAuth,
+    motivation,
+  ]);
+
+  const toggleSuggestion = (suggestionId: string, value: boolean) => {
+    setAccepted((prev) => ({ ...prev, [suggestionId]: value }));
+  };
+
+  const createApplication = async (
+    afterCreate: (appId: string) => Promise<void>,
+  ) => {
+    if (!id || !canCreateDraft) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const created = await apiPost<ApplicationOut>("/api/v1/applications", {
+        job_id: id,
+        mode,
+        answers: {
+          notice: notice.trim(),
+          work_auth: workAuth.trim(),
+          motivation: motivation.trim(),
+        },
+      });
+      await afterCreate(created.data.id);
+    } catch (e) {
+      if (e instanceof ApiError && (e.code === "ai_failed" || e.status === 503)) {
+        capture("ai_failure", { feature: "application.tailor", error_type: e.code || "503" });
+        router.replace({ pathname: "/apply/ai-failed", params: { id: id || "" } });
+        return;
+      }
+      const message = e instanceof Error ? e.message : "Couldn’t save application";
+      if (message.toLowerCase().includes("resume")) {
+        router.push("/resume");
+        return;
+      }
+      if (
+        message.toLowerCase().includes("subscribe") ||
+        message.toLowerCase().includes("plan") ||
+        message.toLowerCase().includes("402") ||
+        message.toLowerCase().includes("cap") ||
+        message.toLowerCase().includes("authorization")
+      ) {
+        router.push("/paywall");
+        return;
+      }
+      setError(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onCreateDraft = () =>
+    void createApplication(async (appId) => {
+      router.replace({
+        pathname: "/apply/preview/[id]",
+        params: { id: appId },
+      });
+    });
+
+  const onAlreadyApplied = () =>
+    void createApplication(async (appId) => {
+      await apiPatch(`/api/v1/applications/${appId}`, {
+        status: "submitted_unconfirmed",
+      });
+      router.replace("/(tabs)/applications");
+    });
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={styles.backBtn}
+        >
+          <Text style={styles.backMark}>‹</Text>
+        </Pressable>
+        <View style={styles.headerText}>
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            {job?.title ?? "Prepare application"}
+          </Text>
+          {job ? (
+            <Text style={styles.headerSub}>
+              {job.company_name} · via {job.source}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+
+      {loadStatus === "loading" ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.jade} />
+        </View>
+      ) : null}
+
+      {loadStatus === "error" ? (
+        <View style={styles.center}>
+          <Text style={styles.stateTitle}>Couldn’t load job</Text>
+          <Pressable accessibilityRole="button" onPress={() => void loadJob()} style={styles.retry}>
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {loadStatus === "ready" && job ? (
+        <>
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View
+              style={styles.meter}
+              accessibilityRole="summary"
+              accessibilityLabel="Application capacity"
+            >
+              <Text style={styles.meterTitle}>
+                {candidate?.can_prepare
+                  ? dailyCap > 0
+                    ? `${remainingToday} of ${dailyCap} left today`
+                    : "Plan active — prepare when ready"
+                  : "No prepare entitlement"}
+              </Text>
+              <Text style={styles.meterBody}>
+                {candidate?.can_prepare
+                  ? dailyCap > 0
+                    ? `Used ${usedToday} today · plan ${candidate.plan || "active"}`
+                    : `Plan ${candidate.plan || "active"} · caps sync from your account`
+                  : "Browse stays free. Preparing applications needs an active plan."}
+              </Text>
+              {prepBlocked ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Open subscription options"
+                  onPress={() => router.push("/paywall")}
+                  style={styles.meterCta}
+                >
+                  <Text style={styles.meterCtaText}>See plans</Text>
+                </Pressable>
+              ) : null}
+            </View>
+
+            <View
+              style={styles.modeToggle}
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Application mode"
+            >
+              {(["quick", "full"] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: mode === m }}
+                  onPress={() => setMode(m)}
+                  style={[styles.modeBtn, mode === m && styles.modeBtnOn]}
+                >
+                  <Text style={styles.modeBtnText}>
+                    {m === "quick" ? "Quick" : "Full"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <EnterUp style={styles.card}>
+              <View style={styles.cardHead}>
+                <Text style={styles.cardTitle}>Resume suggestions</Text>
+                <Text style={styles.badge}>AI-tailored</Text>
+              </View>
+              {RESUME_SUGGESTIONS.map((s) => (
+                <View key={s.id} style={styles.suggestionRow}>
+                  <View style={styles.suggestionCopy}>
+                    <Text style={styles.suggestionLabel}>{s.label}</Text>
+                    <Text style={styles.suggestionDetail}>{s.detail}</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel={`Accept suggestion: ${s.label}`}
+                    value={!!accepted[s.id]}
+                    onValueChange={(v) => toggleSuggestion(s.id, v)}
+                    trackColor={{ false: colors.line, true: colors.jade }}
+                    thumbColor={colors.surface}
+                  />
+                </View>
+              ))}
+            </EnterUp>
+
+            <EnterUp delayMs={80} style={styles.questions}>
+              <Text style={styles.sectionLabel}>Employer questions</Text>
+
+              <View style={styles.fieldCard}>
+                <Text style={styles.fieldLabel}>Notice period</Text>
+                <TextInput
+                  value={notice}
+                  onChangeText={setNotice}
+                  placeholder="e.g. 1 month"
+                  placeholderTextColor={colors.muted}
+                  style={styles.input}
+                  accessibilityLabel="Notice period"
+                />
+              </View>
+
+              <View style={[styles.fieldCard, !workAuth.trim() && styles.fieldWarn]}>
+                <Text style={styles.fieldLabel}>
+                  Are you allowed to work in {locationLabel}?
+                </Text>
+                <Text style={styles.fieldHint}>
+                  We never guess this. Only you can answer.
+                </Text>
+                <TextInput
+                  value={workAuth}
+                  onChangeText={setWorkAuth}
+                  placeholder="Your answer"
+                  placeholderTextColor={colors.muted}
+                  style={styles.input}
+                  accessibilityLabel={`Right to work in ${locationLabel}`}
+                />
+              </View>
+
+              <View style={styles.fieldCard}>
+                <Text style={styles.fieldLabel}>Why this role?</Text>
+                <TextInput
+                  value={motivation}
+                  onChangeText={setMotivation}
+                  placeholder="One or two sentences"
+                  placeholderTextColor={colors.muted}
+                  style={[styles.input, styles.inputMulti]}
+                  multiline
+                  accessibilityLabel="Why this role"
+                />
+              </View>
+            </EnterUp>
+
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: (!canCreateDraft && !prepBlocked) || submitting }}
+              disabled={submitting || (!canCreateDraft && !prepBlocked)}
+              onPress={() => {
+                if (prepBlocked) {
+                  router.push("/paywall");
+                  return;
+                }
+                onCreateDraft();
+              }}
+              style={[
+                styles.primary,
+                ((!canCreateDraft && !prepBlocked) || submitting) && styles.primaryOff,
+                prepBlocked && styles.primaryGate,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.primaryText,
+                  !canCreateDraft && !prepBlocked && styles.primaryTextOff,
+                ]}
+              >
+                {submitting
+                  ? "Preparing…"
+                  : prepBlocked
+                    ? "See plans to continue"
+                    : "Preview application package"}
+              </Text>
+            </Pressable>
+            {!canCreateDraft && disabledReason ? (
+              <Text style={styles.footerHint}>{disabledReason}</Text>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canCreateDraft || submitting }}
+              disabled={!canCreateDraft || submitting}
+              onPress={onAlreadyApplied}
+              style={styles.secondary}
+            >
+              <Text style={styles.secondaryText}>I already applied</Text>
+            </Pressable>
+            <Text style={styles.legal}>
+              We mark it Applied only after you confirm or the employer replies.
+            </Text>
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  header: {
+    height: 56,
+    paddingHorizontal: parseInt(space.screenX, 10),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  meter: {
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    gap: 6,
+  },
+  meterTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  meterBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  meterCta: {
+    alignSelf: "flex-start",
+    marginTop: 4,
+    minHeight: 44,
+    justifyContent: "center",
+  },
+  meterCtaText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.jade,
+  },
+  primaryGate: {
+    backgroundColor: colors.jade,
+    opacity: 1,
+  },
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  headerText: { flex: 1, gap: 2 },
+  headerTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  headerSub: { fontSize: 12, color: colors.muted },
+  scroll: {
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingTop: 16,
+    paddingBottom: 24,
+    gap: 24,
+  },
+  modeToggle: {
+    flexDirection: "row",
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: colors.line,
+    gap: 4,
+  },
+  modeBtn: {
+    flex: 1,
+    height: 40,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modeBtnOn: {
+    backgroundColor: colors.surface,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  modeBtnText: { fontSize: 13, fontWeight: "600", color: colors.ink },
+  card: {
+    padding: 20,
+    borderRadius: parseInt(radius.card, 10),
+    backgroundColor: colors.surface,
+    gap: 16,
+    flexShrink: 0,
+  },
+  cardHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cardTitle: { fontSize: 17, fontWeight: "600", color: colors.ink, flex: 1 },
+  badge: {
+    fontSize: 12,
+    fontWeight: "600",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors["tint-amber"],
+    color: colors["on-tint-amber"],
+  },
+  suggestionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flexShrink: 0,
+  },
+  suggestionCopy: { flex: 1, gap: 4 },
+  suggestionLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  suggestionDetail: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  questions: { gap: 12, flexShrink: 0 },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 0.96,
+    textTransform: "uppercase",
+    color: colors.muted,
+  },
+  fieldCard: {
+    padding: 20,
+    borderRadius: parseInt(radius.card, 10),
+    backgroundColor: colors.surface,
+    gap: 8,
+    flexShrink: 0,
+  },
+  fieldWarn: {
+    borderWidth: 2,
+    borderColor: colors["on-tint-red"],
+  },
+  fieldLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  fieldHint: { fontSize: 13, color: colors.muted },
+  input: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: colors.ink,
+    backgroundColor: colors.paper,
+  },
+  inputMulti: { minHeight: 88, textAlignVertical: "top" },
+  error: { fontSize: 14, color: colors.danger, textAlign: "center" },
+  footer: {
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.surface,
+    gap: 8,
+  },
+  primary: {
+    height: 56,
+    borderRadius: parseInt(radius.button, 10),
+    backgroundColor: colors.jade,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryOff: { backgroundColor: colors.line },
+  primaryText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
+  primaryTextOff: { color: colors.muted },
+  footerHint: { fontSize: 13, color: colors.muted, textAlign: "center" },
+  secondary: {
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  secondaryText: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  legal: { fontSize: 12, color: colors.muted, textAlign: "center", lineHeight: 18 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  stateTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  retry: {
+    marginTop: 8,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: colors.ink,
+    justifyContent: "center",
+  },
+  retryText: { color: colors.surface, fontWeight: "600" },
+});

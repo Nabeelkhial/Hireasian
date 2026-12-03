@@ -1,0 +1,38 @@
+{
+  "results": [
+    {
+      "concurrency": 1,
+      "mode": "mocked",
+      "n": 1,
+      "error_rate": 0.0,
+      "app_latency_ms_p50": 0.23,
+      "app_latency_ms_p95": 0.23,
+      "tokens_in_total": 12,
+      "tokens_out_total": 2,
+      "note": "app_latency includes local overhead; provider duration_ms is separate when live"
+    },
+    {
+      "concurrency": 5,
+      "mode": "mocked",
+      "n": 5,
+      "error_rate": 0.0,
+      "app_latency_ms_p50": 0.03,
+      "app_latency_ms_p95": 0.06,
+      "tokens_in_total": 60,
+      "tokens_out_total": 10,
+      "note": "app_latency includes local overhead; provider duration_ms is separate when live"
+    },
+    {
+      "concurrency": 10,
+      "mode": "mocked",
+      "n": 10,
+      "error_rate": 0.0,
+      "app_latency_ms_p50": 0.03,
+      "app_latency_ms_p95": 0.12,
+      "tokens_in_total": 120,
+      "tokens_out_total": 20,
+      "note": "app_latency includes local overhead; provider duration_ms is separate when live"
+    }
+  ],
+  "live": false
+}

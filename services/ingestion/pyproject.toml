@@ -7,6 +7,11 @@ dependencies = [
   "httpx>=0.28.0",
 ]
 
+[project.optional-dependencies]
+ats-scrapers = [
+  "ats-scrapers[scrapers]>=0.4.0",
+]
+
 [dependency-groups]
 dev = [
   "pytest>=8.3.0",

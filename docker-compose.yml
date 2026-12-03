@@ -1,19 +1,24 @@
+# HireAsian local stack for Docker Desktop on Mac
+#   docker compose --env-file .env.docker up -d --build
+# Optional Temporal:  --profile temporal
+# Optional Expo web:  --profile mobile
+
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: hireasian
-      POSTGRES_PASSWORD: hireasian
-      POSTGRES_DB: hireasian
+      POSTGRES_USER: ${POSTGRES_USER:-hireasian}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hireasian}
+      POSTGRES_DB: ${POSTGRES_DB:-hireasian}
     ports:
       - "5432:5432"
     volumes:
       - hireasian_pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hireasian -d hireasian"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hireasian} -d ${POSTGRES_DB:-hireasian}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   redis:
     image: redis:7
@@ -25,8 +30,145 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
+
+  typesense:
+    image: typesense/typesense:27.1
+    command: ["--data-dir", "/data", "--api-key", "${TYPESENSE_API_KEY:-hireasian-dev-key}", "--enable-cors"]
+    ports:
+      - "8108:8108"
+    volumes:
+      - hireasian_typesense:/data
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file:
+      - .env.docker
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hireasian}:${POSTGRES_PASSWORD:-hireasian}@postgres:5432/${POSTGRES_DB:-hireasian}
+      TYPESENSE_HOST: typesense
+      TYPESENSE_ENABLED: "1"
+      TYPESENSE_JOBS_COLLECTION: jobs_v3
+      TEMPORAL_HOST: temporal:7233
+      INGESTION_SCHEDULER_ENABLED: ${INGESTION_SCHEDULER_ENABLED:-0}
+      HIREASIAN_OPS_TOKEN: ${HIREASIAN_OPS_TOKEN:-hireasian-ops-dev-token-change-me}
+    ports:
+      - "8000:8000"
+    volumes:
+      - hireasian_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      typesense:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file:
+      - .env.docker
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hireasian}:${POSTGRES_PASSWORD:-hireasian}@postgres:5432/${POSTGRES_DB:-hireasian}
+      TYPESENSE_HOST: typesense
+      TYPESENSE_ENABLED: "1"
+      TYPESENSE_JOBS_COLLECTION: jobs_v3
+      INGESTION_SCHEDULER_ENABLED: ${INGESTION_SCHEDULER_ENABLED:-1}
+      INGESTION_TICK_SECONDS: ${INGESTION_TICK_SECONDS:-60}
+      INGESTION_BOARD_CONCURRENCY: ${INGESTION_BOARD_CONCURRENCY:-3}
+      INGESTION_DEFAULT_INTERVAL_SECONDS: ${INGESTION_DEFAULT_INTERVAL_SECONDS:-3600}
+      OUTBOX_FLUSH_SECONDS: ${OUTBOX_FLUSH_SECONDS:-10}
+      HIREASIAN_OPS_TOKEN: ${HIREASIAN_OPS_TOKEN:-hireasian-ops-dev-token-change-me}
+    command: ["/bin/sh", "/worker.sh"]
+    volumes:
+      - hireasian_uploads:/app/uploads
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Public Next site (optional — API stack runs without it)
+  web:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mobile:
+    profiles: ["mobile"]
+    build:
+      context: .
+      dockerfile: apps/mobile/Dockerfile
+    environment:
+      EXPO_PUBLIC_API_URL: http://localhost:8000
+      CI: "1"
+    ports:
+      - "8081:8081"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  temporal:
+    profiles: ["temporal"]
+    image: temporalio/auto-setup:1.25.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-hireasian}
+      - POSTGRES_PWD=${POSTGRES_PASSWORD:-hireasian}
+      - POSTGRES_SEEDS=postgres
+      - DBNAME=temporal
+      - VISIBILITY_DBNAME=temporal_visibility
+    ports:
+      - "7233:7233"
+
+  temporal-ui:
+    profiles: ["temporal"]
+    image: temporalio/ui:2.31.2
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - "8088:8080"
+
+  temporal-worker:
+    profiles: ["temporal"]
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    env_file:
+      - .env.docker
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hireasian}:${POSTGRES_PASSWORD:-hireasian}@postgres:5432/${POSTGRES_DB:-hireasian}
+      TEMPORAL_ENABLED: "1"
+      TEMPORAL_HOST: temporal:7233
+    command: ["python", "-m", "app.platform.temporal_worker"]
+    depends_on:
+      - temporal
+      - api
 
 volumes:
   hireasian_pg:
   hireasian_redis:
+  hireasian_typesense:
+  hireasian_uploads:

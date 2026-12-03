@@ -231,7 +231,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpCompany",
@@ -240,7 +242,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpDashboard",
@@ -249,7 +253,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpJobCreate",
@@ -258,7 +264,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpJobManage",
@@ -267,7 +275,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpTalent",
@@ -276,7 +286,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpCandidate",
@@ -285,7 +297,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpShortlist",
@@ -294,7 +308,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpPipeline",
@@ -303,7 +319,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpSchedule",
@@ -312,7 +330,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpMessages",
@@ -321,7 +341,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "EmpTeam",
@@ -330,7 +352,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "AgDiscover",
@@ -537,7 +561,9 @@
   "area": "4-employer",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "SDiscoverLoading",
@@ -690,7 +716,9 @@
   "area": "2-edge-cases",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  },
  {
   "name": "SEmpNoMatches",
@@ -699,6 +727,8 @@
   "area": "2-edge-cases",
   "w": 390,
   "h": 844,
-  "interactive": false
+  "interactive": false,
+  "surface": "web",
+  "mobile": false
  }
 ]

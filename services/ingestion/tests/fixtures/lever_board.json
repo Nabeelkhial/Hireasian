@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lev-1001",
+    "text": "Product Designer",
+    "hostedUrl": "https://jobs.lever.co/acme/lev-1001",
+    "applyUrl": "https://jobs.lever.co/acme/lev-1001/apply",
+    "categories": {
+      "location": "Dubai, UAE",
+      "commitment": "Full-time",
+      "team": "Design"
+    },
+    "descriptionPlain": "Design hiring experiences for Asia markets."
+  },
+  {
+    "id": "lev-1002",
+    "text": "Staff Engineer",
+    "hostedUrl": "https://jobs.lever.co/acme/lev-1002",
+    "categories": {
+      "location": "Remote"
+    },
+    "descriptionPlain": "Build distributed systems."
+  }
+]

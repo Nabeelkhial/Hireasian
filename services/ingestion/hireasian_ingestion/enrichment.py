@@ -1,0 +1,268 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from hireasian_ingestion.fingerprint import normalize_title
+from hireasian_ingestion.geo import enrich_geography
+
+EXTRACTION_VERSION = "det-1.1"
+
+_SENIORITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("intern", re.compile(r"\b(intern|internship|trainee)\b", re.I)),
+    ("entry", re.compile(r"\b(junior|jr\.?|entry[- ]level|graduate|new grad)\b", re.I)),
+    ("mid", re.compile(r"\b(mid[- ]level|intermediate)\b", re.I)),
+    ("senior", re.compile(r"\b(senior|sr\.?)\b", re.I)),
+    ("staff", re.compile(r"\b(staff|principal|lead)\b", re.I)),
+    ("manager", re.compile(r"\b(manager|director|head of|vp\b|vice president)\b", re.I)),
+]
+
+_EMPLOYMENT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("FULL_TIME", re.compile(r"\b(full[- ]?time|permanent|cdi)\b", re.I)),
+    ("PART_TIME", re.compile(r"\b(part[- ]?time)\b", re.I)),
+    ("CONTRACT", re.compile(r"\b(contract|contractor|freelance|temporary|fixed[- ]term)\b", re.I)),
+    ("INTERN", re.compile(r"\b(intern|internship)\b", re.I)),
+]
+
+_SKILL_LEXICON = (
+    "python",
+    "javascript",
+    "typescript",
+    "react",
+    "node",
+    "java",
+    "kotlin",
+    "swift",
+    "go",
+    "golang",
+    "rust",
+    "sql",
+    "postgres",
+    "postgresql",
+    "mysql",
+    "mongodb",
+    "aws",
+    "gcp",
+    "azure",
+    "kubernetes",
+    "docker",
+    "terraform",
+    "fastapi",
+    "django",
+    "flask",
+    "next.js",
+    "nextjs",
+    "machine learning",
+    "ml",
+    "data science",
+    "product management",
+    "figma",
+)
+
+_SALARY_RE = re.compile(
+    r"(?P<cur>\$|€|£|USD|EUR|GBP|AED|SAR|SGD|INR|PKR|MYR|QAR)?\s*"
+    r"(?P<a>\d{2,3}(?:[,\s]?\d{3})*(?:\.\d+)?)\s*[kK]?\s*"
+    r"(?:-|–|to)\s*"
+    r"(?P<cur2>\$|€|£|USD|EUR|GBP|AED|SAR|SGD|INR|PKR|MYR|QAR)?\s*"
+    r"(?P<b>\d{2,3}(?:[,\s]?\d{3})*(?:\.\d+)?)\s*[kK]?",
+    re.I,
+)
+
+_CURRENCY_MAP = {
+    "$": "USD",
+    "€": "EUR",
+    "£": "GBP",
+    "USD": "USD",
+    "EUR": "EUR",
+    "GBP": "GBP",
+    "AED": "AED",
+    "SAR": "SAR",
+    "SGD": "SGD",
+    "INR": "INR",
+    "PKR": "PKR",
+    "MYR": "MYR",
+    "QAR": "QAR",
+}
+
+
+@dataclass(frozen=True)
+class EnrichmentResult:
+    normalized_title: str
+    seniority: str | None
+    employment_type: str | None
+    workplace_type: str | None
+    remote_scope: str | None
+    country: str | None
+    country_code: str | None
+    city: str | None
+    region: str | None
+    eligible_countries: list[str] | None
+    location_confidence: int
+    location_provenance: str
+    skills: list[str]
+    salary_min: float | None
+    salary_max: float | None
+    salary_currency: str | None
+    salary_period: str | None
+    extraction_version: str
+    source_confidence: int
+
+
+def _parse_amount(raw: str, had_k: bool) -> float:
+    cleaned = raw.replace(",", "").replace(" ", "")
+    value = float(cleaned)
+    if had_k or (value < 1000 and "k" in raw.lower()):
+        # Heuristic: values like 120k
+        if value < 1000:
+            value *= 1000
+    return value
+
+
+def classify_seniority(title: str, description: str | None = None) -> str | None:
+    blob = f"{title} {description or ''}"
+    for label, pattern in _SENIORITY_PATTERNS:
+        if pattern.search(blob):
+            return label
+    return None
+
+
+def classify_employment(title: str, description: str | None = None, raw: dict[str, Any] | None = None) -> str | None:
+    if raw:
+        for key in ("employmentType", "employment_type", "commitment", "type"):
+            val = raw.get(key)
+            if isinstance(val, str) and val.strip():
+                for label, pattern in _EMPLOYMENT_PATTERNS:
+                    if pattern.search(val):
+                        return label
+    blob = f"{title} {description or ''}"
+    for label, pattern in _EMPLOYMENT_PATTERNS:
+        if pattern.search(blob):
+            return label
+    return None
+
+
+def classify_workplace(location: str | None, title: str, description: str | None = None) -> tuple[str | None, str | None]:
+    geo = enrich_geography(location=location, title=title, description=description)
+    return geo.workplace_type, geo.remote_scope
+
+
+def normalize_location_parts(location: str | None) -> tuple[str | None, str | None, str | None, str | None]:
+    """Return country, country_code, city, region — never invent beyond aliases."""
+    geo = enrich_geography(location=location, title="", description=None)
+    return geo.country, geo.country_code, geo.city, geo.region
+
+
+def extract_skills(title: str, description: str | None) -> list[str]:
+    blob = f"{title} {description or ''}".lower()
+    found: list[str] = []
+    for skill in _SKILL_LEXICON:
+        if skill in blob:
+            found.append(skill)
+    # Preserve order, unique
+    seen: set[str] = set()
+    out: list[str] = []
+    for s in found:
+        if s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+
+def parse_salary(text: str | None) -> tuple[float | None, float | None, str | None, str | None]:
+    if not text:
+        return None, None, None, None
+    match = _SALARY_RE.search(text)
+    if not match:
+        return None, None, None, None
+    a_raw = match.group("a")
+    b_raw = match.group("b")
+    span = match.group(0)
+    had_k = bool(re.search(r"[kK]", span))
+    try:
+        lo = _parse_amount(a_raw, had_k)
+        hi = _parse_amount(b_raw, had_k)
+    except ValueError:
+        return None, None, None, None
+    if lo > hi:
+        lo, hi = hi, lo
+    # Suspicious: reject absurd ranges without fabricating replacements
+    if hi > 10_000_000 or lo < 0:
+        return None, None, None, None
+    cur = match.group("cur") or match.group("cur2")
+    currency = _CURRENCY_MAP.get((cur or "").upper() if cur and len(cur) > 1 else (cur or ""), None)
+    if cur in _CURRENCY_MAP:
+        currency = _CURRENCY_MAP[cur]
+    period = "YEAR"
+    if re.search(r"\b(hour|hourly|/hr)\b", text, re.I):
+        period = "HOUR"
+    elif re.search(r"\b(month|monthly|/mo)\b", text, re.I):
+        period = "MONTH"
+    return lo, hi, currency, period
+
+
+def enrich_job(
+    *,
+    title: str,
+    company_name: str,
+    location: str | None,
+    description: str | None,
+    raw: dict[str, Any] | None = None,
+) -> EnrichmentResult:
+    geo = enrich_geography(location=location, title=title, description=description)
+    salary_min, salary_max, currency, period = parse_salary(
+        f"{title} {description or ''}"
+    )
+    # Prefer structured salary from raw when present (still no invention)
+    if raw:
+        for amin, amax in (("salary_min", "salary_max"), ("salaryMin", "salaryMax")):
+            if raw.get(amin) is not None and raw.get(amax) is not None:
+                try:
+                    salary_min = float(raw[amin])
+                    salary_max = float(raw[amax])
+                except (TypeError, ValueError):
+                    pass
+        for key in ("salary_currency", "currency", "salaryCurrency"):
+            if isinstance(raw.get(key), str) and raw[key].strip():
+                currency = raw[key].strip().upper()[:8]
+                break
+
+    confidence = 40
+    if geo.country_code:
+        confidence += 15
+    if geo.workplace_type:
+        confidence += 10
+    if salary_min is not None:
+        confidence += 10
+    seniority = classify_seniority(title, description)
+    if seniority:
+        confidence += 10
+    employment = classify_employment(title, description, raw)
+    if employment:
+        confidence += 10
+    skills = extract_skills(title, description)
+    if skills:
+        confidence += min(15, 3 * len(skills))
+    confidence = min(100, max(confidence, geo.location_confidence // 2 + confidence // 2))
+
+    return EnrichmentResult(
+        normalized_title=normalize_title(title) or title.strip().lower(),
+        seniority=seniority,
+        employment_type=employment,
+        workplace_type=geo.workplace_type,
+        remote_scope=geo.remote_scope,
+        country=geo.country,
+        country_code=geo.country_code,
+        city=geo.city,
+        region=geo.region,
+        eligible_countries=geo.eligible_countries,
+        location_confidence=geo.location_confidence,
+        location_provenance=geo.location_provenance,
+        skills=skills,
+        salary_min=salary_min,
+        salary_max=salary_max,
+        salary_currency=currency,
+        salary_period=period,
+        extraction_version=f"{EXTRACTION_VERSION}+{geo.extraction_version}",
+        source_confidence=min(100, confidence),
+    )

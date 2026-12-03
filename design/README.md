@@ -19,6 +19,8 @@ Live canvas: https://claude.ai/artifact/QeBxSPkQUSyBEKKBWTVENx · Spec doc: http
 
 Areas: `1-candidate`, `2-edge-cases`, `3-public-site`, `4-employer`, `5-admin`, `6-agent-marketplace-later` (do not build yet).
 
+**Surface split (binding):** Emp* frames in `4-employer` are 390×844 phone mockups of the **recruiter product**, but they ship on **web** (`/employer/*`), not in Expo. The Expo app is **candidate-only**. Do not add employer login, tabs, or Emp* routes under `apps/mobile/`.
+
 ## How to read a `.dc.html` screen
 
 - The markup inside `<x-dc>` is the screen. Styles are inline, so every value you see is the exact design value.
@@ -45,7 +47,7 @@ Areas: `1-candidate`, `2-edge-cases`, `3-public-site`, `4-employer`, `5-admin`, 
 | CSettings, CSubscription | `/settings`, `/settings/subscription` |
 | CPaywall, CPurchased | `/plus`, `/plus/success` (paywall as a full-screen sheet) |
 | Pub* | `/`, `/product`, `/talent`, `/agents`, `/pricing`, `/login`, `/signup` |
-| Emp* | `/employer`, `/employer/jobs`, `/employer/jobs/new`, `/employer/talent`, `/employer/candidates/[id]`, `/employer/shortlist`, `/employer/pipeline`, `/employer/schedule`, `/employer/messages`, `/employer/team`, `/employer/setup`, `/employer/company` |
+| Emp* (**web only** — not Expo) | `/employer`, `/employer/login`, `/employer/register`, `/employer/onboarding`, `/employer/jobs`, `/employer/jobs/new`, `/employer/talent`, `/employer/candidates/[id]`, `/employer/shortlist`, `/employer/pipeline`, `/employer/schedule`, `/employer/messages`, `/employer/team`, `/employer/setup`, `/employer/company` |
 | Adm* | `/admin/...` (internal) |
 | S* (edge cases) | Not routes: states of the screens above (loading, empty, error) |
 
@@ -55,7 +57,7 @@ Areas: `1-candidate`, `2-edge-cases`, `3-public-site`, `4-employer`, `5-admin`, 
 2. Welcome and onboarding, Discover (swipe deck), Job, Apply, Tracker.
 3. Profile, Saved, AI Career, Settings, paywall.
 4. Edge-case states for every screen above.
-5. Employer: Overview with AI ranking, Candidate profile, Talent, Pipeline.
+5. Employer on **web** (not Expo): Overview with AI ranking, Candidate profile, Talent, Pipeline — match Emp* design frames.
 
 ## Prompt to paste into Cursor
 

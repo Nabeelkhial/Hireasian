@@ -1,0 +1,25 @@
+{
+  "id": "yuki-nakamura",
+  "device_id": "persona-yuki-nakamura",
+  "resume_path": "upload",
+  "cv_file": "cv.md",
+  "profile": {
+    "first": "Yuki",
+    "last": "Nakamura",
+    "email": "yuki.nakamura@example.com",
+    "country": "Japan",
+    "phone": "+81 90 1234 5678",
+    "lookingStatus": "Open, but selective",
+    "careerStage": "Mid-level (3–6 yrs)",
+    "roles": ["Designer"],
+    "nextGoal": "Better work-life balance",
+    "workModes": ["Remote", "Anywhere (remote)"],
+    "locations": ["Tokyo", "Remote Asia", "Singapore"],
+    "skills": ["Figma", "Roadmaps", "Healthcare"],
+    "rightToWork": "Citizen / permanent resident",
+    "spokenLanguages": ["日本語", "English"],
+    "showProfile": true
+  },
+  "swipe_plan": ["priority", "pass"],
+  "apply_job_title_contains": "Designer"
+}

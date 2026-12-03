@@ -1,0 +1,12 @@
+{
+  "pass": "phase14_evidence_gap_close",
+  "preserved_sha256": "991ffb0fb51f6e045c3d8f6d799e255b3be25a988f6ba26bf1d06c4063dbc849",
+  "preserved_keyword_passes": "32/40",
+  "pytest_phase14": "19 passed",
+  "pytest_phase13_plus_14": "32 passed, 1 skipped",
+  "live_provider": "BLOCKED",
+  "groq_api_key": "absent",
+  "docker_api_has_new_intents": false,
+  "host_fixes_verified_in_pytest": true,
+  "services_restarted": false
+}

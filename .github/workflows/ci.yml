@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API lint & tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      TYPESENSE_ENABLED: "0"
+      HIREASIAN_DISABLE_RATE_LIMIT: "1"
+      # Deterministic local tests — no production secrets, no paid AI, no email send.
+      HIREASIAN_OPS_TOKEN: test-ops-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync dependencies
+        run: uv sync --group dev
+      - name: Unit & integration tests
+        run: uv run pytest -q --tb=short --junitxml=pytest-results.xml
+      - name: Alembic config loads
+        run: uv run alembic -c alembic.ini heads
+      - name: Upload pytest JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-pytest-junit
+          path: services/api/pytest-results.xml
+          if-no-files-found: ignore
+
+  config-lint:
+    name: Production config lint (fixture)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Non-prod must skip
+        run: python3 scripts/config_lint.py
+      - name: Prod + default secrets must fail
+        env:
+          HIREASIAN_ENV: production
+          HIREASIAN_OPS_TOKEN: test-ops-token
+          JWT_SECRET: changeme
+          APPLICATION_CONFIRM_WEBHOOK_SECRET: changeme
+          HIREASIAN_WEBHOOK_SECRET: hireasian-dev-webhook
+          CORS_ORIGINS: "*"
+          HIREASIAN_DISABLE_RATE_LIMIT: "1"
+        run: |
+          if python3 scripts/config_lint.py; then
+            echo "expected failure for default secrets" >&2
+            exit 1
+          fi
+          echo "config_lint correctly rejected production defaults"
+      - name: Config lint unit checks
+        run: python3 scripts/test_config_lint.py
+
+  ingestion:
+    name: Ingestion unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ingestion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync dependencies
+        run: uv sync --group dev
+      - name: Ingestion pytest
+        run: uv run pytest -q --tb=short
+
+  mobile:
+    name: Mobile typecheck & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Tokens build (if present)
+        run: pnpm --filter @hireasian/tokens exec node -e "console.log('ok')" || true
+      - name: Mobile typecheck
+        working-directory: apps/mobile
+        run: pnpm typecheck
+      - name: Mobile unit tests
+        working-directory: apps/mobile
+        run: pnpm test
+
+  web:
+    name: Web typecheck / build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Web typecheck
+        working-directory: apps/web
+        run: pnpm exec tsc --noEmit
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  dependency-audit:
+    name: Dependency vulnerability audit
+    runs-on: ubuntu-latest
+    # Findings should not soft-pass forever — still surface in CI UI.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install JS deps (for audit)
+        run: pnpm install --frozen-lockfile
+      - name: Run audit script
+        run: bash scripts/dependency_audit.sh

@@ -1,0 +1,46 @@
+PASS             ENV-01 — 200 {'status': 'ok', 'service': 'api', 'version': '0.1.0'}
+PASS             AUTH-01 — 200
+PASS             AUTH-02 — 422
+PASS             AUTH-03 — 422
+PASS             AUTH-04 — 409
+PASS             AUTH-05 — 401
+PASS             AUTH-06 — 401
+PASS             AUTH-07 — 401
+NOT IMPLEMENTED  AUTH-08 — no /auth/forgot or reset endpoints
+NOT IMPLEMENTED  AUTH-09 — no verification endpoints
+PASS             AUTH-10 — 200
+PASS             ONB-01 — 200 country=Singapore
+PASS             DISC-01 — 200 count=3
+PASS             DISC-02 — 200 backend=typesense
+NOT IMPLEMENTED  DISC-03 — no filter query params beyond q
+PASS             DISC-04 — 200
+PASS             DISC-05 — 200
+PASS             SAVE-01 — 200 count=1
+PASS             DISC-06 — 200 {'job_id': '46f03adc-49b0-486f-97de-9afc63a0e52f', 'undone': True}
+PASS             DISC-07 — 200
+PASS             PAY-01 — 200 yearly
+NOT IMPLEMENTED  PAY-02 — QA plan toggle only; no store receipts
+PASS             APPLY-01 — 200 None
+PASS             RESUME-01 — 200 ready=True
+PASS             APPLY-02 — 200 cover=True
+PASS             APPLY-03 — 200
+PASS             APPLY-04 — 422
+PASS             APPLY-05 — 200
+PASS             SEC-01 — 404
+PASS             RESUME-02 — 200 facts=5
+PASS             RESUME-06 — 200 status=ready
+PASS             RESUME-03 — 422 {'code': 'too_large', 'message': 'File too large (max 5 MB)'}
+PASS             RESUME-04 — 422
+PASS             RESUME-05 — status=200 bytes=940
+PASS             APPLY-06 — 401
+NOT IMPLEMENTED  AI-01 — career tab is stub UI only
+NOT IMPLEMENTED  NOTIF-01 — permission UI + sample inbox only
+PASS             SET-01 — 200
+PASS             SET-02 — 422
+PASS             SET-03 — 200
+PASS             SET-04 — 401
+PASS             MATCH-01 — score=63 factors=5
+PASS             MATCH-02 — n=5
+PASS             OPS-01 — 200 {'typesense_enabled': True, 'typesense_up': True, 'temporal_enabled': False, 'temporal_host': 'temporal:7233'}
+
+SUMMARY {'PASS': 38, 'NOT IMPLEMENTED': 6}

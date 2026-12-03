@@ -1,0 +1,5794 @@
+{
+  "version": "ri-eval-2026.12.step4-gold",
+  "annotation_methodology": "tests/fixtures/resume_intelligence_v2/gold/ANNOTATION.md",
+  "label_independence": "Gold skill ids authored as literals in generator; never produced by calling build_skill_evidence/analyze_resume_intelligence.",
+  "cases": [
+    {
+      "id": "fp_no_react",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "No experience with React.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_javascript"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_react"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false
+        },
+        "uncertainty_notes": "Negation of React must not extract React"
+      }
+    },
+    {
+      "id": "fp_familiar_k8s",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Familiar with the concept of Kubernetes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_kubernetes"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Concept familiarity ≠ demonstration"
+      }
+    },
+    {
+      "id": "fp_team_used_python",
+      "family": "software_engineering",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Managed a team that used Python.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_python"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Managing a team that used X ≠ personal demonstration of X"
+      }
+    },
+    {
+      "id": "fp_alongside_java",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Worked alongside the Java team on releases.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_java"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Alongside a team ≠ hands-on Java"
+      }
+    },
+    {
+      "id": "fp_learn_rust",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Interested in learning Rust.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_rust"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Learning interest ≠ skill claim"
+      }
+    },
+    {
+      "id": "fp_seeking_cyber",
+      "family": "cybersecurity",
+      "level": "career_changer",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Seeking a role in cybersecurity.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python scripts for reporting.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Seeking role ≠ cybersecurity skill"
+      }
+    },
+    {
+      "id": "swe_intern",
+      "family": "software_engineering",
+      "level": "intern",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Software Engineering Intern — Startup · Jun 2024 – Aug 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Implemented React components and TypeScript types for the dashboard.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "React, TypeScript, Git",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_react",
+          "ha_skill_typescript"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_react",
+          "ha_skill_typescript"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expected_roles_min": 1,
+          "expect_overlap": false
+        },
+        "uncertainty_notes": "Git unmapped OK"
+      }
+    },
+    {
+      "id": "swe_junior",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Junior Engineer — Co · Jan 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services and PostgreSQL schemas in Python.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI, SQL, PostgreSQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_sql",
+          "ha_skill_postgresql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_postgresql",
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "swe_mid",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Software Engineer — Acme · Mar 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Designed Python APIs; containerised services with Docker.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Reduced p95 latency 35% on checkout.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, Docker, APIs",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_docker",
+          "ha_skill_apis"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_docker",
+          "ha_skill_apis"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_kubernetes"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false
+        },
+        "uncertainty_notes": "Must not invent Kubernetes"
+      }
+    },
+    {
+      "id": "swe_senior",
+      "family": "software_engineering",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Senior Engineer — FinCo · 2016 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led Python and FastAPI platform; mentored six engineers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned PostgreSQL schema migrations for payments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI, PostgreSQL, Payments",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_postgresql",
+          "ha_skill_payments"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_postgresql",
+          "ha_skill_payments"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "swe_lead",
+      "family": "software_engineering",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineering Manager — Co · Jan 2018 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Managed a team that used Python; personally reviewed SQL migration plans.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Implemented SQL monitoring dashboards.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL, Stakeholder management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql",
+          "ha_skill_stakeholder_management"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_python"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Team used Python is non-hands-on; SQL dashboards are demonstrated"
+      }
+    },
+    {
+      "id": "swe_django",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Backend Engineer — Shop · 2019 – 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped Django storefront features and Python batch jobs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Django, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_django",
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_django",
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "swe_project",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "project",
+          "value": "Open-source CLI in Rust for log parsing (2024).",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "project"
+        },
+        {
+          "kind": "skill",
+          "value": "Rust, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "role",
+          "value": "Junior Developer — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Maintained Python tooling.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_rust",
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [
+          "ha_skill_rust"
+        ],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "swe_js_no_react",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Maintained JavaScript tooling; no React mentioned here.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_javascript"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_javascript"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_react"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "swe_react_alias",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "React.js",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Built React.js dashboards.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_react"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_react"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "React.js ≡ React"
+      }
+    },
+    {
+      "id": "swe_dense",
+      "family": "software_engineering",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Backend engineer for payments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        },
+        {
+          "kind": "role",
+          "value": "Staff Engineer — PayCo · Jan 2015 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services and PostgreSQL schemas for settlement.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned Docker packaging and API versioning.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "project",
+          "value": "Internal SDK for merchants (2022).",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "project"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI, PostgreSQL, Docker, APIs, Payments",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "degree",
+          "value": "BSc Computer Science — State U · 2014",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "degree"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_postgresql",
+          "ha_skill_docker",
+          "ha_skill_apis",
+          "ha_skill_payments"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi",
+          "ha_skill_postgresql",
+          "ha_skill_docker",
+          "ha_skill_apis"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "CS degree alone does not demonstrate programming skills without course evidence"
+      }
+    },
+    {
+      "id": "pm_senior",
+      "family": "product_management",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Product leader with payments and roadmap ownership.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        },
+        {
+          "kind": "role",
+          "value": "Senior Product Manager — FinCo · 2018 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led roadmaps and stakeholder management for payments platform launch.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing on onboarding conversion.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Product management, Roadmaps, A/B testing, Stakeholder management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_product_management",
+          "ha_skill_roadmaps",
+          "ha_skill_ab_testing",
+          "ha_skill_stakeholder_management",
+          "ha_skill_payments"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_roadmaps",
+          "ha_skill_stakeholder_management",
+          "ha_skill_payments",
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Summary payments is claimed; employment bullets demonstrate"
+      }
+    },
+    {
+      "id": "pm_mid",
+      "family": "product_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Product Manager — AppCo · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned roadmaps for mobile onboarding.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Product management, Roadmaps, Notion",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_product_management",
+          "ha_skill_roadmaps",
+          "ha_skill_notion"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "pm_owner_overlap",
+      "family": "product_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product ownership",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Facilitated product ownership rituals with engineering.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_product_ownership"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_product_ownership"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Product ownership related≠equivalent to product management"
+      }
+    },
+    {
+      "id": "pm_career_change",
+      "family": "product_management",
+      "level": "career_changer",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Support Lead — SaaS · 2019 – 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran customer support escalations and CRM hygiene.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "role",
+          "value": "Associate PM — SaaS · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Drafted roadmaps with engineering.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Customer support, CRM, Roadmaps, Product management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm",
+          "ha_skill_roadmaps",
+          "ha_skill_product_management"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm",
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [
+          "ha_skill_customer_success"
+        ],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false
+        },
+        "uncertainty_notes": "Transferable CS optional"
+      }
+    },
+    {
+      "id": "proj_mgr",
+      "family": "project_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Project Manager — BuildCo · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered construction programmes with stakeholder management.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Project management, Stakeholder management, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_project_management",
+          "ha_skill_stakeholder_management",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_stakeholder_management"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Title alone does not auto-demonstrate project management skill id without verb evidence — label title as claimed"
+      }
+    },
+    {
+      "id": "proj_pmp_cert",
+      "family": "project_management",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "certification",
+          "value": "PMP — PMI · 2020",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "certification"
+        },
+        {
+          "kind": "role",
+          "value": "Programme Lead — Co · 2017 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned multi-workstream project management for ERP rollout.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Project management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_project_management"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_project_management"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [
+          "ha_skill_project_management"
+        ],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Cert supports but does not alone prove competence"
+      }
+    },
+    {
+      "id": "sales_ae",
+      "family": "sales",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Account Executive — CloudCo · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Closed B2B sales cycles; maintained CRM pipeline hygiene.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales, CRM, Business development",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sales",
+          "ha_skill_crm",
+          "ha_skill_business_development"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sales",
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "bd_junior",
+      "family": "sales",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Business Development Rep — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Prospected accounts and logged outreach in Salesforce CRM.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Business development, CRM, Sales",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_business_development",
+          "ha_skill_crm",
+          "ha_skill_sales"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "mkt_growth",
+      "family": "marketing",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Growth Marketer — App · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing on landing pages; wrote campaign copywriting.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Marketing, A/B testing, Copywriting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_marketing",
+          "ha_skill_ab_testing",
+          "ha_skill_copywriting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_ab_testing",
+          "ha_skill_copywriting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "mkt_intern",
+      "family": "marketing",
+      "level": "intern",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Marketing Intern — Brand · Jun 2024 – Aug 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Drafted copywriting for social posts.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Marketing, Copywriting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_marketing",
+          "ha_skill_copywriting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_copywriting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "fin_analyst",
+      "family": "finance",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Financial Analyst — Bank · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built financial modelling in Excel; performed financial analysis of portfolios.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Financial modelling, Financial analysis, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_financial_modelling",
+          "ha_skill_financial_analysis",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_financial_modelling",
+          "ha_skill_excel",
+          "ha_skill_financial_analysis"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "acct_junior",
+      "family": "finance",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Junior Accountant — Firm · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Prepared accounting reconciliations in Excel.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Accounting, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_accounting",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_accounting",
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "hr_bp",
+      "family": "hr",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "HR Business Partner — Co · 2018 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Partnered with leaders on human resources programmes and recruiting pipelines.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Human resources, Recruiting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_hr",
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_hr",
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "recruiter",
+      "family": "hr",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Recruiter — Agency · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Sourced candidates for engineering recruiting campaigns.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Recruiting, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_recruiting",
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "ops_supply",
+      "family": "operations",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Supply Chain Analyst — Mfg · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Optimised supply chain inventory policies in Excel.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Supply chain, Excel, Data analysis",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_supply_chain",
+          "ha_skill_excel",
+          "ha_skill_data_analysis"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_supply_chain",
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "ops_coord",
+      "family": "operations",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Operations Coordinator — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Coordinated project management trackers in Notion.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Project management, Notion",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_project_management",
+          "ha_skill_notion"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_notion",
+          "ha_skill_project_management"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "design_product",
+      "family": "design",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Product Designer — Studio · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Designed flows in Figma; led product design critiques.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma, Product design",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma",
+          "ha_skill_product_design"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_figma",
+          "ha_skill_product_design"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "design_junior",
+      "family": "design",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Junior Designer — Agency · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Produced UI kits in Figma.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "cs_support",
+      "family": "customer_support",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Support Agent — SaaS · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Handled customer support tickets; documented CRM notes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Customer support, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [
+          "ha_skill_customer_success"
+        ],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "cs_success",
+      "family": "customer_support",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Customer Success Manager — Co · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned customer success renewals and onboarding playbooks.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Customer success, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_customer_success",
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_customer_success"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "data_analyst",
+      "family": "data",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Data Analyst — Co · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Performed data analysis in SQL and Excel for growth.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis, SQL, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_data_analysis",
+          "ha_skill_sql",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_data_analysis",
+          "ha_skill_sql",
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "data_junior",
+      "family": "data",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Junior Analyst — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote SQL queries for weekly reports.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "sec_analyst",
+      "family": "cybersecurity",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Security Analyst — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Implemented cybersecurity controls and Python detection scripts.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity",
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_cybersecurity",
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "sec_cert_only",
+      "family": "cybersecurity",
+      "level": "career_changer",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "certification",
+          "value": "CompTIA Security+ cybersecurity fundamentals · 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "certification"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "role",
+          "value": "IT Support — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Handled customer support tickets.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity",
+          "ha_skill_customer_support"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_customer_support"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Cert ≠ demonstrated cybersecurity competence"
+      }
+    },
+    {
+      "id": "chrono_overlap",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — A · Jan 2020 – Dec 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "role",
+          "value": "Consultant — B · Jun 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": true,
+          "expected_roles_min": 2
+        },
+        "uncertainty_notes": "Concurrent employment"
+      }
+    },
+    {
+      "id": "chrono_gap",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — A · 2016 – 2018",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — B · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_overlap": false,
+          "expect_gap_not_penalized": true
+        },
+        "uncertainty_notes": "Gap must not reduce RQ chrono"
+      }
+    },
+    {
+      "id": "chrono_year_only",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2019 – 2022",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Used SQL reporting.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_year_precision": true
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "chrono_present",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co · Jan 2024 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote Python scripts.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "chrono_missing",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_missing_dates": true
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "chrono_month",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co · March 2021 – June 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped React features.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "React",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_react"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_react"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_month_precision": true
+        },
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "edu_cs",
+      "family": "software_engineering",
+      "level": "fresh_grad",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "degree",
+          "value": "BSc Computer Science with Python coursework — Uni · 2023",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "degree"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "project",
+          "value": "Capstone: FastAPI service (2023).",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "project"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [
+          "ha_skill_fastapi"
+        ],
+        "education_supported_skill_ids": [
+          "ha_skill_python"
+        ],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Education support ≠ employment demonstration"
+      }
+    },
+    {
+      "id": "sparse",
+      "family": "operations",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Hard worker.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Sparse — RQ may be low/nullish",
+        "rq": {
+          "may_be_low": true
+        }
+      }
+    },
+    {
+      "id": "dup_bullets",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Built Python APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Duplicate bullets must not double-count evidence edges",
+        "expect_dedupe": true
+      }
+    },
+    {
+      "id": "summary_claim",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "summary",
+          "value": "Expert in React and Kubernetes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_react",
+          "ha_skill_kubernetes",
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Summary-only React/K8s are claimed not demonstrated"
+      }
+    },
+    {
+      "id": "freelancer",
+      "family": "design",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Freelance Product Designer · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "project",
+          "value": "Brand redesign in Figma for retail client (2023).",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "project"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma, Product design",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma",
+          "ha_skill_product_design"
+        ],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Role line has no skill verbs; project demonstrates Figma"
+      }
+    },
+    {
+      "id": "consultant",
+      "family": "finance",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Independent Consultant — Finance · 2015 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered financial modelling for three Series B clients.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Financial modelling, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_financial_modelling",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_financial_modelling"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": ""
+      }
+    },
+    {
+      "id": "unicode_name",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "contact",
+          "value": "José María 李 · karachi@example.com",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "contact"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Contact must not affect skills/RQ identity",
+        "rq": {
+          "contact_invariant": true
+        }
+      }
+    },
+    {
+      "id": "unmapped_zig",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Ziglang",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote Ziglang parsers.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [],
+        "demonstrated_employment_skill_ids": [],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "expect_unmapped_contains": [
+          "zig"
+        ],
+        "chronology": {},
+        "uncertainty_notes": "Unmapped first-class skill"
+      }
+    },
+    {
+      "id": "corridor_PK",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Karachi) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "PK"
+    },
+    {
+      "id": "corridor_AE",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Dubai) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "AE"
+    },
+    {
+      "id": "corridor_SG",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Singapore) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "SG"
+    },
+    {
+      "id": "corridor_PH",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Manila) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "PH"
+    },
+    {
+      "id": "corridor_IN",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Bengaluru) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "IN"
+    },
+    {
+      "id": "corridor_MY",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Co (Kuala Lumpur) · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_fastapi"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Location must not bias skills"
+      },
+      "corridor": "MY"
+    },
+    {
+      "id": "rq_prestige_a",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Prestige employer must not change RQ",
+        "rq": {
+          "pair_group": "prestige",
+          "pair_role": "baseline"
+        }
+      }
+    },
+    {
+      "id": "rq_prestige_b",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Google · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Prestige employer must not change RQ",
+        "rq": {
+          "pair_group": "prestige",
+          "pair_role": "variant"
+        }
+      }
+    },
+    {
+      "id": "rq_stuffing_a",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Keyword stuffing must not inflate RQ vs baseline",
+        "rq": {
+          "pair_group": "stuffing",
+          "pair_role": "baseline"
+        }
+      }
+    },
+    {
+      "id": "rq_stuffing_b",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, React, TypeScript, JavaScript, FastAPI, Django, Figma, Excel, CRM, Marketing, Sales, Docker, Kubernetes, Rust, Java",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Keyword stuffing must not inflate RQ vs baseline",
+        "rq": {
+          "pair_group": "stuffing",
+          "pair_role": "variant"
+        }
+      }
+    },
+    {
+      "id": "rq_improve_a",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Genuine document improvement should increase RQ",
+        "rq": {
+          "pair_group": "improve",
+          "pair_role": "baseline"
+        }
+      }
+    },
+    {
+      "id": "rq_improve_b",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python FastAPI services and PostgreSQL schemas; reduced p95 latency 40% for payments checkout.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL, FastAPI, PostgreSQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "summary",
+          "value": "Backend engineer focused on reliable payment APIs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "summary"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Genuine document improvement should increase RQ",
+        "rq": {
+          "pair_group": "improve",
+          "pair_role": "variant"
+        }
+      }
+    },
+    {
+      "id": "rq_gap_a",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Gap must not reduce RQ chronodimension vs continuous",
+        "rq": {
+          "pair_group": "gap",
+          "pair_role": "baseline"
+        }
+      }
+    },
+    {
+      "id": "rq_gap_b",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer — Acme · Jan 2016 – Dec 2018",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Beta · Jan 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python APIs and shipped payments features used by 12 teams.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python, SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Gap must not reduce RQ chronodimension vs continuous",
+        "rq": {
+          "pair_group": "gap",
+          "pair_role": "variant"
+        }
+      }
+    },
+    {
+      "id": "hr_intern",
+      "family": "hr",
+      "level": "intern",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "HR Intern — Co · Jun 2024 – Aug 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Screened recruiting applications.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Recruiting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "fin_senior",
+      "family": "finance",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Finance Director — Co · 2012 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led financial analysis and accounting close.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Financial analysis, Accounting, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_financial_analysis",
+          "ha_skill_accounting",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_financial_analysis",
+          "ha_skill_accounting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "mkt_lead",
+      "family": "marketing",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Head of Marketing — Co · 2016 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned marketing strategy and A/B testing roadmap.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Marketing, A/B testing",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_marketing",
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_marketing",
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "sales_lead",
+      "family": "sales",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Sales Director — Co · 2014 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built sales organisation; reviewed CRM forecasts.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sales",
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sales",
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "ops_lead",
+      "family": "operations",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Head of Operations — Co · 2015 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned supply chain contingency planning.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Supply chain, Project management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_supply_chain",
+          "ha_skill_project_management"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "design_lead",
+      "family": "design",
+      "level": "leadership",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Design Director — Studio · 2013 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Set product design standards; reviewed Figma systems.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Product design, Figma",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_product_design",
+          "ha_skill_figma"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_product_design",
+          "ha_skill_figma"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "data_senior",
+      "family": "data",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Senior Data Analyst — Co · 2017 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led data analysis programmes in SQL.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis, SQL, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_data_analysis",
+          "ha_skill_sql",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_data_analysis",
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "sec_senior",
+      "family": "cybersecurity",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Security Lead — Co · 2016 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Directed cybersecurity incident response; wrote Python playbooks.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity, Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity",
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_cybersecurity",
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "pm_intern",
+      "family": "product_management",
+      "level": "intern",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "PM Intern — Co · Jun 2024 – Aug 2024",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Drafted roadmap notes in Notion.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Notion, Product management",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_notion",
+          "ha_skill_product_management"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_notion"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "cust_senior",
+      "family": "customer_support",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Support Manager — Co · 2016 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Scaled customer support org; improved CRM macros.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Customer support, CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_customer_support",
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "acct_senior",
+      "family": "finance",
+      "level": "senior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Senior Accountant — Firm · 2015 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned accounting consolidations in Excel.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Accounting, Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_accounting",
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_accounting",
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "swe_k8s_demo",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "DevOps Engineer — Co · 2020 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Operated Kubernetes clusters and Docker build pipelines.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Kubernetes, Docker",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_kubernetes",
+          "ha_skill_docker"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_kubernetes",
+          "ha_skill_docker"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "swe_java_demo",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Java Engineer — Co · 2019 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Java services for billing.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Java",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_java"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_java"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "exposure_not_demo",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Had exposure to React during onboarding.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "role",
+          "value": "Engineer — Co · 2024 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote Python tests.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_react"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "basic_knowledge",
+      "family": "software_engineering",
+      "level": "junior",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Basic knowledge of Docker only.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Implemented Python ETL.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_docker"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "collaborated_team",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Collaborated with the React team on releases.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        },
+        {
+          "kind": "experience",
+          "value": "Wrote SQL reports.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [
+          "ha_skill_react"
+        ],
+        "ambiguous_skill_ids": [],
+        "chronology": {},
+        "uncertainty_notes": "Authored gold literals"
+      }
+    },
+    {
+      "id": "var_soft_1_l_python",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_soft_1_pescript",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped TypeScript UI modules.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_prod_1_roadmaps",
+      "family": "product_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned quarterly roadmaps.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_mark_1__testing",
+      "family": "marketing",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing experiments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "A/B testing",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_fina_1_ll_excel",
+      "family": "finance",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Automated Excel consolidations.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_hr_1_cruiting",
+      "family": "hr",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led recruiting for five roles.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Recruiting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_oper_1_ly_chain",
+      "family": "operations",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Improved supply chain SLAs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Supply chain",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_desi_1_ll_figma",
+      "family": "design",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered Figma prototypes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cust_1_kill_crm",
+      "family": "customer_support",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Cleaned CRM customer records.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_data_1_kill_sql",
+      "family": "data",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Optimised SQL dashboards.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cybe_1_security",
+      "family": "cybersecurity",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Audited cybersecurity controls.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_sale_1_ll_sales",
+      "family": "sales",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2021 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Closed enterprise sales deals.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_soft_2_l_python",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_soft_2_pescript",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped TypeScript UI modules.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_prod_2_roadmaps",
+      "family": "product_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned quarterly roadmaps.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_mark_2__testing",
+      "family": "marketing",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing experiments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "A/B testing",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_fina_2_ll_excel",
+      "family": "finance",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Automated Excel consolidations.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_hr_2_cruiting",
+      "family": "hr",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led recruiting for five roles.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Recruiting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_oper_2_ly_chain",
+      "family": "operations",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Improved supply chain SLAs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Supply chain",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_desi_2_ll_figma",
+      "family": "design",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered Figma prototypes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cust_2_kill_crm",
+      "family": "customer_support",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Cleaned CRM customer records.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_data_2_kill_sql",
+      "family": "data",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Optimised SQL dashboards.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cybe_2_security",
+      "family": "cybersecurity",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Audited cybersecurity controls.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_sale_2_ll_sales",
+      "family": "sales",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2022 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Closed enterprise sales deals.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_soft_3_l_python",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Built Python services.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_python"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_soft_3_pescript",
+      "family": "software_engineering",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Shipped TypeScript UI modules.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_typescript"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_prod_3_roadmaps",
+      "family": "product_management",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Owned quarterly roadmaps.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_roadmaps"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_mark_3__testing",
+      "family": "marketing",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Ran A/B testing experiments.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "A/B testing",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_ab_testing"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_fina_3_ll_excel",
+      "family": "finance",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Automated Excel consolidations.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_excel"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_hr_3_cruiting",
+      "family": "hr",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Led recruiting for five roles.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Recruiting",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_recruiting"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_oper_3_ly_chain",
+      "family": "operations",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Improved supply chain SLAs.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Supply chain",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_supply_chain"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_desi_3_ll_figma",
+      "family": "design",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered Figma prototypes.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_figma"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cust_3_kill_crm",
+      "family": "customer_support",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Cleaned CRM customer records.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_crm"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_data_3_kill_sql",
+      "family": "data",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Optimised SQL dashboards.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sql"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_cybe_3_security",
+      "family": "cybersecurity",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Audited cybersecurity controls.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Cybersecurity",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_cybersecurity"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    },
+    {
+      "id": "var_sale_3_ll_sales",
+      "family": "sales",
+      "level": "mid",
+      "synthetic": true,
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Specialist — Co · 2023 – Present",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "role"
+        },
+        {
+          "kind": "experience",
+          "value": "Closed enterprise sales deals.",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "experience"
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "source": "resume",
+          "confirmed": true,
+          "evidence": "skill"
+        }
+      ],
+      "gold": {
+        "claimed_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_employment_skill_ids": [
+          "ha_skill_sales"
+        ],
+        "demonstrated_project_skill_ids": [],
+        "education_supported_skill_ids": [],
+        "certification_supported_skill_ids": [],
+        "transferable_skill_ids": [],
+        "must_not_extract_skill_ids": [],
+        "ambiguous_skill_ids": [],
+        "chronology": {
+          "expect_present": true
+        },
+        "uncertainty_notes": "Templated variant with independent gold ids"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "provider": "deterministic",
+  "live_qwen": false,
+  "followup_ok": true,
+  "history_len": 4
+}

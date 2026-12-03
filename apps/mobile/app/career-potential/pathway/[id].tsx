@@ -1,0 +1,233 @@
+import { Button } from "@/components/ui/Button";
+import {
+  createPlan,
+  fetchPathway,
+  kindLabel,
+  readinessLabel,
+  userFacingCpiError,
+  type CpiPathway,
+} from "@/lib/career/potential";
+import { useSessionStore } from "@/stores/session";
+import { colors, radius, space } from "@hireasian/tokens";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function PathwayDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const accessToken = useSessionStore((s) => s.accessToken);
+  const [pathway, setPathway] = useState<CpiPathway | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!id || !accessToken) {
+      setLoading(false);
+      setError("Sign in to view this pathway.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      setPathway(await fetchPathway(id));
+    } catch (e) {
+      setError(userFacingCpiError(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [id, accessToken]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const onCreatePlan = async () => {
+    if (!pathway || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const plan = await createPlan({
+        pathway_id: pathway.pathway_id,
+        title: `Plan: ${pathway.to_occupation_name || pathway.pathway_id}`,
+        horizon: "medium",
+      });
+      setInfo("Plan created — resume facts were not changed.");
+      router.push({ pathname: "/career-potential/plan/[id]", params: { id: plan.plan_id } });
+    } catch (e) {
+      setError(userFacingCpiError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={styles.backBtn}
+        >
+          <Text style={styles.backMark}>‹</Text>
+        </Pressable>
+        <Text style={styles.headerTitle}>Pathway</Text>
+        <View style={{ width: 44 }} />
+      </View>
+
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.jade} />
+        </View>
+      ) : null}
+
+      {!loading && error && !pathway ? (
+        <View style={styles.center}>
+          <Text style={styles.stateTitle}>{error}</Text>
+          <Button label="Try again" onPress={() => void load()} />
+        </View>
+      ) : null}
+
+      {!loading && pathway ? (
+        <>
+          <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+            <Text style={styles.eyebrow}>{kindLabel(pathway.kind).toUpperCase()}</Text>
+            <Text style={styles.title}>{pathway.to_occupation_name}</Text>
+            {pathway.from_occupation_names?.length ? (
+              <Text style={styles.muted}>From: {pathway.from_occupation_names.join(", ")}</Text>
+            ) : null}
+            <Text style={styles.body}>{pathway.why_relevant}</Text>
+            <Text style={styles.limit}>{pathway.note}</Text>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>Readiness (evidence overlap)</Text>
+              <Text style={styles.body}>{readinessLabel(pathway.readiness?.state)}</Text>
+              <Text style={styles.muted}>{pathway.readiness?.summary}</Text>
+              <Text style={styles.limit}>{pathway.readiness?.disclaimer}</Text>
+            </View>
+
+            <Text style={styles.sectionTitle}>Missing or unverified</Text>
+            {(pathway.missing_or_unverified || []).length === 0 ? (
+              <Text style={styles.muted}>No mandatory gaps labelled for this analysis.</Text>
+            ) : (
+              (pathway.missing_or_unverified || []).map((m, i) => (
+                <Text key={`${m.display_name}-${i}`} style={styles.body}>
+                  · {m.display_name} ({m.status})
+                </Text>
+              ))
+            )}
+
+            <Text style={styles.sectionTitle}>Development ideas</Text>
+            {(pathway.development_recommendations || []).slice(0, 6).map((r) => (
+              <View key={r.recommendation_id} style={styles.panel}>
+                <Text style={styles.panelTitle}>{r.objective}</Text>
+                <Text style={styles.muted}>{r.why}</Text>
+                {(r.suggested_actions || []).slice(0, 3).map((a, i) => (
+                  <Text key={i} style={styles.body}>
+                    · {a}
+                  </Text>
+                ))}
+              </View>
+            ))}
+
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {info ? <Text style={styles.info}>{info}</Text> : null}
+            <View style={{ height: 24 }} />
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+            <Button
+              label={busy ? "Creating…" : "Create development plan"}
+              loading={busy}
+              disabled={busy}
+              onPress={() => void onCreatePlan()}
+            />
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: parseInt(space.screenX, 10),
+    marginBottom: 8,
+  },
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  headerTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 17,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  scroll: {
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingBottom: 140,
+    gap: 12,
+  },
+  eyebrow: { fontSize: 12, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
+  title: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 24,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  sectionTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.ink,
+    marginTop: 8,
+  },
+  panel: {
+    backgroundColor: colors.surface,
+    borderRadius: parseInt(radius.card, 10),
+    padding: parseInt(space.card, 10),
+    gap: 6,
+    flexShrink: 0,
+  },
+  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  body: { fontSize: 14, color: colors.ink, lineHeight: 20 },
+  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingTop: 12,
+    backgroundColor: colors.paper,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
+  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  error: { fontSize: 13, color: colors.danger },
+  info: { fontSize: 13, color: colors.jade },
+});

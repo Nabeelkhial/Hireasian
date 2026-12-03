@@ -1,0 +1,16 @@
+{
+  "suffix": "87797",
+  "employer_email": "p17-emp-87797@example.com",
+  "employer_password": "password1",
+  "org_id": "e92f5d0d-f099-4fd3-99ea-9af743abc671",
+  "job_id": "189c4fe0-f453-4363-bfe0-46de17cfdbf7",
+  "ats_id": "13665337-76cd-4c89-824d-aa15576be7e0",
+  "candidate_email": "p17-cand-87797@example.com",
+  "candidate_password": "password1",
+  "candidate_id": "87ff4c95-5f47-4673-a0bb-aeee81caac5b",
+  "other_employer_email": "p17-other-87797@example.com",
+  "other_org_id": "5d9627e5-48af-4ad7-961e-240b26a5f4b4",
+  "note": "Designated Phase 17 synthetic .example.com accounts only",
+  "application_id": "fb5acd03-aaee-444f-8ea1-ebe2006034ea",
+  "browser_interview_id": "59fdd9fc-7595-4118-990d-710494fcb896"
+}

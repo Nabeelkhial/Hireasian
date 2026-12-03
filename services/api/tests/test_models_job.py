@@ -5,7 +5,10 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.models.company_board import CompanyBoard  # noqa: F401
+from app.models.ingestion_sync_run import IngestionSyncRun  # noqa: F401
 from app.models.job import Base, Job
+from app.models.job_source import JobSource  # noqa: F401
 
 
 @pytest.fixture()

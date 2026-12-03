@@ -4,14 +4,14 @@ Nov 30, 2026 · Nabeel Khayal · Live copy: https://claude.ai/artifact/Fkqw18SJ3
 
 ## Overview
 
-Build the candidate mobile app first (MVP), then the employer app with AI-ranked candidates. Every screen, state and flow below is in `screens/` (source), `screenshots/` (images) and `preview/` (open in a browser). The live design canvas is https://claude.ai/artifact/QeBxSPkQUSyBEKKBWTVENx.
+Build the candidate **Expo mobile** app first (MVP). Employer Emp* screens are designed as 390×844 phone frames but ship on the **web recruiter portal** (`/employer/*`) — not inside Expo. Every screen, state and flow below is in `screens/` (source), `screenshots/` (images) and `preview/` (open in a browser). The live design canvas is https://claude.ai/artifact/QeBxSPkQUSyBEKKBWTVENx.
 
 | Area | Folder | Release | Screens |
 | --- | --- | --- | --- |
 | Candidate app | 1-candidate | MVP | 18 + tab bar + brand board |
 | Edge cases and states | 2-edge-cases | MVP | 18 |
 | Public site | 3-public-site | MVP | 7 |
-| Employer | 4-employer | MVP should-have | 13 |
+| Employer (web portal; Emp* frames are phone mockups, not Expo routes) | 4-employer | MVP should-have | 13 |
 | Admin | 5-admin | MVP (internal) | 10 |
 | AI agent marketplace | 6-agent-marketplace-later | Later (2027) | 10 |
 
@@ -118,7 +118,7 @@ An H built from a short stem with a jade head (the person), a tall stem (the job
 | --- | --- | --- |
 | Button | primary (jade or ink), secondary (outline), danger, text link | 56px primary; disabled = #DCD7CC bg, #5B6168 text, label says what is missing |
 | Header | large title, back + centered title, close + action | 56px; icon buttons are 44px circles with aria-label |
-| Tab bar | candidate, employer, admin sets | 5 tabs, active = jade + aria-current=page |
+| Tab bar | candidate (Expo + web), employer (web only), admin (internal) sets | 5 tabs, active = jade + aria-current=page. Never mount the employer set in Expo. |
 | List row | plain, with avatar, with tag, link with chevron | min 64px, divider #EFECE5 |
 | Tag | green, amber, red, blue, gray, ink | 11px, 600, pill |
 | Chip | single, multi (+ / ✓ icon), removable | aria-pressed; country picker is a chip grid with search |

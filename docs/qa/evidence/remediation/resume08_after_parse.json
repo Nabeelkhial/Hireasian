@@ -1,0 +1,20 @@
+{
+  "parser": "host_services.api.app.services.resume_parse",
+  "kinds": {
+    "contact": 1,
+    "summary": 1,
+    "degree": 1,
+    "role": 3,
+    "experience": 3,
+    "skill": 3
+  },
+  "roles": [
+    "Product Operations Intern \u2014 Island Cart (Manila) \u00b7 Jan 2024 \u2013 Jun 2024",
+    "Campus Ambassador \u2014 Local fintech meetup \u00b7 2023"
+  ],
+  "experience": [
+    "Supported catalog ops and merchant onboarding checklists",
+    "Built simple SQL queries for weekly ops metrics",
+    "Organized two student events (logistics only; no hiring decisions)"
+  ]
+}

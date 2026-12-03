@@ -1,0 +1,194 @@
+{
+  "tests": [
+    {
+      "name": "candidate_login_valid",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/login",
+      "expected": "200 + access + refresh",
+      "actual": "status=200 has_access=True has_refresh=True expires_in=86400",
+      "evidence": {
+        "access_fp": "a7c137776204",
+        "refresh_fp": "e3dc1b90f473"
+      }
+    },
+    {
+      "name": "candidate_login_invalid",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/login",
+      "expected": "401",
+      "actual": "status=401 detail=Invalid email or password",
+      "evidence": {}
+    },
+    {
+      "name": "candidate_me_authenticated",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/auth/me",
+      "expected": "200 matching email",
+      "actual": "status=200 email_match=True",
+      "evidence": {}
+    },
+    {
+      "name": "candidate_me_unauthenticated",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/auth/me",
+      "expected": "401",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "candidate_expired_access_rejected",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/auth/me",
+      "expected": "401 expired JWT",
+      "actual": "status=401",
+      "evidence": {
+        "fixture": "minted_expired_jwt"
+      }
+    },
+    {
+      "name": "refresh_valid_rotates",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/refresh",
+      "expected": "200 new refresh",
+      "actual": "status=200 rotated=True",
+      "evidence": {
+        "old_fp": "e3dc1b90f473",
+        "new_fp": "3d1d6cc37f65"
+      }
+    },
+    {
+      "name": "refresh_reuse_rejected",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/refresh",
+      "expected": "401 reuse",
+      "actual": "status=401 reuse_msg=True",
+      "evidence": {}
+    },
+    {
+      "name": "refresh_family_revoked_after_reuse",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/refresh",
+      "expected": "401 sibling",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "refresh_invalid_rejected",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/refresh",
+      "expected": "401",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "refresh_concurrent_no_infinite_loop",
+      "result": "FAIL",
+      "endpoint": "POST /api/v1/auth/refresh x5",
+      "expected": "<=1 success rest 401",
+      "actual": "statuses=[200, 200, 200, 200, 200] ok=5 fail401=0",
+      "evidence": {}
+    },
+    {
+      "name": "client_no_refresh_loop_on_refresh_path",
+      "result": "PASS",
+      "endpoint": "apps/mobile/lib/api.ts",
+      "expected": "skips refresh for /auth/refresh",
+      "actual": "code_inspection_confirmed",
+      "evidence": {}
+    },
+    {
+      "name": "logout_succeeds",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/logout",
+      "expected": "200 revoked",
+      "actual": "status=200 revoked=True",
+      "evidence": {}
+    },
+    {
+      "name": "logout_refresh_reuse_rejected",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/refresh",
+      "expected": "401",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "logout_access_jwt_until_expiry_policy",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/auth/me",
+      "expected": "200 access still valid until exp",
+      "actual": "status=200",
+      "evidence": {}
+    },
+    {
+      "name": "login_after_logout_fresh_session",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/login",
+      "expected": "200 new refresh",
+      "actual": "status=200 new_refresh=True",
+      "evidence": {
+        "new_refresh_fp": "e15b5b678d2a"
+      }
+    },
+    {
+      "name": "employer_login_valid",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/employer/auth/login",
+      "expected": "200",
+      "actual": "status=200 orgs=1",
+      "evidence": {}
+    },
+    {
+      "name": "employer_login_invalid",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/employer/auth/login",
+      "expected": "401",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "employer_me_authenticated",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/employer/me",
+      "expected": "200",
+      "actual": "status=200",
+      "evidence": {}
+    },
+    {
+      "name": "employer_me_unauthenticated",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/employer/me",
+      "expected": "401",
+      "actual": "status=401",
+      "evidence": {}
+    },
+    {
+      "name": "cross_account_candidate_token_on_employer",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/employer/me",
+      "expected": "401/403",
+      "actual": "status=403",
+      "evidence": {}
+    },
+    {
+      "name": "cross_account_other_candidate_sees_self_only",
+      "result": "PASS",
+      "endpoint": "GET /api/v1/auth/me",
+      "expected": "other identity",
+      "actual": "status=200 is_other=True",
+      "evidence": {}
+    },
+    {
+      "name": "rate_limit_active_on_login",
+      "result": "PASS",
+      "endpoint": "POST /api/v1/auth/login",
+      "expected": "429 under burst",
+      "actual": "unique_429=True same_429=True unique=[401, 429] same=[429]",
+      "evidence": {}
+    }
+  ],
+  "pass": 21,
+  "fail": 1,
+  "blocked": 0,
+  "not_run": 0
+}

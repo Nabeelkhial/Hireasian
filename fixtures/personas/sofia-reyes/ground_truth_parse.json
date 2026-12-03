@@ -1,0 +1,20 @@
+{
+  "persona_id": "sofia-reyes",
+  "cv_file": "cv.md",
+  "expected": {
+    "contact_email": "sofia.reyes@example.com",
+    "roles_contains": [
+      "Product Operations Intern — Island Cart (Manila)",
+      "Campus Ambassador — Local fintech meetup"
+    ],
+    "experience_snippets": [
+      "catalog ops",
+      "SQL queries",
+      "student events"
+    ],
+    "degree_contains": "Business Administration",
+    "min_confirmed_roles": 2,
+    "must_reach_ready_after_confirm": true,
+    "must_not_contain_employers": ["Google", "Meta", "Amazon"]
+  }
+}

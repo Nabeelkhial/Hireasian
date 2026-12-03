@@ -1,0 +1,25 @@
+{
+  "id": "aisha-rahman",
+  "device_id": "persona-aisha-rahman",
+  "resume_path": "upload",
+  "cv_file": "cv.md",
+  "profile": {
+    "first": "Aisha",
+    "last": "Rahman",
+    "email": "aisha.rahman@example.com",
+    "country": "United Arab Emirates",
+    "phone": "+971 50 123 4567",
+    "lookingStatus": "Yes, actively — applying soon",
+    "careerStage": "Mid-level (3–6 yrs)",
+    "roles": ["Marketing", "Product marketing"],
+    "nextGoal": "Higher pay",
+    "workModes": ["Hybrid", "On-site"],
+    "locations": ["Dubai", "Singapore", "London"],
+    "skills": ["A/B testing", "Stakeholder management", "Fintech"],
+    "rightToWork": "Work visa or permit",
+    "spokenLanguages": ["English", "اردو", "العربية"],
+    "showProfile": true
+  },
+  "swipe_plan": ["interested", "pass"],
+  "apply_job_title_contains": "Product"
+}

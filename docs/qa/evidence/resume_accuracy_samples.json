@@ -1,0 +1,140 @@
+[
+  {
+    "persona": "aisha-rahman",
+    "upload_ms": 22.7,
+    "status": 200,
+    "fact_count": 9,
+    "kinds": {
+      "contact": 2,
+      "role": 3,
+      "degree": 1,
+      "skill": 3
+    },
+    "expected_skills": [
+      "a/b testing",
+      "fintech",
+      "stakeholder management"
+    ],
+    "extracted_skill_like": [
+      "a/b testing",
+      "payments",
+      "stakeholder"
+    ],
+    "skill_overlap": 1,
+    "skill_expected_n": 3,
+    "resume_status_after_confirm": "ready",
+    "name_expected": "Aisha Rahman",
+    "country_expected": "United Arab Emirates"
+  },
+  {
+    "persona": "arjun-patel",
+    "upload_ms": 17.6,
+    "status": 200,
+    "fact_count": 10,
+    "kinds": {
+      "contact": 2,
+      "role": 3,
+      "degree": 1,
+      "skill": 4
+    },
+    "expected_skills": [
+      "apis",
+      "python",
+      "saas",
+      "sql"
+    ],
+    "extracted_skill_like": [
+      "apis",
+      "fastapi",
+      "python",
+      "sql"
+    ],
+    "skill_overlap": 3,
+    "skill_expected_n": 4,
+    "resume_status_after_confirm": "ready",
+    "name_expected": "Arjun Patel",
+    "country_expected": "India"
+  },
+  {
+    "persona": "mei-lin-tan",
+    "upload_ms": 28.8,
+    "status": 200,
+    "fact_count": 12,
+    "kinds": {
+      "contact": 2,
+      "role": 3,
+      "degree": 1,
+      "skill": 6
+    },
+    "expected_skills": [
+      "a/b testing",
+      "payments",
+      "roadmaps",
+      "sql",
+      "stakeholder management"
+    ],
+    "extracted_skill_like": [
+      "a/b testing",
+      "figma",
+      "payments",
+      "roadmaps",
+      "sql",
+      "stakeholder"
+    ],
+    "skill_overlap": 4,
+    "skill_expected_n": 5,
+    "resume_status_after_confirm": "ready",
+    "name_expected": "Mei-Lin Tan",
+    "country_expected": "Singapore"
+  },
+  {
+    "persona": "sofia-reyes",
+    "upload_ms": 16.6,
+    "status": 200,
+    "fact_count": 4,
+    "kinds": {
+      "contact": 1,
+      "degree": 1,
+      "skill": 2
+    },
+    "expected_skills": [
+      "sql",
+      "stakeholder management"
+    ],
+    "extracted_skill_like": [
+      "sql",
+      "stakeholder"
+    ],
+    "skill_overlap": 1,
+    "skill_expected_n": 2,
+    "resume_status_after_confirm": "draft",
+    "name_expected": "Sof\u00eda Reyes",
+    "country_expected": "Philippines"
+  },
+  {
+    "persona": "yuki-nakamura",
+    "upload_ms": 18.5,
+    "status": 200,
+    "fact_count": 7,
+    "kinds": {
+      "contact": 1,
+      "role": 3,
+      "degree": 1,
+      "skill": 2
+    },
+    "expected_skills": [
+      "figma",
+      "healthcare",
+      "roadmaps"
+    ],
+    "extracted_skill_like": [
+      "figma",
+      "roadmaps"
+    ],
+    "skill_overlap": 2,
+    "skill_expected_n": 3,
+    "resume_status_after_confirm": "ready",
+    "name_expected": "Yuki Nakamura",
+    "country_expected": "Japan"
+  }
+]

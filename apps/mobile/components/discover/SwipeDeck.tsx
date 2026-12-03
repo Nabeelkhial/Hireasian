@@ -7,30 +7,73 @@ import {
   type Decision,
   type DeckState,
 } from "@/lib/discover/deck";
+import { SPRING_FLY, SPRING_SNAP } from "@/lib/motion/easing";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import { useThemeColors } from "@/lib/theme/colors";
 import { colors } from "@hireasian/tokens";
-import { useCallback, useEffect, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import * as Haptics from "expo-haptics";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
+
+function hapticLight() {
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+}
+
+function hapticMedium() {
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+}
+
+function hapticSuccess() {
+  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+    () => undefined,
+  );
+}
 
 type Props = {
   jobs: SwipeCardJob[];
   onDecision?: (jobId: string, decision: Decision) => void;
+  onUndo?: (jobId: string) => void;
+  emptyTitle?: string;
+  emptyBody?: string;
+  emptyPrimaryLabel?: string;
+  emptySecondaryLabel?: string;
+  onEmptySecondary?: () => void;
 };
 
-export function SwipeDeck({ jobs, onDecision }: Props) {
+export function SwipeDeck({
+  jobs,
+  onDecision,
+  onUndo,
+  emptyTitle = "You're caught up",
+  emptyBody = "New matches arrive each morning. Start over to review this deck again.",
+  emptyPrimaryLabel = "Start over",
+  emptySecondaryLabel,
+  onEmptySecondary,
+}: Props) {
+  const router = useRouter();
+  const theme = useThemeColors();
+  const reduceMotion = useReducedMotion();
   const [state, setState] = useState<DeckState>(() => createDeckState(jobs));
-  const [reduceMotion, setReduceMotion] = useState(false);
   const dx = useSharedValue(0);
   const dy = useSharedValue(0);
   const yesO = useSharedValue(0);
   const noO = useSharedValue(0);
+  const prioO = useSharedValue(0);
+  /** Promoted next-card entrance: 0.96 → 1 after each advance. */
+  const frontScale = useSharedValue(1);
+  const reduceMotionSV = useSharedValue(0);
+
+  useEffect(() => {
+    reduceMotionSV.value = reduceMotion ? 1 : 0;
+  }, [reduceMotion, reduceMotionSV]);
 
   useEffect(() => {
     setState(createDeckState(jobs));
@@ -38,14 +81,15 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
     dy.value = 0;
     yesO.value = 0;
     noO.value = 0;
-  }, [jobs, dx, dy, yesO, noO]);
+    prioO.value = 0;
+    frontScale.value = 1;
+  }, [jobs, dx, dy, yesO, noO, prioO, frontScale]);
 
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
-  }, []);
+  const crossedThreshold = useRef(false);
 
   const commit = useCallback(
     (decision: Decision) => {
+      hapticMedium();
       setState((prev) => {
         if (prev.index >= prev.jobs.length) return prev;
         const jobId = prev.jobs[prev.index].id;
@@ -56,21 +100,54 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
       dy.value = 0;
       yesO.value = 0;
       noO.value = 0;
+      prioO.value = 0;
+      crossedThreshold.current = false;
+      if (reduceMotion) {
+        frontScale.value = 1;
+      } else {
+        frontScale.value = 0.96;
+        frontScale.value = withSpring(1, SPRING_SNAP);
+      }
     },
-    [dx, dy, yesO, noO, onDecision],
+    [dx, dy, yesO, noO, prioO, frontScale, onDecision, reduceMotion],
   );
 
+  const onThresholdCross = useCallback(() => {
+    if (crossedThreshold.current) return;
+    crossedThreshold.current = true;
+    hapticLight();
+  }, []);
+
+  const resetThreshold = useCallback(() => {
+    crossedThreshold.current = false;
+  }, []);
+
   const flyThenCommit = useCallback(
-    (decision: Decision) => {
+    (decision: Decision, velocityX = 0, velocityY = 0) => {
       const flyX = decision === "pass" ? -520 : decision === "interested" ? 520 : 0;
       const flyY = decision === "priority" ? -520 : 0;
-      const duration = reduceMotion ? 0 : 320;
-      dx.value = withTiming(flyX, { duration });
-      dy.value = withTiming(flyY, { duration }, (finished) => {
+      if (reduceMotion) {
+        commit(decision);
+        return;
+      }
+      // Gesture fling keeps slight bounce; button twin (v≈0) settles with zero bounce.
+      const fromGesture = Math.abs(velocityX) + Math.abs(velocityY) > 40;
+      const base = fromGesture
+        ? SPRING_FLY
+        : { damping: 24, stiffness: 260, mass: 0.85 };
+      dx.value = withSpring(flyX, { ...base, velocity: velocityX });
+      dy.value = withSpring(flyY, { ...base, velocity: velocityY }, (finished) => {
         if (finished) runOnJS(commit)(decision);
       });
     },
     [commit, dx, dy, reduceMotion],
+  );
+
+  const openJob = useCallback(
+    (jobId: string) => {
+      router.push(`/job/${jobId}`);
+    },
+    [router],
   );
 
   const pan = Gesture.Pan()
@@ -80,50 +157,89 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
       // stamp opacity: full at 100px (handoff) — inlined for UI-thread worklet
       yesO.value = Math.max(0, Math.min(1, e.translationX / 100));
       noO.value = Math.max(0, Math.min(1, -e.translationX / 100));
+      prioO.value = Math.max(0, Math.min(1, -e.translationY / 100));
+      if (Math.abs(e.translationX) > 110 || e.translationY < -130) {
+        runOnJS(onThresholdCross)();
+      }
     })
     .onEnd((e) => {
-      // thresholds inlined for UI-thread worklet; keep in sync with decideFromPan
+      // Distance OR velocity dismiss (gestures skill). Keep thresholds in sync with decideFromPan.
       let decision: Decision | null = null;
-      if (Math.abs(e.translationX) > 110) {
-        decision = e.translationX > 0 ? "interested" : "pass";
-      } else if (e.translationY < -130) {
+      const fastX = Math.abs(e.velocityX) > 900;
+      const fastUp = e.velocityY < -900;
+      if (Math.abs(e.translationX) > 110 || (fastX && Math.abs(e.translationX) > 40)) {
+        const towardRight =
+          Math.abs(e.translationX) > 40 ? e.translationX > 0 : e.velocityX > 0;
+        decision = towardRight ? "interested" : "pass";
+      } else if (e.translationY < -130 || (fastUp && e.translationY < -40)) {
         decision = "priority";
       }
       if (decision) {
-        runOnJS(flyThenCommit)(decision);
+        runOnJS(flyThenCommit)(decision, e.velocityX, e.velocityY);
         return;
       }
-      dx.value = withSpring(0);
-      dy.value = withSpring(0);
-      yesO.value = withSpring(0);
-      noO.value = withSpring(0);
+      runOnJS(resetThreshold)();
+      if (reduceMotionSV.value) {
+        dx.value = 0;
+        dy.value = 0;
+        yesO.value = 0;
+        noO.value = 0;
+        prioO.value = 0;
+        return;
+      }
+      // Fast snap-back — slow return feels like the UI arguing with the user.
+      dx.value = withSpring(0, { ...SPRING_SNAP, velocity: e.velocityX });
+      dy.value = withSpring(0, { ...SPRING_SNAP, velocity: e.velocityY });
+      yesO.value = withSpring(0, SPRING_SNAP);
+      noO.value = withSpring(0, SPRING_SNAP);
+      prioO.value = withSpring(0, SPRING_SNAP);
     });
-
   const cardStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: dx.value },
       { translateY: dy.value },
       { rotate: `${dx.value / 18}deg` },
+      { scale: frontScale.value },
     ],
   }));
 
   const yesStyle = useAnimatedStyle(() => ({ opacity: yesO.value }));
   const noStyle = useAnimatedStyle(() => ({ opacity: noO.value }));
+  const prioStyle = useAnimatedStyle(() => ({ opacity: prioO.value }));
 
   if (isEmpty(state)) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>You're caught up</Text>
-        <Text style={styles.emptyBody}>
-          New matches arrive each morning. Start over to review this deck again.
-        </Text>
+      <View
+        style={[
+          styles.empty,
+          { borderColor: theme.line, backgroundColor: theme.paper },
+        ]}
+      >
+        <Text style={[styles.emptyTitle, { color: theme.ink }]}>{emptyTitle}</Text>
+        <Text style={[styles.emptyBody, { color: theme.muted }]}>{emptyBody}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => setState(createDeckState(jobs))}
-          style={styles.startOver}
+          style={[styles.startOver, { backgroundColor: theme.ink }]}
         >
-          <Text style={styles.startOverText}>Start over</Text>
+          <Text style={[styles.startOverText, { color: theme.surface }]}>
+            {emptyPrimaryLabel}
+          </Text>
         </Pressable>
+        {emptySecondaryLabel && onEmptySecondary ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onEmptySecondary}
+            style={[
+              styles.emptySecondary,
+              { borderColor: theme.line, backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.emptySecondaryText, { color: theme.ink }]}>
+              {emptySecondaryLabel}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     );
   }
@@ -141,7 +257,10 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
         ) : null}
         <GestureDetector gesture={pan}>
           <Animated.View style={[styles.frontCard, cardStyle]}>
-            <SwipeCard job={current} />
+            <SwipeCard
+              job={current}
+              onOpenDetails={() => openJob(current.id)}
+            />
             <Animated.View pointerEvents="none" style={[styles.stampOverlay, yesStyle]}>
               <View style={styles.stampYes}>
                 <Text style={styles.stampYesText}>INTERESTED</Text>
@@ -150,6 +269,11 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
             <Animated.View pointerEvents="none" style={[styles.stampOverlay, noStyle]}>
               <View style={styles.stampNo}>
                 <Text style={styles.stampNoText}>PASS</Text>
+              </View>
+            </Animated.View>
+            <Animated.View pointerEvents="none" style={[styles.stampOverlay, prioStyle]}>
+              <View style={styles.stampPrio}>
+                <Text style={styles.stampPrioText}>PRIORITY</Text>
               </View>
             </Animated.View>
           </Animated.View>
@@ -163,7 +287,14 @@ export function SwipeDeck({ jobs, onDecision }: Props) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Undo"
-              onPress={() => setState((s) => undoDecision(s))}
+              onPress={() => {
+                hapticSuccess();
+                setState((s) => {
+                  const last = s.history[s.history.length - 1];
+                  if (last) onUndo?.(last.jobId);
+                  return undoDecision(s);
+                });
+              }}
             >
               <Text style={styles.undo}>Undo</Text>
             </Pressable>
@@ -231,6 +362,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.danger,
   },
+  stampPrio: {
+    position: "absolute",
+    top: 24,
+    left: 24,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors["on-tint-amber"],
+  },
   stampYesText: {
     color: colors.jade,
     fontWeight: "700",
@@ -239,6 +380,12 @@ const styles = StyleSheet.create({
   },
   stampNoText: {
     color: colors.danger,
+    fontWeight: "700",
+    fontSize: 13,
+    letterSpacing: 0.8,
+  },
+  stampPrioText: {
+    color: colors["on-tint-amber"],
     fontWeight: "700",
     fontSize: 13,
     letterSpacing: 0.8,
@@ -331,8 +478,15 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 24,
     borderRadius: 12,
-    backgroundColor: colors.ink,
     justifyContent: "center",
   },
-  startOverText: { color: colors.surface, fontWeight: "600", fontSize: 15 },
+  startOverText: { fontWeight: "600", fontSize: 15 },
+  emptySecondary: {
+    height: 48,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: "center",
+  },
+  emptySecondaryText: { fontWeight: "600", fontSize: 15 },
 });

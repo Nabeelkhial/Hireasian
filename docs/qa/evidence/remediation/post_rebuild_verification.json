@@ -1,0 +1,39 @@
+{
+  "health": {
+    "code": 200,
+    "body": {
+      "status": "ok",
+      "service": "api",
+      "version": "0.1.0"
+    }
+  },
+  "auth": {
+    "code": 200,
+    "has_token": true
+  },
+  "RESUME-08": {
+    "upload_code": 200,
+    "kinds": {
+      "contact": 1,
+      "summary": 1,
+      "degree": 1,
+      "role": 3,
+      "experience": 3,
+      "skill": 3
+    },
+    "roles": [
+      "Product Operations Intern \u2014 Island Cart (Manila) \u00b7 Jan 2024 \u2013 Jun 2024",
+      "Campus Ambassador \u2014 Local fintech meetup \u00b7 2023"
+    ],
+    "confirm_code": 200,
+    "resume_status": "ready",
+    "pass": true
+  },
+  "SEC-03": {
+    "script_code": 422,
+    "script_detail": "first must be plain text without HTML or script markup",
+    "unicode_code": 200,
+    "unicode_first": "Sof\u00eda",
+    "pass": true
+  }
+}

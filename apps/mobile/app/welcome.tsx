@@ -1,8 +1,11 @@
 import { LogoMark } from "@/components/brand/LogoMark";
 import { Button } from "@/components/ui/Button";
+import { WelcomeDeck } from "@/components/welcome/WelcomeDeck";
 import { LANGUAGES } from "@/lib/onboarding/countries";
+import { useThemeColors } from "@/lib/theme/colors";
 import { useOnboardingStore } from "@/stores/onboarding";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { colors, fontSize, space } from "@hireasian/tokens";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import {
   Pressable,
@@ -16,14 +19,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const theme = useThemeColors();
   const language = useOnboardingStore((s) => s.language);
   const setLanguage = useOnboardingStore((s) => s.setLanguage);
 
-  const goOnboarding = () => router.push("/onboarding/1");
+  const goOnboarding = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    router.push("/onboarding/1");
+  };
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: theme.paper }]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: Math.max(insets.top, 12) + 12, paddingBottom: insets.bottom + 24 },
@@ -31,7 +38,7 @@ export default function WelcomeScreen() {
     >
       <View style={styles.topRow}>
         <LogoMark />
-        <Text style={styles.wordmark}>HireAsian</Text>
+        <Text style={[styles.wordmark, { color: theme.ink }]}>HireAsian</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -46,9 +53,21 @@ export default function WelcomeScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 onPress={() => setLanguage(lang)}
-                style={[styles.langChip, active && styles.langChipActive]}
+                style={[
+                  styles.langChip,
+                  {
+                    borderColor: active ? theme.jade : theme.line,
+                    backgroundColor: active ? theme["tint-green"] : theme.surface,
+                  },
+                ]}
               >
-                <Text style={[styles.langText, active && styles.langTextActive]}>
+                <Text
+                  style={[
+                    styles.langText,
+                    { color: active ? theme["jade-dark"] : theme.ink },
+                    active && styles.langTextActive,
+                  ]}
+                >
                   {lang}
                 </Text>
               </Pressable>
@@ -57,29 +76,14 @@ export default function WelcomeScreen() {
         </ScrollView>
       </View>
 
-      <View style={styles.stage} accessibilityLabel="Example job cards">
-        <View style={styles.demoCard}>
-          <Text style={styles.demoTitle}>Senior PM, Payments</Text>
-          <Text style={styles.demoMeta}>Kopi Pay · Singapore · Hybrid</Text>
-          <View style={styles.fitBox}>
-            <Text style={styles.fitScore}>
-              86<Text style={styles.fitMuted}> /100 fit</Text>
-            </Text>
-            <Text style={styles.fitPlus}>+ 7 of 9 skills match</Text>
-            <Text style={styles.fitMinus}>− Lending experience</Text>
-          </View>
-        </View>
-        <View style={styles.hintPill}>
-          <Text style={styles.hintText}>Swipe right on jobs that fit</Text>
-        </View>
-      </View>
+      <WelcomeDeck />
 
-      <Text style={styles.headline}>
+      <Text style={[styles.headline, { color: theme.ink }]}>
         Find work{"\n"}that fits you.
       </Text>
-      <Text style={styles.sub}>
-        Jobs across Asia, one at a time. Every match explained. Every application
-        approved by you.
+      <Text style={[styles.sub, { color: theme.muted }]}>
+        Global roles, one at a time — London to Singapore to Remote. Every match
+        explained. Every application approved by you.
       </Text>
 
       <View style={styles.ctaBlock}>
@@ -97,9 +101,21 @@ export default function WelcomeScreen() {
           onPress={goOnboarding}
           style={styles.accountLink}
         >
-          <Text style={styles.accountLinkText}>I already have an account</Text>
+          <Text style={[styles.accountLinkText, { color: theme.ink }]}>
+            I already have an account
+          </Text>
         </Pressable>
-        <Text style={styles.legal}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Hiring teams — open employer web information"
+          onPress={() => router.push("/employer-web")}
+          style={styles.accountLink}
+        >
+          <Text style={[styles.employerLinkText, { color: theme.muted }]}>
+            Hiring? Manage roles on the web
+          </Text>
+        </Pressable>
+        <Text style={[styles.legal, { color: theme.muted }]}>
           By continuing you agree to the Terms and Privacy Policy.
         </Text>
       </View>
@@ -151,82 +167,6 @@ const styles = StyleSheet.create({
     color: colors["jade-dark"],
     fontWeight: "600",
   },
-  stage: {
-    marginTop: 16,
-    height: 280,
-    borderRadius: parseInt(radius.panel, 10),
-    backgroundColor: colors.jade,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-  demoCard: {
-    width: 224,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    padding: 16,
-    gap: 6,
-    shadowColor: "#04281E",
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 8,
-  },
-  demoTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  demoMeta: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    color: colors.muted,
-  },
-  fitBox: {
-    marginTop: 8,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: colors.paper,
-    gap: 3,
-  },
-  fitScore: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.jade,
-  },
-  fitMuted: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    color: colors.muted,
-    fontWeight: "400",
-  },
-  fitPlus: {
-    fontSize: 12,
-    color: colors.jade,
-    fontWeight: "700",
-  },
-  fitMinus: {
-    fontSize: 12,
-    color: colors["on-tint-red"],
-    fontWeight: "600",
-  },
-  hintPill: {
-    position: "absolute",
-    bottom: 18,
-    height: 30,
-    paddingHorizontal: 14,
-    borderRadius: 15,
-    backgroundColor: "rgba(0,0,0,0.24)",
-    justifyContent: "center",
-  },
-  hintText: {
-    color: colors.surface,
-    fontSize: 13,
-    fontWeight: "600",
-  },
   headline: {
     marginTop: 28,
     fontFamily: "SpaceGrotesk_600SemiBold",
@@ -241,6 +181,27 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: parseInt(fontSize.body, 10),
     lineHeight: 22,
+    color: colors.muted,
+  },
+  valueList: { marginTop: 20, gap: 10 },
+  valueCard: {
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    gap: 4,
+  },
+  valueTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  valueBody: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.muted,
   },
   ctaBlock: {
@@ -260,6 +221,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: colors.ink,
+  },
+  employerLinkText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    color: colors.muted,
   },
   legal: {
     fontFamily: "Inter_400Regular",

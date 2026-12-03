@@ -1,0 +1,20 @@
+{
+  "application_id": "fb5acd03-aaee-444f-8ea1-ebe2006034ea",
+  "interview_count": 4,
+  "statuses": [
+    "scheduled",
+    "cancelled",
+    "cancelled",
+    "cancelled"
+  ],
+  "timezones": [
+    "Asia/Singapore",
+    "America/New_York",
+    "Asia/Karachi",
+    "America/New_York"
+  ],
+  "notes_private_on_candidate": true,
+  "other_candidate_denied": true,
+  "endpoint": "/api/v1/applications/{id}/interview-status",
+  "result": "PASS"
+}

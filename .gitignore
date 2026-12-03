@@ -37,3 +37,10 @@ htmlcov/
 
 # SDD scratch
 .superpowers/
+.tmp-skills/
+
+# Local runtime / data (never commit)
+*.db
+services/api/uploads/
+backups/
+

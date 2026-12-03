@@ -1,0 +1,66 @@
+OK health {'status': 'ok', 'service': 'api', 'version': '0.1.0'}
+OK jobs count=3
+OK aisha-rahman: auth
+OK aisha-rahman: parsed 13 facts
+OK aisha-rahman: resume ready status=ready
+OK aisha-rahman: resume PDF 1495 bytes
+OK aisha-rahman: plan yearly cap=10
+OK aisha-rahman: top fit_score=73 for Senior Product Manager, Payments
+OK aisha-rahman: swipe interested on Product Designer
+OK aisha-rahman: swipe pass on Platform Engineer
+OK aisha-rahman: saved count=1
+OK aisha-rahman: application awaiting_approval channel=assisted package=yes
+OK aisha-rahman: CAppPreview package loaded
+OK aisha-rahman: Applied without confirm blocked (422)
+CV ok aisha-rahman: Aisha Rahman · United Arab Emirates · upload · cv.md (843 bytes)
+OK arjun-patel: auth
+OK arjun-patel: parsed 15 facts
+OK arjun-patel: resume ready status=ready
+OK arjun-patel: resume PDF 1544 bytes
+OK arjun-patel: plan yearly cap=10
+OK arjun-patel: top fit_score=63 for Platform Engineer
+OK arjun-patel: swipe interested on Product Designer
+OK arjun-patel: swipe interested on Platform Engineer
+OK arjun-patel: saved count=2
+OK arjun-patel: application awaiting_approval channel=assisted package=yes
+OK arjun-patel: CAppPreview package loaded
+OK arjun-patel: Applied without confirm blocked (422)
+CV ok arjun-patel: Arjun Patel · India · upload · cv.md (824 bytes)
+OK mei-lin-tan: auth
+OK mei-lin-tan: parsed 19 facts
+OK mei-lin-tan: resume ready status=ready
+OK mei-lin-tan: resume PDF 1770 bytes
+OK mei-lin-tan: plan yearly cap=10
+OK mei-lin-tan: top fit_score=96 for Senior Product Manager, Payments
+OK mei-lin-tan: swipe interested on Product Designer
+OK mei-lin-tan: swipe priority on Platform Engineer
+OK mei-lin-tan: swipe pass on Senior Product Manager, Payments
+OK mei-lin-tan: saved count=2
+OK mei-lin-tan: application awaiting_approval channel=assisted package=yes
+OK mei-lin-tan: CAppPreview package loaded
+OK mei-lin-tan: Applied without confirm blocked (422)
+CV ok mei-lin-tan: Mei-Lin Tan · Singapore · upload · cv.md (1065 bytes)
+OK sofia-reyes: auth
+OK sofia-reyes: parsed 12 facts
+OK sofia-reyes: resume ready status=ready
+OK sofia-reyes: resume PDF 1035 bytes
+OK sofia-reyes: plan yearly cap=10
+OK sofia-reyes: top fit_score=73 for Senior Product Manager, Payments
+OK sofia-reyes: swipe interested on Product Designer
+OK sofia-reyes: saved count=1
+CV ok sofia-reyes: Sofía Reyes · Philippines · manual · cv.md (949 bytes)
+OK yuki-nakamura: auth
+OK yuki-nakamura: parsed 11 facts
+OK yuki-nakamura: resume ready status=ready
+OK yuki-nakamura: resume PDF 1406 bytes
+OK yuki-nakamura: plan yearly cap=10
+OK yuki-nakamura: top fit_score=83 for Product Designer
+OK yuki-nakamura: swipe priority on Product Designer
+OK yuki-nakamura: swipe pass on Platform Engineer
+OK yuki-nakamura: saved count=1
+OK yuki-nakamura: application awaiting_approval channel=assisted package=yes
+OK yuki-nakamura: CAppPreview package loaded
+OK yuki-nakamura: Applied without confirm blocked (422)
+CV ok yuki-nakamura: Yuki Nakamura · Japan · upload · cv.md (713 bytes)
+
+DONE — 5 personas passed API smoke + CV checks

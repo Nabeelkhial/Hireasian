@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import csv
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.company_board import CompanyBoard
+
+
+@dataclass(frozen=True)
+class RegisterBoardInput:
+    company_name: str
+    provider: str
+    board_identifier: str
+    website: str | None = None
+    careers_page: str | None = None
+    industry: str | None = None
+    company_location: str | None = None
+    countries_hiring: list[str] | None = None
+    verification_status: str = "unverified"
+    is_active: bool = True
+    metadata_json: dict[str, Any] | None = None
+
+
+def register_board(session: Session, data: RegisterBoardInput) -> tuple[CompanyBoard, bool]:
+    """Insert or return existing board. Returns (board, created)."""
+    provider = data.provider.strip().lower()
+    board_id = data.board_identifier.strip()
+    existing = session.scalar(
+        select(CompanyBoard).where(
+            CompanyBoard.provider == provider,
+            CompanyBoard.board_identifier == board_id,
+        )
+    )
+    if existing is not None:
+        return existing, False
+
+    board = CompanyBoard(
+        id=uuid.uuid4(),
+        company_name=data.company_name.strip(),
+        website=data.website,
+        careers_page=data.careers_page,
+        provider=provider,
+        board_identifier=board_id,
+        industry=data.industry,
+        company_location=data.company_location,
+        countries_hiring=data.countries_hiring,
+        verification_status=data.verification_status,
+        is_active=data.is_active,
+        last_discovery_at=datetime.now(timezone.utc),
+        metadata_json=data.metadata_json or {},
+    )
+    session.add(board)
+    session.commit()
+    session.refresh(board)
+    return board, True
+
+
+def list_active_boards(session: Session, *, provider: str | None = None) -> list[CompanyBoard]:
+    stmt = select(CompanyBoard).where(CompanyBoard.is_active.is_(True))
+    if provider:
+        stmt = stmt.where(CompanyBoard.provider == provider.strip().lower())
+    return list(session.scalars(stmt).all())
+
+
+def get_board(session: Session, board_uuid: uuid.UUID) -> CompanyBoard | None:
+    return session.get(CompanyBoard, board_uuid)
+
+
+def find_board(session: Session, provider: str, board_identifier: str) -> CompanyBoard | None:
+    return session.scalar(
+        select(CompanyBoard).where(
+            CompanyBoard.provider == provider.strip().lower(),
+            CompanyBoard.board_identifier == board_identifier.strip(),
+        )
+    )
+
+
+def mark_sync_attempt(session: Session, board: CompanyBoard) -> None:
+    board.last_sync_attempt_at = datetime.now(timezone.utc)
+    session.add(board)
+    session.commit()
+
+
+def mark_sync_success(session: Session, board: CompanyBoard) -> None:
+    now = datetime.now(timezone.utc)
+    board.last_sync_attempt_at = now
+    board.last_successful_sync_at = now
+    board.last_sync_error = None
+    board.consecutive_failures = 0
+    session.add(board)
+    session.commit()
+
+
+def mark_sync_failure(session: Session, board: CompanyBoard, error: str) -> None:
+    board.last_sync_attempt_at = datetime.now(timezone.utc)
+    board.last_sync_error = error[:4000]
+    board.consecutive_failures = int(board.consecutive_failures or 0) + 1
+    session.add(board)
+    session.commit()
+
+
+def import_boards_csv(session: Session, path: Path) -> dict[str, int]:
+    """
+    CSV columns: company_name,provider,board_identifier[,website,careers_page,industry,company_location,countries_hiring]
+    countries_hiring is pipe-separated.
+    """
+    created = 0
+    skipped = 0
+    errors = 0
+    with path.open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for row in reader:
+            try:
+                countries = row.get("countries_hiring") or ""
+                countries_list = [c.strip() for c in countries.split("|") if c.strip()] or None
+                _, was_created = register_board(
+                    session,
+                    RegisterBoardInput(
+                        company_name=row["company_name"],
+                        provider=row["provider"],
+                        board_identifier=row["board_identifier"],
+                        website=row.get("website") or None,
+                        careers_page=row.get("careers_page") or None,
+                        industry=row.get("industry") or None,
+                        company_location=row.get("company_location") or None,
+                        countries_hiring=countries_list,
+                    ),
+                )
+                if was_created:
+                    created += 1
+                else:
+                    skipped += 1
+            except Exception:
+                errors += 1
+    return {"created": created, "skipped": skipped, "errors": errors}

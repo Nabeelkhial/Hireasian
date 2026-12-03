@@ -1,0 +1,197 @@
+{
+  "trials": 10,
+  "passed_trials": 8,
+  "failed_trials": 2,
+  "details": [
+    {
+      "trial": 1,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "a85ec3729950",
+      "replacement_fp": "2ef8fd974e5e"
+    },
+    {
+      "trial": 2,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "a24b943c945f",
+      "replacement_fp": "3bc2e1a8e7cb"
+    },
+    {
+      "trial": 3,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "47822ce2c4d1",
+      "replacement_fp": "f39937d6ffba"
+    },
+    {
+      "trial": 4,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "927fe4aaaf2a",
+      "replacement_fp": "927acbb16eea"
+    },
+    {
+      "trial": 5,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "31bc86c24f6c",
+      "replacement_fp": "e5a08a010133"
+    },
+    {
+      "trial": 6,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "5e44f5639789",
+      "replacement_fp": "33b0def9ad9d"
+    },
+    {
+      "trial": 7,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "b62dd760c655",
+      "replacement_fp": "24b5b864289d"
+    },
+    {
+      "trial": 8,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        401
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "original_reuse_status": 401,
+      "replacement_works_status": 200,
+      "pass": true,
+      "original_fp": "f3d58af29384",
+      "replacement_fp": "75c692604feb"
+    },
+    {
+      "trial": 9,
+      "requests": 5,
+      "statuses": [
+        200,
+        401,
+        401,
+        401,
+        429
+      ],
+      "successful_rotations": 1,
+      "rejected_requests": 3,
+      "replacement_tokens": 1,
+      "original_reuse_status": 429,
+      "replacement_works_status": 429,
+      "pass": false,
+      "original_fp": "9c916e477ebb",
+      "replacement_fp": "b392d98e65f1"
+    },
+    {
+      "trial": 10,
+      "requests": 5,
+      "statuses": [
+        429,
+        429,
+        429,
+        429,
+        429
+      ],
+      "successful_rotations": 0,
+      "rejected_requests": 0,
+      "replacement_tokens": 0,
+      "original_reuse_status": 429,
+      "replacement_works_status": null,
+      "pass": false,
+      "original_fp": "8553a58d1258",
+      "replacement_fp": null
+    }
+  ]
+}

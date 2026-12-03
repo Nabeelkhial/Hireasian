@@ -3,6 +3,7 @@ export const colors = {
   ink: "#14171A",
   paper: "#F6F4EF",
   surface: "#FFFFFF",
+  surfaceElevated: "#FFFFFF",
   muted: "#5B6168",
   line: "#DCD7CC",
   divider: "#EFECE5",
@@ -20,4 +21,32 @@ export const colors = {
   "on-tint-blue": "#1C3F9E",
 } as const;
 
+/** Obsidian / stepped-slate dark roles — opt-in via theme, not default. */
+export const colorsDark = {
+  ink: "#F4F6F8",
+  paper: "#0B0D12",
+  surface: "#12161F",
+  surfaceElevated: "#191F2C",
+  muted: "#9AA3AD",
+  line: "#2A3140",
+  divider: "#1C2230",
+  jade: "#3FBF93",
+  "jade-dark": "#0F7A5C",
+  "jade-bright": "#6AD4AD",
+  danger: "#E06B55",
+  "tint-green": "#14352C",
+  "on-tint-green": "#6AD4AD",
+  "tint-amber": "#3A2E14",
+  "on-tint-amber": "#F0C56D",
+  "tint-red": "#3A1C18",
+  "on-tint-red": "#F0A090",
+  "tint-blue": "#1A2438",
+  "on-tint-blue": "#8FB0F5",
+} as const;
+
 export type ColorToken = keyof typeof colors;
+export type ColorDarkToken = keyof typeof colorsDark;
+
+export function themeColors(mode: "light" | "dark" = "light") {
+  return mode === "dark" ? colorsDark : colors;
+}

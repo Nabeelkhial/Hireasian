@@ -29,3 +29,4 @@ Never:
 - Use name, photo, age, gender, ethnicity, religion or nationality in ranking.
 - Build the `6-agent-marketplace-later` screens unless asked.
 - Hard-code "US$9.99": use the app store's localized price string.
+- Implement `4-employer` Emp* screens (EmpOnboard, EmpDashboard, employer TabBar set, etc.) in the Expo mobile app. Those phone-framed designs are the recruiter product visual source — ship them on **web** (`/employer/*`) only. Mobile is candidate-only; employers hitting mobile get `/employer-web`.

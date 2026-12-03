@@ -5,7 +5,10 @@ from pathlib import Path
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
+from app.models.company_board import CompanyBoard  # noqa: F401 — register metadata
+from app.models.ingestion_sync_run import IngestionSyncRun  # noqa: F401
 from app.models.job import Base, Job
+from app.models.job_source import JobSource  # noqa: F401
 from hireasian_ingestion.normalize import parse_greenhouse_board
 from hireasian_ingestion.upsert import upsert_jobs
 

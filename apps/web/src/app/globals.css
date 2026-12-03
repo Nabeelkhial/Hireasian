@@ -12,10 +12,34 @@ body {
 body {
   color: var(--color-ink);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(15, 122, 92, 0.12), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(20, 23, 26, 0.06), transparent 50%),
+    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--color-jade) 18%, transparent), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--color-ink) 8%, transparent), transparent 50%),
     var(--color-paper);
   font-family: var(--font-body);
   font-size: var(--fontSize-body);
   line-height: 1.5;
+  transition: background-color 180ms var(--easing-standard), color 180ms var(--easing-standard);
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--color-jade) 22%, transparent), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 255, 255, 0.04), transparent 50%),
+    var(--color-paper);
+}
+
+@keyframes ha-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ha-spin {
+  animation: ha-spin 0.72s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ha-spin {
+    animation: none;
+  }
 }

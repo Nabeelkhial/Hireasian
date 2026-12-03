@@ -1,0 +1,9 @@
+{
+  "provider": "lever",
+  "fields": [
+    {"id": "name", "required": true, "type": "string"},
+    {"id": "email", "required": true, "type": "string"},
+    {"id": "resume", "required": false, "type": "file"},
+    {"id": "comments", "required": false, "type": "string"}
+  ]
+}

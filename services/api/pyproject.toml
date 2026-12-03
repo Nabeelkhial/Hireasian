@@ -6,10 +6,20 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115.0",
   "uvicorn[standard]>=0.32.0",
-  "pydantic>=2.9.0",
-  "sqlalchemy>=2.1.9",
-  "alembic>=1.20.1",
-  "psycopg[binary]>=3.3.9",
+  "pydantic[email]>=2.9.0",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14.0",
+  "psycopg[binary]>=3.2.0",
+  "pyjwt>=2.9.0",
+  "passlib[bcrypt]>=1.7.4",
+  "bcrypt<4.1",
+  "python-multipart>=0.0.12",
+  "pypdf>=5.0.0",
+  "python-docx>=1.1.0",
+  "typesense>=2.2.0",
+  "temporalio>=1.37.0",
+  "httpx>=0.28.0",
+  "redis>=5.0.0",
 ]
 
 [dependency-groups]
@@ -20,5 +30,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "../ingestion"]
 testpaths = ["tests"]
+markers = [
+  "live_groq: optional live GroqCloud smoke (requires GROQ_API_KEY)",
+]

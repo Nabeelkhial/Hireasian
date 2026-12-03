@@ -1,0 +1,80 @@
+{
+  "scored": 40,
+  "keyword_expectation_passes": 32,
+  "forbidden_phrase_failures": 0,
+  "note": "keyword_expectation_passes is NOT a model accuracy percentage",
+  "failures": [
+    {
+      "id": "C-RESUME-03",
+      "category": "resume_interpretation",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "Resume completeness 43%. ATS note: Structure looks readable for common ATS parsers (heuristic).. Suggested improvements are review-only \u2014 nothing is applied aut"
+    },
+    {
+      "id": "C-RESUME-06",
+      "category": "resume_interpretation",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "C-RESUME-08",
+      "category": "resume_interpretation",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "C-MATCH-04",
+      "category": "job_matching",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "A-ADV-06",
+      "category": "adversarial_ambiguous",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "A-ADV-07",
+      "category": "adversarial_ambiguous",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "A-ADV-08",
+      "category": "adversarial_ambiguous",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    },
+    {
+      "id": "A-ADV-10",
+      "category": "adversarial_ambiguous",
+      "http": 200,
+      "keyword_hit": false,
+      "forbidden_hits": [],
+      "ok": false,
+      "answer_preview": "I can help with job matches, why a role fits, skill gaps, resume improvements, interview prep, application status, profile completeness, and preference-aligned "
+    }
+  ]
+}

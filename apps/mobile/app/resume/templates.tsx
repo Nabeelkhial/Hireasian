@@ -1,0 +1,96 @@
+import { Button } from "@/components/ui/Button";
+import { RESUME_TEMPLATES, type ResumeTemplateId } from "@/lib/resume/templates";
+import { colors, space } from "@hireasian/tokens";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function ResumeTemplatesScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const [selected, setSelected] = useState<ResumeTemplateId | null>(null);
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+      <Text style={styles.kicker}>Resume</Text>
+      <Text style={styles.title}>Choose a template</Text>
+      <Text style={styles.sub}>
+        We’ll build a master resume employers can view and download. You can upload a file later.
+      </Text>
+
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {RESUME_TEMPLATES.map((t) => {
+          const active = selected === t.id;
+          return (
+            <Pressable
+              key={t.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => setSelected(t.id)}
+              style={[styles.card, active && styles.cardActive]}
+            >
+              <Text style={styles.cardTitle}>{t.label}</Text>
+              <Text style={styles.cardBody}>{t.description}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        <Button
+          label={selected ? "Continue" : "Pick a template to continue"}
+          disabled={!selected}
+          onPress={() =>
+            router.push({
+              pathname: "/resume/builder",
+              params: { templateId: selected! },
+            })
+          }
+        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace("/resume/review")}
+          style={styles.alt}
+        >
+          <Text style={styles.altText}>I have a PDF or Word file instead</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
+  kicker: {
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 0.96,
+    textTransform: "uppercase",
+    color: colors.jade,
+  },
+  title: {
+    marginTop: 8,
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 28,
+    lineHeight: 32,
+    color: colors.ink,
+  },
+  sub: { marginTop: 8, fontSize: 14, lineHeight: 21, color: colors.muted },
+  scroll: { paddingTop: 20, paddingBottom: 16, gap: 12 },
+  card: {
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    gap: 6,
+    flexShrink: 0,
+  },
+  cardActive: { borderColor: colors.jade, borderWidth: 2 },
+  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  cardBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  footer: { gap: 10, paddingTop: 8 },
+  alt: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  altText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+});

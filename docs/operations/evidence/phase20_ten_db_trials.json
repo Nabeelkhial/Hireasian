@@ -1,0 +1,117 @@
+{
+  "trials": 10,
+  "passed_trials": 10,
+  "failed_trials": 0,
+  "details": [
+    {
+      "trial": 1,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 4,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 5,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 6,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 7,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 8,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 9,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    },
+    {
+      "trial": 10,
+      "requests": 5,
+      "successful_rotations": 1,
+      "rejected_requests": 4,
+      "replacement_tokens": 1,
+      "active_in_family_after_race": 1,
+      "replacement_works": true,
+      "original_reuse_rejected": true,
+      "pass": true
+    }
+  ]
+}

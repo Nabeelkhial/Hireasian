@@ -1,0 +1,25 @@
+{
+  "id": "arjun-patel",
+  "device_id": "persona-arjun-patel",
+  "resume_path": "upload",
+  "cv_file": "cv.md",
+  "profile": {
+    "first": "Arjun",
+    "last": "Patel",
+    "email": "arjun.patel@example.com",
+    "country": "India",
+    "phone": "+91 98765 43210",
+    "lookingStatus": "Yes, actively — applying soon",
+    "careerStage": "Mid-level (3–6 yrs)",
+    "roles": ["Backend engineer", "Software engineer"],
+    "nextGoal": "A step up in seniority",
+    "workModes": ["Hybrid", "Remote"],
+    "locations": ["Singapore", "Bangalore", "Remote Asia"],
+    "skills": ["Python", "APIs", "SQL", "SaaS"],
+    "rightToWork": "Would need sponsorship",
+    "spokenLanguages": ["English", "हिन्दी"],
+    "showProfile": true
+  },
+  "swipe_plan": ["interested", "interested"],
+  "apply_job_title_contains": "Backend"
+}

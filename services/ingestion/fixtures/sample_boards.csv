@@ -1,0 +1,6 @@
+company_name,provider,board_identifier,website,careers_page,industry,company_location,countries_hiring
+Stripe,greenhouse,stripe,https://stripe.com,https://boards.greenhouse.io/stripe,Fintech,Global,SG|IN|AE
+Anthropic,greenhouse,anthropic,https://anthropic.com,https://boards.greenhouse.io/anthropic,AI,Global,SG|IN
+Careem,greenhouse,careem,https://careem.com,https://boards.greenhouse.io/careem,Mobility,Dubai,AE|SA|PK
+Spotify,lever,spotify,https://spotify.com,https://jobs.lever.co/spotify,Media,Global,SG|IN
+RemoteOK Feed,remoteok,feed,https://remoteok.com,https://remoteok.com/api,Remote,Worldwide,REMOTE

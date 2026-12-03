@@ -1,0 +1,110 @@
+{
+  "n_cases": 120,
+  "engine_version": "ri-v2.1.0",
+  "evidence_version": "evidence-2.1.0",
+  "ruleset_version": "rq-2.0.0",
+  "skill_precision": 0.785,
+  "skill_recall": 1.0,
+  "tp": 201,
+  "fp": 55,
+  "fn": 0,
+  "negation_non_hands_on_accuracy": 1.0,
+  "must_not_violations": 0,
+  "must_not_total": 12,
+  "evidence_classification_accuracy": 1.0,
+  "chronology_overlap_accuracy": 0.875,
+  "chronology_present_accuracy": 1.0,
+  "chronology_missing_dates_accuracy": 1.0,
+  "repro_failures": 0,
+  "rq_prestige_invariant": true,
+  "rq_stuffing_resistant": true,
+  "rq_improves_with_evidence": true,
+  "latency_total_s": 0.063,
+  "latency_per_case_ms": 0.53,
+  "by_family": {
+    "customer_support": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0
+    },
+    "cybersecurity": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "data": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "design": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "finance": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0
+    },
+    "hr": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "marketing": {
+      "precision": 0.667,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 5,
+      "fn": 0
+    },
+    "operations": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0
+    },
+    "product_management": {
+      "precision": 0.947,
+      "recall": 1.0,
+      "tp": 18,
+      "fp": 1,
+      "fn": 0
+    },
+    "project_management": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "sales": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0
+    },
+    "software_engineering": {
+      "precision": 0.634,
+      "recall": 1.0,
+      "tp": 85,
+      "fp": 49,
+      "fn": 0
+    }
+  }
+}

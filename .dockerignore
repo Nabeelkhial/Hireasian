@@ -1,0 +1,17 @@
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.turbo
+**/dist
+**/hireasian.db
+**/uploads
+**/.git
+**/agent-transcripts
+**/.cursor
+**/design/screenshots
+apps/mobile/.expo
+*.md
+!README.md

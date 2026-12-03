@@ -1,0 +1,11 @@
+{
+  "http": 200,
+  "kinds": {
+    "contact": 1,
+    "degree": 1,
+    "skill": 2
+  },
+  "roles": [],
+  "after_confirm_status": "draft",
+  "confirm_http": 200
+}

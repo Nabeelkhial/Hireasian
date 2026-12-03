@@ -1,11 +1,28 @@
+import { PressScale } from "@/components/motion/PressScale";
+import { CountryPicker } from "@/components/onboarding/CountryPicker";
+import { OnboardingProgress } from "@/components/onboarding/OnboardingProgress";
 import { Button } from "@/components/ui/Button";
-import { COUNTRY_OPTIONS } from "@/lib/onboarding/countries";
-import { basicsContinueLabel } from "@/lib/onboarding/validation";
-import { useOnboardingStore } from "@/stores/onboarding";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo } from "react";
+import { apiPatch, apiPost, ApiError } from "@/lib/api";
+import { credentialsBelongToEmployer } from "@/lib/auth/employer-gate";
+import { isEmployerAccessToken } from "@/lib/auth/jwt-payload";
 import {
+  LOCATION_OPTIONS,
+  MOMENTUM_TOTAL,
+  ONBOARDING_STEPS,
+  PRIVACY_TOGGLES,
+  RIGHT_TO_WORK_OPTIONS,
+  ROLE_OPTIONS,
+  WORK_MODE_OPTIONS,
+} from "@/lib/onboarding/steps";
+import { basicsContinueLabel } from "@/lib/onboarding/validation";
+import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
+import { useOnboardingStore } from "@/stores/onboarding";
+import { useSessionStore, type SessionCandidate } from "@/stores/session";
+import { fontSize, radius, space } from "@hireasian/tokens";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,31 +34,38 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const SECTIONS = ["Account", "Resume", "Goals", "Preferences", "Privacy"] as const;
+type AuthResponse = {
+  access_token: string;
+  refresh_token?: string;
+  candidate: SessionCandidate & {
+    resume_status?: string;
+    resume_ready?: boolean;
+  } & Record<string, unknown>;
+};
 
-function segmentWidths(stepNo: number): string[] {
-  // 5 segments covering steps 1-12 roughly like design
-  const filled = Math.min(5, Math.ceil((stepNo / 12) * 5));
-  return [1, 2, 3, 4, 5].map((i) => (i < filled ? "100%" : i === filled ? "40%" : "0%"));
-}
+const SECTIONS = ["Account", "Resume", "Preferences", "Activate"] as const;
 
 export default function OnboardingStepScreen() {
   const { step } = useLocalSearchParams<{ step: string }>();
-  const stepNo = Math.max(1, Number(step) || 1);
+  const rawStep = Math.max(1, Number(step) || 1);
+  const stepNo = Math.min(rawStep, MOMENTUM_TOTAL);
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const theme = useThemeColors();
+  const styles = useThemedStyles(createOnboardingStyles);
   const store = useOnboardingStore();
+  const setSession = useSessionStore((s) => s.setSession);
+  const [finishing, setFinishing] = useState(false);
 
-  const section =
-    stepNo <= 2
-      ? SECTIONS[0]
-      : stepNo <= 4
-        ? SECTIONS[1]
-        : stepNo <= 6
-          ? SECTIONS[2]
-          : stepNo <= 11
-            ? SECTIONS[3]
-            : SECTIONS[4];
+  useEffect(() => {
+    if (rawStep > MOMENTUM_TOTAL) {
+      router.replace(`/onboarding/${MOMENTUM_TOTAL}`);
+    }
+  }, [rawStep, router]);
+
+  const section = SECTIONS[Math.min(stepNo, MOMENTUM_TOTAL) - 1] ?? SECTIONS[0];
+
+  const later = ONBOARDING_STEPS[stepNo];
 
   const continueLabel = useMemo(
     () =>
@@ -60,47 +84,150 @@ export default function OnboardingStepScreen() {
     else router.push(`/onboarding/${stepNo - 1}`);
   };
 
+  const finishOnboarding = async () => {
+    if (finishing) return;
+    setFinishing(true);
+    try {
+      const password = "hireasian-dev-pass";
+      const email = store.email.trim().toLowerCase();
+      let auth: AuthResponse;
+      try {
+        auth = await apiPost<AuthResponse>("/api/v1/auth/register", {
+          email,
+          password,
+          first: store.first.trim(),
+          last: store.last.trim(),
+        });
+      } catch (registerErr) {
+        try {
+          auth = await apiPost<AuthResponse>("/api/v1/auth/login", {
+            email,
+            password,
+          });
+        } catch (loginErr) {
+          // Employer accounts must not be converted into candidate sessions.
+          if (await credentialsBelongToEmployer(email, password)) {
+            router.replace("/employer-web");
+            return;
+          }
+          throw loginErr instanceof ApiError ? loginErr : registerErr;
+        }
+      }
+      if (isEmployerAccessToken(auth.access_token)) {
+        router.replace("/employer-web");
+        return;
+      }
+      await setSession(
+        auth.access_token,
+        {
+          id: String(auth.candidate.id),
+          email: String(auth.candidate.email),
+          first: String(auth.candidate.first ?? store.first),
+          last: String(auth.candidate.last ?? store.last),
+          plan: String(auth.candidate.plan ?? ""),
+          can_prepare: Boolean(auth.candidate.can_prepare),
+          applications_daily_cap: Number(auth.candidate.applications_daily_cap ?? 0),
+          applications_count_day: Number(auth.candidate.applications_count_day ?? 0),
+          resume_status: String(auth.candidate.resume_status ?? "missing"),
+          resume_ready: Boolean(auth.candidate.resume_ready),
+        },
+        auth.refresh_token,
+      );
+      await apiPatch("/api/v1/auth/me", {
+        first: store.first.trim(),
+        last: store.last.trim(),
+        country: store.country,
+        phone: store.phone,
+        profile: {
+          roles: store.roles,
+          locations: store.locations,
+          workModes: store.workModes,
+          industries: store.industries,
+          skills: store.skills,
+          spokenLanguages: store.spokenLanguages,
+          seniority: store.seniority,
+          salaryBand: store.salaryBand,
+          careerStage: store.careerStage,
+          lookingStatus: store.lookingStatus,
+          nextGoal: store.nextGoal,
+          noticePeriod: store.noticePeriod,
+          englishLevel: store.englishLevel,
+          // rightToWork stays private — never sent into ranking profile
+        },
+      });
+      // Resume is mandatory — never skip to paywall without a ready resume.
+      if (store.resumePath === "upload") {
+        router.replace("/resume/review");
+      } else {
+        router.replace("/resume/templates");
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message === "EMPLOYER_TOKEN_ON_MOBILE") {
+        router.replace("/employer-web");
+        return;
+      }
+      Alert.alert(
+        "Couldn’t create account",
+        e instanceof Error ? e.message : "Check the API is running, then try again.",
+      );
+    } finally {
+      setFinishing(false);
+    }
+  };
+
   const goNext = () => {
     if (stepNo === 1 && continueLabel) return;
     if (stepNo === 2 && !store.resumePath) return;
-    if (stepNo >= 2) {
-      router.replace("/(tabs)/discover");
+    if (stepNo >= MOMENTUM_TOTAL) {
+      void finishOnboarding();
       return;
     }
     router.push(`/onboarding/${stepNo + 1}`);
   };
 
-  const segs = segmentWidths(stepNo);
+  const skip = () => {
+    // Never skip resume gate or final activate — only optional prefs.
+    if (stepNo !== 3) return;
+    router.push(`/onboarding/${stepNo + 1}`);
+  };
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top + 8, backgroundColor: theme.paper },
+      ]}
+    >
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
           onPress={goBack}
-          style={styles.backBtn}
+          style={[
+            styles.backBtn,
+            { borderColor: theme.line, backgroundColor: theme.surface },
+          ]}
         >
-          <Text style={styles.backChevron}>‹</Text>
+          <Text style={[styles.backChevron, { color: theme.ink }]}>‹</Text>
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={styles.sectionLabel}>{section}</Text>
-          <Text style={styles.stepMeta}>Step {stepNo} of 12</Text>
+          <Text style={[styles.stepMeta, { color: theme.muted }]}>
+            {section} · {stepNo} of {MOMENTUM_TOTAL}
+          </Text>
         </View>
+        {stepNo === 3 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Skip for now"
+            onPress={skip}
+            style={styles.skipBtn}
+          >
+            <Text style={styles.skipText}>Skip</Text>
+          </Pressable>
+        ) : null}
       </View>
 
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel="Onboarding progress"
-        accessibilityValue={{ min: 0, max: 12, now: stepNo }}
-        style={styles.progress}
-      >
-        {segs.map((w, i) => (
-          <View key={i} style={styles.segTrack}>
-            <View style={[styles.segFill, { width: w as `${number}%` }]} />
-          </View>
-        ))}
-      </View>
+      <OnboardingProgress stepNo={stepNo} totalSteps={MOMENTUM_TOTAL} />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -109,7 +236,10 @@ export default function OnboardingStepScreen() {
       >
         {stepNo === 1 ? (
           <>
-            <Text style={styles.title}>First, the basics</Text>
+            <Text style={styles.title}>What should we call you?</Text>
+            <Text style={styles.sub}>
+              Name is for you, not for ranking. We never score photo, age, or nationality.
+            </Text>
             <View style={styles.row2}>
               <Field
                 label="First name"
@@ -138,29 +268,10 @@ export default function OnboardingStepScreen() {
               }
             />
             <Text style={styles.fieldLabel}>Country you live in</Text>
-            <View style={styles.countryGrid}>
-              {COUNTRY_OPTIONS.map((c) => {
-                const active = store.country === c;
-                return (
-                  <Pressable
-                    key={c}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => store.setCountry(c)}
-                    style={[styles.countryChip, active && styles.countryChipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.countryChipText,
-                        active && styles.countryChipTextActive,
-                      ]}
-                    >
-                      {c}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Text style={styles.hint}>
+              Global list — search any country worldwide.
+            </Text>
+            <CountryPicker value={store.country} onChange={store.setCountry} />
             <Field
               label="Phone (optional)"
               value={store.phone}
@@ -173,10 +284,11 @@ export default function OnboardingStepScreen() {
                 accessibilityLabel="Accept required consents"
                 value={store.consents}
                 onValueChange={store.setConsents}
-                trackColor={{ false: colors.line, true: colors.jade }}
+                trackColor={{ false: theme.line, true: theme.jade }}
               />
               <Text style={styles.consentText}>
-                I agree to the Terms and Privacy Policy (required).
+                I agree to the Terms and Privacy Policy, and HireAsian may use my
+                resume and answers to match me with jobs. I can delete them any time.
               </Text>
             </View>
           </>
@@ -185,9 +297,7 @@ export default function OnboardingStepScreen() {
         {stepNo === 2 ? (
           <>
             <Text style={styles.title}>How should we start?</Text>
-            <Text style={styles.sub}>
-              Upload a resume for a faster profile, or answer a few questions.
-            </Text>
+            <Text style={styles.sub}>A resume is required. You confirm every fact before anyone sees it.</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: store.resumePath === "upload" }}
@@ -197,25 +307,190 @@ export default function OnboardingStepScreen() {
                 store.resumePath === "upload" && styles.choiceCardActive,
               ]}
             >
+              <Text style={styles.choiceKicker}>Recommended</Text>
               <Text style={styles.choiceTitle}>Upload resume</Text>
-              <Text style={styles.choiceBody}>PDF or Word, up to 5 MB</Text>
+              <Text style={styles.choiceBody}>
+                PDF or Word, up to 10 MB. We’ll extract facts for you to confirm.
+              </Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ selected: store.resumePath === "manual" }}
-              onPress={() => store.setResumePath("manual")}
+              accessibilityState={{ selected: store.resumePath === "template" }}
+              onPress={() => store.setResumePath("template")}
               style={[
                 styles.choiceCard,
-                store.resumePath === "manual" && styles.choiceCardActive,
+                store.resumePath === "template" && styles.choiceCardActive,
               ]}
             >
-              <Text style={styles.choiceTitle}>Answer questions</Text>
-              <Text style={styles.choiceBody}>Build your profile step by step</Text>
+              <Text style={styles.choiceTitle}>Build with a template</Text>
+              <Text style={styles.choiceBody}>
+                No file yet? Pick a template and fill your experience — required for applications.
+              </Text>
             </Pressable>
-            <Text style={styles.stubNote}>
-              Resume parsing and the remaining questionnaire steps ship next — continue
-              to Discover for now.
+          </>
+        ) : null}
+
+        {later?.kind === "preferences-bundle" ? (
+          <>
+            <Text style={styles.title}>{later.title}</Text>
+            <Text style={styles.sub}>{later.sub}</Text>
+
+            <Text style={styles.bundleLabel}>Target roles</Text>
+            <View style={styles.chipWrap}>
+              {ROLE_OPTIONS.map((opt) => {
+                const active = store.roles.includes(opt);
+                return (
+                  <PressScale
+                    key={opt}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => store.toggleChip("roles", opt, true)}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionChipText,
+                        active && styles.optionChipTextActive,
+                      ]}
+                    >
+                      {opt}
+                    </Text>
+                  </PressScale>
+                );
+              })}
+            </View>
+
+            <Text style={styles.bundleLabel}>Work style</Text>
+            <View style={styles.chipWrap}>
+              {WORK_MODE_OPTIONS.map((opt) => {
+                const active = store.workModes.includes(opt);
+                return (
+                  <PressScale
+                    key={opt}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => store.toggleChip("workModes", opt, true)}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionChipText,
+                        active && styles.optionChipTextActive,
+                      ]}
+                    >
+                      {opt}
+                    </Text>
+                  </PressScale>
+                );
+              })}
+            </View>
+
+            <Text style={styles.bundleLabel}>Cities & markets</Text>
+            <View style={styles.chipWrap}>
+              {LOCATION_OPTIONS.map((opt) => {
+                const active = store.locations.includes(opt);
+                return (
+                  <PressScale
+                    key={opt}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => store.toggleChip("locations", opt, true)}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionChipText,
+                        active && styles.optionChipTextActive,
+                      ]}
+                    >
+                      {opt}
+                    </Text>
+                  </PressScale>
+                );
+              })}
+            </View>
+
+            <Text style={styles.bundleLabel}>Right to work (optional)</Text>
+            <Text style={styles.hint}>
+              Answer yourself — HireAsian never auto-fills or infers this.
             </Text>
+            <View style={styles.choiceStack}>
+              {RIGHT_TO_WORK_OPTIONS.map((opt) => {
+                const active = store.rightToWork === opt;
+                return (
+                  <PressScale
+                    key={opt}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => store.setSingle("rightToWork", opt)}
+                    style={[styles.choiceRow, active && styles.choiceRowActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.choiceRowText,
+                        active && styles.choiceRowTextActive,
+                      ]}
+                    >
+                      {opt}
+                    </Text>
+                    <Text style={styles.choiceMark}>{active ? "✓" : ""}</Text>
+                  </PressScale>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+
+        {later?.kind === "summary" ? (
+          <>
+            <Text style={styles.title}>{later.title}</Text>
+            <Text style={styles.sub}>{later.sub}</Text>
+            <View style={styles.summaryCard}>
+              <Text style={styles.summaryLine}>
+                {store.first} {store.last}
+              </Text>
+              <Text style={styles.summaryMuted}>{store.email}</Text>
+              <Text style={styles.summaryMuted}>Lives in {store.country}</Text>
+              {store.roles.length ? (
+                <Text style={styles.summaryMuted}>
+                  Roles: {store.roles.join(", ")}
+                </Text>
+              ) : null}
+              {store.workModes.length ? (
+                <Text style={styles.summaryMuted}>
+                  Work: {store.workModes.join(", ")}
+                </Text>
+              ) : null}
+              {store.locations.length ? (
+                <Text style={styles.summaryMuted}>
+                  Markets: {store.locations.join(", ")}
+                </Text>
+              ) : null}
+              {store.rightToWork ? (
+                <Text style={styles.summaryMuted}>
+                  Right to work: {store.rightToWork} (you stated this)
+                </Text>
+              ) : null}
+              <Text style={styles.summaryMuted}>
+                Fit scores explain profile match — not a chance of getting hired.
+              </Text>
+            </View>
+            <Text style={[styles.bundleLabel, { marginTop: 16 }]}>
+              Privacy
+            </Text>
+            <View style={styles.privacyCard}>
+              {PRIVACY_TOGGLES.map((item) => (
+                <View key={item.key} style={styles.consentRow}>
+                  <Switch
+                    accessibilityLabel={item.label}
+                    value={store[item.key]}
+                    onValueChange={(v) => store.setPrivacy(item.key, v)}
+                    trackColor={{ false: theme.line, true: theme.jade }}
+                  />
+                  <Text style={styles.consentText}>{item.label}</Text>
+                </View>
+              ))}
+            </View>
           </>
         ) : null}
       </ScrollView>
@@ -225,12 +500,23 @@ export default function OnboardingStepScreen() {
           label={
             stepNo === 1
               ? continueLabel ?? "Continue"
-              : store.resumePath
-                ? "Continue to Discover"
-                : "Choose how to start to continue"
+              : stepNo === 2
+                ? store.resumePath
+                  ? "Continue"
+                  : "Choose how to start to continue"
+                : stepNo === MOMENTUM_TOTAL
+                  ? finishing
+                    ? "Saving…"
+                    : "Continue to resume"
+                  : "Continue"
           }
           disabled={
-            stepNo === 1 ? Boolean(continueLabel) : !store.resumePath
+            finishing ||
+            (stepNo === 1
+              ? Boolean(continueLabel)
+              : stepNo === 2
+                ? !store.resumePath
+                : false)
           }
           onPress={goNext}
         />
@@ -249,11 +535,13 @@ function Field({
   hint?: string;
   error?: string;
 } & TextInputProps) {
+  const theme = useThemeColors();
+  const styles = useThemedStyles(createOnboardingStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={theme.muted}
         style={[styles.input, error ? styles.inputError : null]}
         {...input}
       />
@@ -263,8 +551,9 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+function createOnboardingStyles(c: ThemeColors) {
+  return StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.paper },
   header: {
     height: 56,
     paddingHorizontal: parseInt(space.screenX, 10),
@@ -277,15 +566,96 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: c.line,
+    backgroundColor: c.surface,
     alignItems: "center",
     justifyContent: "center",
+  },
+  skipBtn: {
+    height: 44,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  skipText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    fontWeight: "600",
+    color: c.muted,
+  },
+  bundleLabel: {
+    marginTop: 16,
+    marginBottom: 8,
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 15,
+    fontWeight: "600",
+    color: c.ink,
+  },
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  optionChip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.surface,
+    justifyContent: "center",
+  },
+  optionChipActive: {
+    borderColor: c.ink,
+    backgroundColor: c.ink,
+  },
+  optionChipText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: c.ink,
+  },
+  optionChipTextActive: { color: c.surface },
+  privacyCard: {
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: c.surface,
+    gap: 14,
+  },
+  summaryCard: {
+    padding: 20,
+    borderRadius: 20,
+    backgroundColor: c.surface,
+    gap: 6,
+  },
+  summaryLine: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 18,
+    fontWeight: "600",
+    color: c.ink,
+  },
+  summaryMuted: { fontSize: 14, color: c.muted },
+  knowCard: {
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: c["tint-green"],
+    gap: 8,
+  },
+  knowTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    fontWeight: "600",
+    color: c["on-tint-green"],
+  },
+  knowLine: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: c["on-tint-green"],
+  },
+  hint: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    color: c.muted,
+    marginTop: -8,
   },
   backChevron: {
     fontSize: 28,
     lineHeight: 32,
-    color: colors.ink,
+    color: c.ink,
     marginTop: -2,
   },
   sectionLabel: {
@@ -293,31 +663,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 1,
     textTransform: "uppercase",
-    color: colors.jade,
+    color: c.jade,
     fontWeight: "600",
   },
   stepMeta: {
     fontFamily: "Inter_400Regular",
     fontSize: 13,
-    color: colors.muted,
+    color: c.muted,
   },
-  progress: {
+  completenessCue: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    lineHeight: 17,
+    color: c.muted,
     paddingHorizontal: parseInt(space.screenX, 10),
-    flexDirection: "row",
-    gap: 6,
-    marginBottom: 8,
-  },
-  segTrack: {
-    flex: 1,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.divider,
-    overflow: "hidden",
-  },
-  segFill: {
-    height: "100%",
-    backgroundColor: colors.jade,
-    borderRadius: 3,
+    marginBottom: 4,
   },
   main: {
     padding: parseInt(space.screenX, 10),
@@ -329,13 +689,13 @@ const styles = StyleSheet.create({
     fontSize: parseInt(fontSize.headline, 10),
     lineHeight: 33,
     fontWeight: "600",
-    color: colors.ink,
+    color: c.ink,
   },
   sub: {
     fontFamily: "Inter_400Regular",
     fontSize: 15,
     lineHeight: 22,
-    color: colors.muted,
+    color: c.muted,
     marginTop: -8,
   },
   row2: { flexDirection: "row", gap: 12 },
@@ -344,67 +704,109 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     fontSize: 14,
     fontWeight: "600",
-    color: colors.ink,
+    color: c.ink,
   },
   input: {
     height: 52,
     paddingHorizontal: 14,
     borderRadius: parseInt(radius.input, 10),
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: c.line,
+    backgroundColor: c.surface,
     fontFamily: "Inter_400Regular",
-    fontSize: 15,
-    color: colors.ink,
+    fontSize: 16,
+    color: c.ink,
   },
-  inputError: { borderColor: colors["on-tint-red"] },
-  error: { fontSize: 12, color: colors["on-tint-red"] },
-  hint: { fontSize: 12, color: colors.muted },
+  inputError: { borderColor: c["on-tint-red"] },
+  error: { fontSize: 12, color: c["on-tint-red"] },
   countryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   countryChip: {
     paddingHorizontal: 12,
     height: 36,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: c.line,
+    backgroundColor: c.surface,
     justifyContent: "center",
   },
   countryChipActive: {
-    borderColor: colors.jade,
-    backgroundColor: colors["tint-green"],
+    borderColor: c.jade,
+    backgroundColor: c["tint-green"],
   },
-  countryChipText: { fontSize: 13, color: colors.ink },
-  countryChipTextActive: { color: colors["jade-dark"], fontWeight: "600" },
+  countryChipText: { fontSize: 13, color: c.ink },
+  countryChipTextActive: { color: c["jade-dark"], fontWeight: "600" },
   consentRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   consentText: {
     flex: 1,
     fontFamily: "Inter_400Regular",
     fontSize: 14,
-    color: colors.ink,
+    color: c.ink,
+  },
+  choiceStack: { gap: 10 },
+  choiceRow: {
+    minHeight: 56,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: c.line,
+    backgroundColor: c.surface,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  choiceRowActive: {
+    borderColor: c.jade,
+    backgroundColor: c["tint-green"],
+  },
+  choiceRowText: {
+    flex: 1,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+    fontWeight: "600",
+    color: c.ink,
+  },
+  choiceRowTextActive: { color: c["jade-dark"] },
+  choiceMark: {
+    width: 22,
+    fontSize: 16,
+    fontWeight: "700",
+    color: c.jade,
+    textAlign: "right",
   },
   choiceCard: {
-    padding: 16,
+    padding: 18,
     borderRadius: parseInt(radius.card, 10),
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    gap: 4,
+    borderWidth: 1.5,
+    borderColor: c.line,
+    backgroundColor: c.surface,
+    gap: 6,
+    minHeight: 88,
   },
   choiceCardActive: {
-    borderColor: colors.jade,
-    backgroundColor: colors["tint-green"],
+    borderColor: c.jade,
+    backgroundColor: c["tint-green"],
+  },
+  choiceKicker: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 12,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: c.jade,
+    fontWeight: "600",
   },
   choiceTitle: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 16,
     fontWeight: "600",
-    color: colors.ink,
+    color: c.ink,
   },
-  choiceBody: { fontSize: 13, color: colors.muted },
-  stubNote: { fontSize: 12, color: colors.muted, lineHeight: 18 },
+  choiceBody: { fontSize: 13, color: c.muted },
+  stubNote: { fontSize: 12, color: c.muted, lineHeight: 18 },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 8,
   },
 });
+}
+

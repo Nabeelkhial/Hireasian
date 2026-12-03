@@ -1,5 +1,7 @@
+import { MatchPill } from "@/components/ui/MatchPill";
+import { swipeCardShadow, useThemeColors } from "@/lib/theme/colors";
 import { colors, radius } from "@hireasian/tokens";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export type SwipeCardJob = {
   id: string;
@@ -8,23 +10,78 @@ export type SwipeCardJob = {
   location: string | null;
   source: string;
   fit_score: number | null;
+  workplace_type?: string | null;
+  employment_type?: string | null;
+  seniority?: string | null;
+  country_code?: string | null;
+  remote_scope?: string | null;
+  source_attribution?: string | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  status?: string | null;
+  fetched_at?: string | null;
 };
+
+function workplaceLabel(job: SwipeCardJob): string {
+  if (job.workplace_type === "remote") {
+    if (job.remote_scope === "worldwide") return "Remote · Worldwide";
+    if (job.remote_scope === "country_restricted") return "Remote · Limited countries";
+    return "Remote";
+  }
+  if (job.workplace_type === "hybrid") return "Hybrid";
+  if (job.workplace_type === "onsite") return "Onsite";
+  return "Workplace unknown";
+}
+
+function locationLabel(job: SwipeCardJob): string {
+  if (job.location?.trim()) return job.location.trim();
+  if (job.country_code) return job.country_code;
+  return "Location unknown";
+}
+
+function salaryLabel(job: SwipeCardJob): string | null {
+  if (job.salary_min == null && job.salary_max == null) return null;
+  const cur = job.salary_currency || "";
+  if (job.salary_min != null && job.salary_max != null) {
+    return `${cur} ${Math.round(job.salary_min)}–${Math.round(job.salary_max)}`.trim();
+  }
+  const v = job.salary_min ?? job.salary_max;
+  return `${cur} ${Math.round(v as number)}`.trim();
+}
 
 type Props = {
   job: SwipeCardJob;
   yesOpacity?: number;
   noOpacity?: number;
+  prioOpacity?: number;
+  onOpenDetails?: () => void;
 };
 
-export function SwipeCard({ job, yesOpacity = 0, noOpacity = 0 }: Props) {
+export function SwipeCard({
+  job,
+  yesOpacity = 0,
+  noOpacity = 0,
+  prioOpacity = 0,
+  onOpenDetails,
+}: Props) {
+  const theme = useThemeColors();
   const initials = job.company_name
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
+  const salary = salaryLabel(job);
+  const via = job.source_attribution || job.source;
 
   return (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface, borderColor: theme.line },
+        swipeCardShadow(theme),
+      ]}
+    >
       <View
         pointerEvents="none"
         style={[styles.stamp, styles.stampYes, { opacity: yesOpacity }]}
@@ -37,24 +94,64 @@ export function SwipeCard({ job, yesOpacity = 0, noOpacity = 0 }: Props) {
       >
         <Text style={styles.stampNoText}>PASS</Text>
       </View>
+      <View
+        pointerEvents="none"
+        style={[styles.stamp, styles.stampPrio, { opacity: prioOpacity }]}
+      >
+        <Text style={styles.stampPrioText}>PRIORITY</Text>
+      </View>
 
       <View style={[styles.logo, { backgroundColor: colors.ink }]}>
         <Text style={styles.logoText}>{initials || "?"}</Text>
       </View>
       <Text style={styles.title}>{job.title}</Text>
       <Text style={styles.meta}>
-        {job.company_name}
-        {job.location ? ` · ${job.location}` : ""}
+        {job.company_name} · {locationLabel(job)}
       </Text>
-      <Text style={styles.via}>{job.source}</Text>
+      <View style={styles.chips}>
+        <View style={styles.chip}>
+          <Text style={styles.chipText}>{workplaceLabel(job)}</Text>
+        </View>
+        {job.employment_type ? (
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>{job.employment_type}</Text>
+          </View>
+        ) : null}
+        {job.seniority ? (
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>{job.seniority}</Text>
+          </View>
+        ) : null}
+        {salary ? (
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>{salary}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={styles.via}>Verified · {via}</Text>
 
       <View style={styles.fitBox}>
-        <Text style={styles.fitScore}>
-          {job.fit_score ?? "—"}
-          <Text style={styles.fitMuted}> /100 fit with your profile</Text>
-        </Text>
+        <View style={styles.fitHeader}>
+          <Text style={styles.fitScore}>
+            {job.fit_score ?? "—"}
+            <Text style={styles.fitMuted}> /100 fit</Text>
+          </Text>
+          {typeof job.fit_score === "number" ? (
+            <MatchPill score={job.fit_score} />
+          ) : null}
+        </View>
         <Text style={styles.fitPlus}>+ Matched from your HireAsian feed</Text>
         <Text style={styles.fitGap}>− Full reasons unlock after profile parse</Text>
+        {onOpenDetails ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="See full details and reasons"
+            onPress={onOpenDetails}
+            hitSlop={8}
+          >
+            <Text style={styles.detailsLink}>See full details and reasons</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -73,15 +170,18 @@ const styles = StyleSheet.create({
   stamp: {
     position: "absolute",
     top: 24,
-    right: 24,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 2,
     zIndex: 2,
   },
-  stampYes: { borderColor: colors.jade },
-  stampNo: { borderColor: colors.danger },
+  stampYes: { borderColor: colors.jade, right: 24 },
+  stampNo: { borderColor: colors.danger, right: 24 },
+  stampPrio: {
+    borderColor: colors["on-tint-amber"],
+    left: 24,
+  },
   stampYesText: {
     color: colors.jade,
     fontWeight: "700",
@@ -90,6 +190,12 @@ const styles = StyleSheet.create({
   },
   stampNoText: {
     color: colors.danger,
+    fontWeight: "700",
+    fontSize: 13,
+    letterSpacing: 0.8,
+  },
+  stampPrioText: {
+    color: colors["on-tint-amber"],
     fontWeight: "700",
     fontSize: 13,
     letterSpacing: 0.8,
@@ -110,6 +216,16 @@ const styles = StyleSheet.create({
     lineHeight: 28,
   },
   meta: { fontSize: 14, color: colors.muted },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  chipText: { fontSize: 12, color: colors.ink, fontWeight: "500" },
   via: {
     fontSize: 12,
     fontWeight: "600",
@@ -124,11 +240,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
     gap: 8,
   },
+  fitHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
   fitScore: {
     fontFamily: "SpaceGrotesk_700Bold",
     fontSize: 28,
     fontWeight: "700",
     color: colors.jade,
+    fontVariant: ["tabular-nums"],
   },
   fitMuted: {
     fontFamily: "Inter_400Regular",
@@ -138,4 +261,10 @@ const styles = StyleSheet.create({
   },
   fitPlus: { fontSize: 14, color: colors.jade, fontWeight: "600" },
   fitGap: { fontSize: 14, color: colors["on-tint-red"], fontWeight: "600" },
+  detailsLink: {
+    marginTop: 4,
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.jade,
+  },
 });

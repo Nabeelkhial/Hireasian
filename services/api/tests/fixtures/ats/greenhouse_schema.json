@@ -1,0 +1,10 @@
+{
+  "provider": "greenhouse",
+  "fields": [
+    {"id": "first_name", "required": true, "type": "input_text"},
+    {"id": "last_name", "required": true, "type": "input_text"},
+    {"id": "email", "required": true, "type": "input_text"},
+    {"id": "resume", "required": true, "type": "input_file"},
+    {"id": "work_auth", "required": true, "type": "input_text", "label": "Work authorization"}
+  ]
+}

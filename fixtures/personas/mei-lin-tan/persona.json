@@ -1,0 +1,25 @@
+{
+  "id": "mei-lin-tan",
+  "device_id": "persona-mei-lin-tan",
+  "resume_path": "upload",
+  "cv_file": "cv.md",
+  "profile": {
+    "first": "Mei-Lin",
+    "last": "Tan",
+    "email": "meilin.tan@example.com",
+    "country": "Singapore",
+    "phone": "+65 8123 4567",
+    "lookingStatus": "Yes, actively — applying soon",
+    "careerStage": "Senior (7+ yrs)",
+    "roles": ["Senior product manager", "Product lead"],
+    "nextGoal": "Same role, better company",
+    "workModes": ["Hybrid", "On-site"],
+    "locations": ["Singapore", "Hong Kong"],
+    "skills": ["Payments", "Roadmaps", "A/B testing", "Stakeholder management", "SQL"],
+    "rightToWork": "Citizen / permanent resident",
+    "spokenLanguages": ["English", "中文"],
+    "showProfile": true
+  },
+  "swipe_plan": ["interested", "priority", "pass"],
+  "apply_job_title_contains": "Backend"
+}

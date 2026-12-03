@@ -1,0 +1,3783 @@
+{
+  "version": "jsri-eval-1.0.0",
+  "note": "Synthetic labelled pairs for Step 6 evaluation \u2014 not production data",
+  "pair_count": 110,
+  "pairs": [
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Python"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Python\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Python delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_python"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_python": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-001"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "FastAPI"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have FastAPI\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with FastAPI delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "FastAPI",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_fastapi"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_fastapi": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-002"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "JavaScript"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have JavaScript\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with JavaScript delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_javascript"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_javascript": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-003"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "TypeScript"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have TypeScript\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with TypeScript delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_typescript"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_typescript": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-004"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have React\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with React delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_react": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-005"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have SQL\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with SQL delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-006"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "PostgreSQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have PostgreSQL\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with PostgreSQL delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "PostgreSQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_postgresql"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_postgresql": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-007"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Docker"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Docker\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Docker delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_docker"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_docker": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-008"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Kubernetes\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Kubernetes delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-009"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Figma"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Figma\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Figma delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_figma"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_figma": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-010"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Product management\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Product management delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-011"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Must have Data analysis\nResponsibilities\n- Build products"
+      },
+      "facts": [
+        {
+          "kind": "role",
+          "value": "Engineer \u2014 Co \u00b7 Jan 2020 \u2013 Present",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Built production systems with Data analysis delivering measurable latency wins of 30%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ],
+        "must_not_invent_from_body": true
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-012"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Kubernetes required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-013"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "product",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Figma"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Figma required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_figma"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_figma": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-014"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "design",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Product management required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-015"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Data analysis required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-016"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "sales",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Excel"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Excel required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_excel"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_excel": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-017"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "security",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "APIs"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- APIs required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "APIs",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in APIs",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_apis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_apis": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-018"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "ops",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Django"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Django required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Django",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Django",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_django"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_django": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-019"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Java"
+        ],
+        "preferred_skills": [
+          "Communication"
+        ],
+        "description_text": "Requirements\n- Java required\nNice to have\n- Mentorship"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Java",
+          "confirmed": true
+        },
+        {
+          "kind": "summary",
+          "value": "Interested in Java",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_java"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_java": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-020"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert React"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-021"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert SQL"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-022"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "PostgreSQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert PostgreSQL"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_postgresql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_postgresql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-023"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Docker"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_docker"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_docker": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-024"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Kubernetes"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-025"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Figma"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Figma"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_figma"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_figma": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-026"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Product management"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "APIs",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using APIs",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-027"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Data analysis"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Django",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Django",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-028"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Excel"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Java",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Java",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_excel"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_excel": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-029"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "APIs"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Expert APIs"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Rust",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Delivered projects using Rust",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_apis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_apis": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-030"
+    },
+    {
+      "category": "transferable",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Django"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Django experience"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Built FastAPI services in Python with measurable latency wins of 40%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Python, FastAPI",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_django"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_django": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-031"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-032"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-033"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "senior",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-034"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "lead",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-035"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-036"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-037"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "senior",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-038"
+    },
+    {
+      "category": "false_keyword",
+      "occupational_family": "engineering",
+      "experience_level": "lead",
+      "job": {
+        "skills": [],
+        "preferred_skills": [],
+        "description_text": "About the company\nWe love rapid innovation and company culture.\nOur stack mentions many things casually like notebook and capital.\nNo requirements section here."
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [],
+        "forbid_mandatory_from_unsectioned_body": true
+      },
+      "gold_mapping": {},
+      "pair_id": "jsri-gold-039"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Python"
+        ],
+        "preferred_skills": [
+          "SQL"
+        ],
+        "description_text": "Requirements\n- Python\nNice to have\n- SQL"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with Python reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_python",
+          "ha_skill_sql"
+        ],
+        "mandatory_skills": [
+          "ha_skill_python"
+        ],
+        "preferred_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_python": "demonstrated_employment",
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-040"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "FastAPI"
+        ],
+        "preferred_skills": [
+          "PostgreSQL"
+        ],
+        "description_text": "Requirements\n- FastAPI\nNice to have\n- PostgreSQL"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with FastAPI reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "FastAPI",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_fastapi",
+          "ha_skill_postgresql"
+        ],
+        "mandatory_skills": [
+          "ha_skill_fastapi"
+        ],
+        "preferred_skills": [
+          "ha_skill_postgresql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_fastapi": "demonstrated_employment",
+        "ha_skill_postgresql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-041"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "JavaScript"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- JavaScript\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with JavaScript reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_javascript",
+          "ha_skill_docker"
+        ],
+        "mandatory_skills": [
+          "ha_skill_javascript"
+        ],
+        "preferred_skills": [
+          "ha_skill_docker"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_javascript": "demonstrated_employment",
+        "ha_skill_docker": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-042"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "TypeScript"
+        ],
+        "preferred_skills": [
+          "Kubernetes"
+        ],
+        "description_text": "Requirements\n- TypeScript\nNice to have\n- Kubernetes"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with TypeScript reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_typescript",
+          "ha_skill_kubernetes"
+        ],
+        "mandatory_skills": [
+          "ha_skill_typescript"
+        ],
+        "preferred_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_typescript": "demonstrated_employment",
+        "ha_skill_kubernetes": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-043"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [
+          "Figma"
+        ],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with React reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react",
+          "ha_skill_figma"
+        ],
+        "mandatory_skills": [
+          "ha_skill_react"
+        ],
+        "preferred_skills": [
+          "ha_skill_figma"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "demonstrated_employment",
+        "ha_skill_figma": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-044"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Product management"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Product management"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with SQL reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql",
+          "ha_skill_product_management"
+        ],
+        "mandatory_skills": [
+          "ha_skill_sql"
+        ],
+        "preferred_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "demonstrated_employment",
+        "ha_skill_product_management": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-045"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "PostgreSQL"
+        ],
+        "preferred_skills": [
+          "Data analysis"
+        ],
+        "description_text": "Requirements\n- PostgreSQL\nNice to have\n- Data analysis"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with PostgreSQL reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "PostgreSQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_postgresql",
+          "ha_skill_data_analysis"
+        ],
+        "mandatory_skills": [
+          "ha_skill_postgresql"
+        ],
+        "preferred_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_postgresql": "demonstrated_employment",
+        "ha_skill_data_analysis": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-046"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Docker"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- Docker\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with Docker reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_docker",
+          "ha_skill_excel"
+        ],
+        "mandatory_skills": [
+          "ha_skill_docker"
+        ],
+        "preferred_skills": [
+          "ha_skill_excel"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_docker": "demonstrated_employment",
+        "ha_skill_excel": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-047"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "APIs"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- APIs"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with Kubernetes reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes",
+          "ha_skill_apis"
+        ],
+        "mandatory_skills": [
+          "ha_skill_kubernetes"
+        ],
+        "preferred_skills": [
+          "ha_skill_apis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "demonstrated_employment",
+        "ha_skill_apis": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-048"
+    },
+    {
+      "category": "mandatory_vs_preferred",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Figma"
+        ],
+        "preferred_skills": [
+          "Django"
+        ],
+        "description_text": "Requirements\n- Figma\nNice to have\n- Django"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Shipped features with Figma reducing errors by 15%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_figma",
+          "ha_skill_django"
+        ],
+        "mandatory_skills": [
+          "ha_skill_figma"
+        ],
+        "preferred_skills": [
+          "ha_skill_django"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_figma": "demonstrated_employment",
+        "ha_skill_django": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-049"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Python"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Python"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Python",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used Python in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_python": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_python"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_python": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-050"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "FastAPI"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- FastAPI"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "FastAPI",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used FastAPI in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_fastapi": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_fastapi"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_fastapi": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-051"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "JavaScript"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- JavaScript"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "JavaScript",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used JavaScript in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_javascript": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_javascript"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_javascript": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-052"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "TypeScript"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- TypeScript"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "TypeScript",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used TypeScript in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_typescript": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_typescript"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_typescript": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-053"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used React in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_react": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-054"
+    },
+    {
+      "category": "contradictory",
+      "occupational_family": "engineering",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        },
+        {
+          "kind": "experience",
+          "value": "Never used SQL in production",
+          "confirmed": true
+        }
+      ],
+      "prior_skill_reviews": {
+        "ha_skill_sql": "reject"
+      },
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-055"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-056"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-057"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-058"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-059"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-060"
+    },
+    {
+      "category": "supported_education",
+      "occupational_family": "data",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Data analysis"
+        ],
+        "qualifications": [
+          "Bachelor's degree in Statistics"
+        ],
+        "description_text": "Requirements\n- Data analysis\n- Bachelor's degree"
+      },
+      "facts": [
+        {
+          "kind": "education",
+          "value": "BSc Statistics",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Data analysis",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_data_analysis"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_data_analysis": [
+          "explicitly_claimed",
+          "supported_education",
+          "partial_evidence"
+        ]
+      },
+      "pair_id": "jsri-gold-061"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Excel",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-062"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-063"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-064"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Roadmaps"
+        ],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Owned product roadmaps. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-065"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Figma",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-066"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-067"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-068"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [
+          "CRM"
+        ],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Closed B2B sales cycles. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-069"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Roadmaps",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-070"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [
+          "Figma"
+        ],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-071"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-072"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Operated Kubernetes clusters. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-073"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including CRM",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-074"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Roadmaps"
+        ],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-075"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-076"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Queried SQL warehouses. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-077"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Docker",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-078"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [
+          "CRM"
+        ],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-079"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-080"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [
+          "Figma"
+        ],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Built dashboards in React. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-081"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Excel",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-082"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-083"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-084"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Roadmaps"
+        ],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Owned product roadmaps. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-085"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Figma",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-086"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-087"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-088"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [
+          "CRM"
+        ],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Closed B2B sales cycles. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-089"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Roadmaps",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-090"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [
+          "Figma"
+        ],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-091"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-092"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Operated Kubernetes clusters. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-093"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including CRM",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-094"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Roadmaps"
+        ],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-095"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-096"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Queried SQL warehouses. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "SQL",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-097"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Docker",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-098"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [
+          "CRM"
+        ],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "CRM",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-099"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-100"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [
+          "Figma"
+        ],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Built dashboards in React. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "React",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-101"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Excel",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-102"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "ops",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [
+          "Docker"
+        ],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Docker",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-103"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "finance",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-104"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "engineering",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [
+          "Roadmaps"
+        ],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Owned product roadmaps. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Product management",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-105"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "product",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "React"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- React\nNice to have\n- Figma"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Figma",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Figma",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_react"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_react": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-106"
+    },
+    {
+      "category": "missing_evidence",
+      "occupational_family": "design",
+      "experience_level": "senior",
+      "job": {
+        "skills": [
+          "SQL"
+        ],
+        "preferred_skills": [
+          "Excel"
+        ],
+        "description_text": "Requirements\n- SQL\nNice to have\n- Excel"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Excel",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sql"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sql": "no_evidence_found"
+      },
+      "pair_id": "jsri-gold-107"
+    },
+    {
+      "category": "claimed_only",
+      "occupational_family": "data",
+      "experience_level": "lead",
+      "job": {
+        "skills": [
+          "Kubernetes"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Kubernetes\nNice to have\n- Docker"
+      },
+      "facts": [
+        {
+          "kind": "skill",
+          "value": "Kubernetes",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_kubernetes"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_kubernetes": "explicitly_claimed"
+      },
+      "pair_id": "jsri-gold-108"
+    },
+    {
+      "category": "strong_evidence",
+      "occupational_family": "sales",
+      "experience_level": "junior",
+      "job": {
+        "skills": [
+          "Sales"
+        ],
+        "preferred_skills": [
+          "CRM"
+        ],
+        "description_text": "Requirements\n- Sales\nNice to have\n- CRM"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Closed B2B sales cycles. Improved conversion by 12%.",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Sales",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_sales"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_sales": "demonstrated_employment"
+      },
+      "pair_id": "jsri-gold-109"
+    },
+    {
+      "category": "partial",
+      "occupational_family": "security",
+      "experience_level": "mid",
+      "job": {
+        "skills": [
+          "Product management"
+        ],
+        "preferred_skills": [],
+        "description_text": "Requirements\n- Product management\nNice to have\n- Roadmaps"
+      },
+      "facts": [
+        {
+          "kind": "experience",
+          "value": "Used related tools including Roadmaps",
+          "confirmed": true
+        },
+        {
+          "kind": "skill",
+          "value": "Roadmaps",
+          "confirmed": true
+        }
+      ],
+      "gold_extraction": {
+        "must_include_skills": [
+          "ha_skill_product_management"
+        ]
+      },
+      "gold_mapping": {
+        "ha_skill_product_management": [
+          "partial_evidence",
+          "transferable_evidence",
+          "no_evidence_found"
+        ]
+      },
+      "pair_id": "jsri-gold-110"
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+# Mobbin synthesis — HireAsian ultimate design pass
+
+**Date:** 2026-03-12  
+**Phase:** 0 (Hard Gate)  
+**Mobbin MCP status:** **CONNECTED** (`plugin-mobbin-mobbin` → `namespaceStatus: ready`)  
+**Live verification:** Linear iOS onboarding + Revolut welcome returned real screens with `mobbin_url` + preview images.
+
+**task_intent (all calls):** HireAsian world-class screen-by-screen design transformation using Mobbin references  
+**output_destination:** `doc`
+
+---
+
+## Gate log
+
+| Check | Result |
+|-------|--------|
+| List Mobbin tools | Pass — `search_screens`, `search_flows`, `search_sections`, collections, save, comment |
+| Live query Linear onboarding (iOS) | Pass — 5 screens |
+| Live query Revolut welcome (iOS) | Pass — 5 screens |
+| Fabricated references | **None** — all links below are MCP returns |
+
+---
+
+## Cross-cutting craft insights (from inspected screens)
+
+1. **One decision per beat** — Duolingo / Hinge / Revolut onboarding: single question, huge chips, progress at top, thumb-zone continue.
+2. **Layered neutrals > decoration** — Linear welcome uses paper + subtle dot grid + one accent CTA; Revolut dark uses stepped slate cards on black.
+3. **Signal before action** — Glassdoor/Handshake job detail: salary, location, work auth, match prompt *above* Apply.
+4. **Split-pane intelligence** — Grammarly: live document + score + filter chips + suggestion cards aligned to flagged text.
+5. **Pipeline = Kanban + List toggle** — incident.io / Plane / folk: Display menu Board↔List; cards carry severity/priority pills; right drawer for detail without losing scroll.
+6. **Paywall honesty** — Duolingo Super: clear trial, reminder-before-charge, NO THANKS escape; plan identity loud, dark patterns off.
+7. **HireAsian constraints** — Mobile Expo = **candidates only**; Emp* / employer Kanban ship on **web**. Global cities/currencies in all marketing copy.
+
+---
+
+## Section 4 — Screen-by-screen references
+
+### 1. Welcome / Splash (Web hero + Expo welcome)
+
+**Queries:** Revolut welcome/splash; Linear welcome; Headspace welcome; Linear web hero-adjacent.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Revolut — dual CTA Create / Log in + card stack depth | iOS | [screen](https://mobbin.com/screens/f1849dd9-ff56-4a81-af5a-5e670526fa67) |
+| Revolut — feature intro Get started | iOS | [screen](https://mobbin.com/screens/ecb68f1d-8d70-4b09-9279-99b5caff9507) |
+| Linear Mobile — Welcome to Linear + Get started | iOS | [screen](https://mobbin.com/screens/75a9af2c-bb3a-4cbb-a49b-bc1121723a5e) |
+| Linear Mobile — welcome + body + Get started | iOS | [screen](https://mobbin.com/screens/4e8425a9-7cfb-4fa7-889e-984db0aa0374) |
+| Headspace — Welcome + dual entry (account / work plan) | iOS | [screen](https://mobbin.com/screens/ff050862-a7b9-49c4-8dda-298003d3d232) |
+
+**Insights for HireAsian**
+- Thumb-zone stacked CTAs (primary + secondary) — Revolut.
+- Spatial depth via stacked product cards — Revolut; HireAsian = floating global match cards + 94% Match badge (not logo carousel).
+- Brand-first quiet hero — Linear: mark + one sentence + one CTA.
+- Dual mode entry without clutter — Headspace “or” split; HireAsian: Candidate continue vs Employer → web gate.
+
+**Animations (spec lock):** Expo gyro parallax 3 planes + haptic CTA; web cursor tilt ±6° + word-mask reveal 40ms/line.
+
+---
+
+### 2. Onboarding (3–4 steps)
+
+**Queries:** Duolingo onboarding; Headspace onboarding; Linear workspace setup; Revolut goal chips.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Duolingo — proficiency chips + green CONTINUE + progress | iOS | [screen](https://mobbin.com/screens/ed5fd27f-19fb-48a9-ae0f-4481e5b7671a) |
+| Duolingo — narrated feature step + numbered progress | iOS | [screen](https://mobbin.com/screens/f14eec44-1e4b-4916-a22a-e030689a827a) |
+| Headspace — appointment setup checklist (time estimates) | iOS | [screen](https://mobbin.com/screens/faac6177-0fb2-432c-8154-f48c7b642a79) |
+| Revolut — portfolio goal single-select cards | iOS | [screen](https://mobbin.com/screens/faf766cd-8881-4282-b6ee-969fded1a8aa) |
+| Linear web — invite step + pagination dots | web | [screen](https://mobbin.com/screens/ea105d60-40f2-4cfc-9854-c051dca7875b) |
+
+**Insights**
+- One focused choice + instant selected chip state (Duolingo blue border fill).
+- Segmented top progress (Duolingo green bar / numbered glow).
+- Activation checklist with minutes (Headspace) → map to HireAsian Live Activation Reveal (RI score + top 3 matches).
+- Role choice step: Candidate vs Employer — Employer immediately routes to web (mobile isolation).
+
+**Animations:** spring progress; top-down cascade y:-16→0; narrated parse loader with perimeter trace.
+
+---
+
+### 3. Authentication
+
+**Queries:** Stripe login; Airbnb mobile auth/account; Linear check-email.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Stripe — Sign in card + error state | web | [screen](https://mobbin.com/screens/d36ef36b-d2e9-46ff-bac5-f1d715f30ec0) |
+| Stripe — OAuth/passkey/SSO row | web | [screen](https://mobbin.com/screens/2e64feb0-9ba1-41bc-9dbc-7b8a05c174c3) |
+| Airbnb — create account sheet + native pickers | iOS | [screen](https://mobbin.com/screens/f070057a-bb3f-44f4-a224-ca83e4c25685) |
+| Linear — Check your email code | web | [screen](https://mobbin.com/screens/fa5eecc4-532f-4cc2-a6e8-56814eefbf89) |
+
+**Insights**
+- Elevated card on ambient mesh (Stripe) — web proof panel can sit beside auth, not fake testimonials.
+- Clear incorrect-password alert (Stripe) → shake micro-animation.
+- Mobile bottom sheet / native pickers (Airbnb).
+- Employer credentials on Expo → `/employer-web` (already gated).
+
+---
+
+### 4. Candidate dashboard (“Career Command Center”)
+
+**Queries:** WHOOP readiness; Glassdoor home (job match feed); Linear Ask/home.
+
+| App | Platform | Link |
+|-----|----------|------|
+| WHOOP — readiness / metric rings home | iOS | [screen](https://mobbin.com/screens/f5784d3a-d546-44c7-b0c6-5b7c34667a60) (+ siblings in same search) |
+| Glassdoor — Good morning + Top jobs for you | iOS | [flow Glassdoor job detail → home](https://mobbin.com/flows/20cbc1b9-84bf-46c2-a969-9a9cdf530a59) |
+| Linear — Ask Linear workspace home | web | [screen](https://mobbin.com/screens/e8fe60b4-6db4-4485-99b8-3395d69ea7db) |
+
+**Insights**
+- Ring/score as hero metric (WHOOP) → Resume Score Ring + tabular-nums.
+- Personalized greeting + ranked job cards with salary (Glassdoor).
+- Calm command surface, not widget soup (Linear).
+- Four modules only: Score · Top matches · Apps/interviews · Next-best-action.
+
+---
+
+### 5. Job discovery / search
+
+**Queries:** Airbnb filter sheets; Glassdoor/LinkedIn/Handshake job surfaces.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Airbnb — Where/When/Who filter cards + Search | iOS | [screen](https://mobbin.com/screens/ead18293-e327-4fbd-b5ca-d87de116d6f2) |
+| Glassdoor — job cards salary + bookmark | iOS | [flow](https://mobbin.com/flows/20cbc1b9-84bf-46c2-a969-9a9cdf530a59) |
+| LinkedIn — job detail Remote/Contract pills | iOS | [flow Applying for a job](https://mobbin.com/flows/e0fc1122-ed3b-4ef9-b3f2-7ff89b8abbbc) |
+
+**Note:** Named “Wellfound” screen search returned non-Wellfound apps; substituted **LinkedIn / Handshake / Glassdoor** job flows (documented honestly).
+
+**Insights**
+- Sticky multi-facet filter UX (Airbnb accordion cards).
+- Every card: company, title, salary, location, rating/bookmark.
+- HireAsian adds: Match Score Pill + 2–3 skill pills + 1 AI rationale line (must be real match-1.0, never invented).
+
+---
+
+### 6. Smart triage swipe deck
+
+**Queries:** Hinge card stack / likes.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Hinge — card with why-liked bubble + stack peek | iOS | [screen](https://mobbin.com/screens/fc42007e-a780-4d5e-99ce-3462fb8f3afb) |
+| Hinge — prompt cards + skip FAB | iOS | [screen](https://mobbin.com/screens/fbcdd966-6613-4e8e-89e0-d0947fbc4760) |
+| Hinge — single-select list (gesture-adjacent craft) | iOS | [screen](https://mobbin.com/screens/ff4b7b5e-aadd-490d-b2a5-a4675e737abf) |
+
+**Insights**
+- Evidence *on* the card before commit (Hinge “Liked your photo”).
+- HireAsian: salary, remote, match-1.0, 3 skills, 1 gap *before* swipe.
+- Serious stamps SAVE/PASS — not playful dating chrome; keep jade/ink stamps.
+- Physics: ±12° rotate, underlay scale 0.94→1, velocity commit, Undo toast + haptics.
+
+---
+
+### 7. Job details & match-1.0
+
+**Queries:** Handshake job detail; Glassdoor match insights; LinkedIn Easy Apply.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Handshake — At a glance salary/location/auth + Apply/Save | iOS | [flow](https://mobbin.com/flows/66fa8042-d234-47a0-bfa3-5c18209d1347) |
+| Glassdoor — “Is your resume a good match?” Get Insights | iOS | [flow](https://mobbin.com/flows/20cbc1b9-84bf-46c2-a969-9a9cdf530a59) |
+| LinkedIn — Easy Apply progress + submit | iOS | [flow](https://mobbin.com/flows/e0fc1122-ed3b-4ef9-b3f2-7ff89b8abbbc) |
+
+**Insights**
+- Sticky Apply/Save bar (Handshake/Glassdoor).
+- Explicit match CTA (Glassdoor Get Insights) → HireAsian Transparent match-1.0 breakdown + Tailor Resume.
+- Consent-controlled autonomous apply toggle only when backend eligibility is true (honest UI).
+
+---
+
+### 8. Resume Intelligence V2 (beat Rezi)
+
+**Queries:** Grammarly score + suggestions.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Grammarly — Writing quality 91 + Proofread cards | web | [screen](https://mobbin.com/screens/ab2250b7-10eb-4254-9f88-01d34329e762) |
+| Grammarly — AI Grader / Ask AI | web | [screen](https://mobbin.com/screens/d1ce3447-6574-4785-a8d8-4d9f75cf64d0) |
+| Grammarly — inline underlines + filter chips | web | [screen](https://mobbin.com/screens/98e1c946-2168-42ba-bef2-e9ceaa8bb293) |
+
+**Insights**
+- Split pane: canvas left, diagnostics right.
+- Category filter chips All / Grammar / Clarity.
+- Accept/dismiss near flagged text; score header always visible → HireAsian Mute Rule + word-level diffs + metric prompts.
+- Autosave indicator; job-tailor mode as versioned branch (existing RI APIs — document gaps in BACKEND_DEPENDENCIES).
+
+---
+
+### 9. Embedded AI career / interview copilot
+
+**Queries:** Linear Ask; Grammarly Ask AI; Glassdoor “Ask about jobs”.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Linear — Ask Linear centered composer | web | [screen](https://mobbin.com/screens/e8fe60b4-6db4-4485-99b8-3395d69ea7db) |
+| Grammarly — Ask AI on floating toolbar | web | [screen](https://mobbin.com/screens/d1ce3447-6574-4785-a8d8-4d9f75cf64d0) |
+| Glassdoor — Ask about jobs sparkle search | iOS | [flow](https://mobbin.com/flows/20cbc1b9-84bf-46c2-a969-9a9cdf530a59) |
+
+**Insights**
+- Contextual, not floating generic chatbot.
+- Cite resume section / job requirement; 1-click Insert / Practice / Add skill.
+- Streaming + 1px shimmer border during inference; reduced-motion = static.
+
+---
+
+### 10. Applications, tracking & autonomous consent
+
+**Queries:** LinkedIn application status; Handshake apply confirmation.
+
+| App | Platform | Link |
+|-----|----------|------|
+| LinkedIn — Application submitted timeline | iOS | [flow](https://mobbin.com/flows/e0fc1122-ed3b-4ef9-b3f2-7ff89b8abbbc) |
+| Handshake — Did you apply? Yes/No honesty | iOS | [flow](https://mobbin.com/flows/66fa8042-d234-47a0-bfa3-5c18209d1347) |
+
+**Insights**
+- Chronological status + View resume.
+- Honest external-apply confirmation (Handshake) aligns with HireAsian assisted-apply consent.
+- Autonomous: audit badge + pause/revoke drawer — only real eligibility from API.
+
+---
+
+### 11. Paywall ($30Q / $99A)
+
+**Queries:** Duolingo Super paywall / subscription.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Duolingo — Super free trial + TRY FOR $0 / NO THANKS | iOS | [screen](https://mobbin.com/screens/97e9b0dc-f653-4422-96e8-53650ff9accd) |
+| Duolingo — Subscription management Max Family | iOS | [screen](https://mobbin.com/screens/fd3e8e2e-0b82-4e2f-8223-b410a3e325f9) |
+
+**Insights**
+- Reminder before trial ends; escape hatch.
+- Loud plan identity; list **only implemented** HireAsian entitlements.
+- Quarterly/Annual toggle with Best Value; Restore Purchases on Expo.
+- No fake “unlimited AI” claims.
+
+---
+
+### 12. Employer dashboard / pipeline (WEB ONLY)
+
+**Queries:** Ashby-like Kanban (closest live: folk, incident.io, Plane, Productboard drawer).
+
+| App | Platform | Link |
+|-----|----------|------|
+| folk — Leads Kanban + source/salary pills | web | [screen](https://mobbin.com/screens/1d904856-2c5f-4ff6-9a5f-4e3b309099ba) |
+| incident.io — Board + Display List/Board toggle | web | [screen](https://mobbin.com/screens/be22fc87-f147-4aa1-81f6-5f213d007715) |
+| Plane — Work items board + view switcher | web | [screen](https://mobbin.com/screens/712ff578-6576-4714-aa2f-4dd6aeaead12) |
+| Productboard — right detail drawer | web | [screen](https://mobbin.com/screens/65cb56c7-29eb-4628-b52b-b96a7ebf3ed8) |
+
+**Note:** Direct “Ashby” query soft-matched adjacent SaaS boards; using folk/incident.io/Plane as verified references (no invented Ashby URLs).
+
+**Insights**
+- match-1.0 + top 3 competencies on every candidate card.
+- CandidateReviewDrawer RTL slide-over; preserve pipeline scroll.
+- Expo must **not** implement Emp* — web `/employer/*` only.
+
+---
+
+### 13. Notifications, settings, empty / loading / error / offline
+
+**Queries:** Headspace empty/setup; Linear settings menus; Stripe error on login.
+
+| App | Platform | Link |
+|-----|----------|------|
+| Headspace — calm empty/setup illustration + steps | iOS | [screen](https://mobbin.com/screens/faac6177-0fb2-432c-8154-f48c7b642a79) |
+| Headspace — permission/nudge Save / Maybe later | iOS | [screen](https://mobbin.com/screens/f4d4386a-2307-47d1-8fb7-a0999c8d7a9b) |
+| Linear — Settings / switch workspace menu | web | [screen](https://mobbin.com/screens/e8fe60b4-6db4-4485-99b8-3395d69ea7db) |
+| Stripe — Incorrect email or password | web | [screen](https://mobbin.com/screens/d36ef36b-d2e9-46ff-bac5-f1d715f30ec0) |
+
+**Insights**
+- Empty = illustration + one sentence + one CTA.
+- Loading = exact-geometry skeletons or narrated AI stages.
+- Error = Retry; offline banner collapsible; Expo permission primers.
+
+---
+
+## Phase 0 follow-ups (completed this tick)
+
+### Wellfound
+- Retried `search_screens` (“Wellfound AngelList job feed”) and `search_flows` (“Wellfound job search apply”).
+- **No Wellfound/AngelList app screens returned** in Mobbin MCP results (soft-matched DICE/Muse/Slack/Airbnb; flows → LinkedIn/Handshake/Glassdoor).
+- **Substitution (documented, not invented):** keep LinkedIn Easy Apply + Handshake At-a-glance + Glassdoor match insights as the job discovery/detail references.
+
+### Perplexity (web) — real hits
+| Screen | Link |
+|--------|------|
+| Home search + sign-in modal | [screen](https://mobbin.com/screens/fa617be8-24d4-49d5-88e0-94b67f876530) |
+| Structured Answer + follow-up | [screen](https://mobbin.com/screens/f9eeae1b-ff3f-43a2-a145-7f3fda3a2117) |
+| Parallel research / Sources chips | [screen](https://mobbin.com/screens/f8838e0b-1127-444d-80a1-e76f309c4030) |
+| Scheduled Search modal | [screen](https://mobbin.com/screens/f578bb67-84e9-41e8-9de8-abc7f09b119d) |
+
+**Insight:** cite sources inline; stream status (“Running tasks in parallel”); follow-up composer; never invent citations for HireAsian RI/copilot.
+
+### Notion (web) — real hits
+| Screen | Link |
+|--------|------|
+| Customize profile onboarding | [screen](https://mobbin.com/screens/cfff79d6-aa89-4c6e-83c4-af61c5a8856c) |
+| Log in — Your AI workspace | [screen](https://mobbin.com/screens/c10168a0-730b-4a72-933c-22614ff4c648) |
+| Business checkout | [screen](https://mobbin.com/screens/ca310dc7-f4ec-4838-9e38-e618a0445aad) |
+| Notion AI chat / Ask | [screen](https://mobbin.com/screens/fbc30f35-7e02-43fb-875d-f1a4b8eba372) |
+| AI summary presets (incl. Candidate Interview) | [screen](https://mobbin.com/screens/fa0f3ae6-c4cc-432f-87ba-77e66f63146e) |
+
+**Insight:** OAuth-primary auth; one-field onboarding; contextual AI presets for interview/copilot.
+
+### Linear Inbox (iOS) — real hits
+| Screen | Link |
+|--------|------|
+| Inbox + floating nav | [screen](https://mobbin.com/screens/f97b18e7-5e86-42f2-85df-9e7a000fae0e) |
+| Inbox list (light) | [screen](https://mobbin.com/screens/0248e978-f201-4ecc-b2aa-19ff8c38e2e5) |
+| Inbox unread blue dots | [screen](https://mobbin.com/screens/58a6ef8a-408a-4ce7-90d5-08033f7c5a47) |
+| Inbox dark | [screen](https://mobbin.com/screens/22608a29-8c0c-4417-8eb6-d40ab684a3d3) |
+
+**Insight:** avatar + action badge + title + snippet + relative time; unread density without clutter.
+
+### Still optional later
+- [ ] Arc browser welcome (if catalogued)
+- [ ] Save strongest screens into Mobbin collection `HireAsian Ultimate Design`
+
+---
+
+## Phase progression
+
+| Phase | Status |
+|-------|--------|
+| 0 Mobbin connect + Section 4 research log | **Complete** (Wellfound absent in Mobbin — substitutions logged) |
+| 1 Repo audit → `REPO_DESIGN_AUDIT.md` + `BACKEND_DEPENDENCIES.md` | **Complete** |
+| 2 Unified design system (tokens/dark/motion/primitives) | **Mostly complete** — theme + primitives + motion |
+| 3 Welcome + public site + 3–4 step onboarding | **Complete** — welcome/hero + 4-step momentum onboarding |
+| 4 Dashboard / discover / swipe / job / RI | **Complete** |
+| 5 Copilot / applications / paywall | **Complete** |
+| 6 Employer web + Expo polish | **Complete** (web pipeline drawer/Kanban) |
+| 7 Completeness report | **Complete** — `docs/PRODUCT_DESIGN_COMPLETENESS_REPORT.md`; loop stopped |
+| 4–7 Candidate surfaces → employer web → visual QA | Queued |
+
+---
+
+## Honesty notes
+
+- Some named-app queries returned adjacent apps; this doc **labels substitutions** instead of inventing Wellfound/Ashby URLs.
+- No codebase implementation started until this Mobbin gate passed (per prompt).
+- Employer Mobbin patterns apply to **web employer** only for Expo scope.

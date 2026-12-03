@@ -1,0 +1,250 @@
+import { Button } from "@/components/ui/Button";
+import {
+  addMilestone,
+  fetchPlan,
+  patchPlan,
+  userFacingCpiError,
+  type CpiPlan,
+} from "@/lib/career/potential";
+import { useSessionStore } from "@/stores/session";
+import { colors, radius, space } from "@hireasian/tokens";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function DevelopmentPlanScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const accessToken = useSessionStore((s) => s.accessToken);
+  const [plan, setPlan] = useState<CpiPlan | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [milestoneTitle, setMilestoneTitle] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!id || !accessToken) {
+      setLoading(false);
+      setError("Sign in to view this plan.");
+      return;
+    }
+    setLoading(true);
+    try {
+      setPlan(await fetchPlan(id));
+    } catch (e) {
+      setError(userFacingCpiError(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [id, accessToken]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const onAdd = async () => {
+    if (!plan || !milestoneTitle.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await addMilestone(plan.plan_id, milestoneTitle.trim());
+      setPlan(next);
+      setMilestoneTitle("");
+    } catch (e) {
+      setError(userFacingCpiError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const markComplete = async () => {
+    if (!plan || busy) return;
+    setBusy(true);
+    try {
+      setPlan(await patchPlan(plan.plan_id, { status: "completed" }));
+    } catch (e) {
+      setError(userFacingCpiError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const milestones = plan?.body?.milestones || [];
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={styles.backBtn}
+        >
+          <Text style={styles.backMark}>‹</Text>
+        </Pressable>
+        <Text style={styles.headerTitle}>Development plan</Text>
+        <View style={{ width: 44 }} />
+      </View>
+
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.jade} />
+        </View>
+      ) : null}
+
+      {!loading && plan ? (
+        <>
+          <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+            <Text style={styles.title}>{plan.title}</Text>
+            <Text style={styles.muted}>
+              {plan.status} · {plan.horizon} term · pathway {plan.pathway_id}
+            </Text>
+            <Text style={styles.limit}>
+              Horizons are planning aids (0–3 months / 3–12 months / 1–3 years) — not promised
+              outcomes. Resume facts are never silently changed.
+            </Text>
+
+            <Text style={styles.sectionTitle}>Milestones</Text>
+            {milestones.length === 0 ? (
+              <Text style={styles.muted}>No milestones yet.</Text>
+            ) : (
+              milestones.map((m) => (
+                <View key={m.milestone_id} style={styles.panel}>
+                  <Text style={styles.panelTitle}>{m.title}</Text>
+                  <Text style={styles.muted}>{m.status || "open"}</Text>
+                </View>
+              ))
+            )}
+
+            <Text style={styles.sectionTitle}>Add milestone</Text>
+            <TextInput
+              accessibilityLabel="New milestone title"
+              value={milestoneTitle}
+              onChangeText={setMilestoneTitle}
+              placeholder="e.g. Document SQL reporting ownership"
+              placeholderTextColor={colors.muted}
+              style={styles.input}
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+
+            <Text style={styles.sectionTitle}>Revision history</Text>
+            {(plan.revision_history || []).slice(-8).map((h, i) => (
+              <Text key={i} style={styles.muted}>
+                {String(h.at || "")} · {String(h.event || "")}
+              </Text>
+            ))}
+            <View style={{ height: 24 }} />
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+            <Button
+              label={busy ? "Saving…" : "Add milestone"}
+              loading={busy}
+              disabled={busy || !milestoneTitle.trim()}
+              onPress={() => void onAdd()}
+            />
+            {plan.status !== "completed" ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void markComplete()}
+                style={styles.linkBtn}
+              >
+                <Text style={styles.link}>Mark plan completed</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: parseInt(space.screenX, 10),
+    marginBottom: 8,
+  },
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  headerTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 17,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  scroll: {
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingBottom: 160,
+    gap: 12,
+  },
+  title: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 22,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  sectionTitle: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.ink,
+    marginTop: 8,
+  },
+  panel: {
+    backgroundColor: colors.surface,
+    borderRadius: parseInt(radius.card, 10),
+    padding: parseInt(space.card, 10),
+    gap: 4,
+    flexShrink: 0,
+  },
+  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    color: colors.ink,
+    backgroundColor: colors.surface,
+  },
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: parseInt(space.screenX, 10),
+    paddingTop: 12,
+    backgroundColor: colors.paper,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    gap: 8,
+  },
+  linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  error: { fontSize: 13, color: colors.danger },
+});

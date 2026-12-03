@@ -1,4 +1,16 @@
-export { colors, type ColorToken } from "./colors";
+export {
+  colors,
+  colorsDark,
+  themeColors,
+  type ColorToken,
+  type ColorDarkToken,
+} from "./colors";
+export {
+  easing,
+  duration,
+  spring,
+  type SpringToken,
+} from "./motion";
 
 // from design/tokens/tokens.json
 export const fonts = {
@@ -14,6 +26,12 @@ export const fontSize = {
   title: "24px",
   headline: "30px",
   display: "34px",
+} as const;
+
+export const letterSpacing = {
+  display: "-0.025em",
+  title: "-0.02em",
+  body: "0",
 } as const;
 
 export const radius = {
@@ -41,4 +59,10 @@ export const size = {
   statusArea: "44px",
   frameW: "390px",
   frameH: "844px",
+} as const;
+
+export const shadow = {
+  swipeCard: "0 1px 2px rgba(20,23,26,.06), 0 12px 32px rgba(20,23,26,.10)",
+  welcomeCard: "0 18px 36px rgba(4,40,30,.35)",
+  lift: "0 2px 8px rgba(20,23,26,.08)",
 } as const;
