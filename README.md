@@ -167,3 +167,5 @@ packages/contracts   Shared API types
 design/              UI handoff (source of truth for screens)
 docs/                Specs, plans, ADRs, OSS audit
 ```
+
+# Hireasian
