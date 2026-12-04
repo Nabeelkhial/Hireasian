@@ -21,8 +21,7 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "api", "version": _VERSION}
 
 
-@router.get("/health/ready")
-def ready(session: Session = Depends(get_session)) -> dict[str, Any]:
+def _ready_payload(session: Session) -> dict[str, Any]:
     """Liveness + DB connectivity. Never returns secrets."""
     db_ok = False
     detail = "ok"
@@ -37,6 +36,17 @@ def ready(session: Session = Depends(get_session)) -> dict[str, Any]:
         "service": "api",
         "checks": {"database": {"ok": db_ok, "detail": detail if not db_ok else "ok"}},
     }
+
+
+@router.get("/health/ready")
+def ready(session: Session = Depends(get_session)) -> dict[str, Any]:
+    return _ready_payload(session)
+
+
+@router.get("/ready")
+def ready_alias(session: Session = Depends(get_session)) -> dict[str, Any]:
+    """Alias for load balancers that probe ``/api/v1/ready``."""
+    return _ready_payload(session)
 
 
 @router.get("/health/metrics")

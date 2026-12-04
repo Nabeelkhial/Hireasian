@@ -46,6 +46,8 @@ type Props = {
   emptyPrimaryLabel?: string;
   emptySecondaryLabel?: string;
   onEmptySecondary?: () => void;
+  resumeReady?: boolean;
+  prefsComplete?: boolean;
 };
 
 export function SwipeDeck({
@@ -57,7 +59,10 @@ export function SwipeDeck({
   emptyPrimaryLabel = "Start over",
   emptySecondaryLabel,
   onEmptySecondary,
+  resumeReady = false,
+  prefsComplete = false,
 }: Props) {
+  const fitHints = { resumeReady, prefsComplete };
   const router = useRouter();
   const theme = useThemeColors();
   const reduceMotion = useReducedMotion();
@@ -248,17 +253,18 @@ export function SwipeDeck({
   if (!current) return null;
 
   return (
-    <View style={styles.wrap}>
+    <View style={styles.wrap} testID="discover-deck">
       <View style={styles.deck}>
         {jobs[state.index + 1] ? (
           <View style={[styles.backCard, { transform: [{ scale: 0.96 }] }]}>
-            <SwipeCard job={jobs[state.index + 1]} />
+            <SwipeCard job={jobs[state.index + 1]} fitHints={fitHints} />
           </View>
         ) : null}
         <GestureDetector gesture={pan}>
           <Animated.View style={[styles.frontCard, cardStyle]}>
             <SwipeCard
               job={current}
+              fitHints={fitHints}
               onOpenDetails={() => openJob(current.id)}
             />
             <Animated.View pointerEvents="none" style={[styles.stampOverlay, yesStyle]}>
@@ -285,6 +291,7 @@ export function SwipeDeck({
           <View style={styles.toast} accessibilityRole="summary">
             <Text style={styles.toastText}>{state.toast}</Text>
             <Pressable
+              testID="discover-undo"
               accessibilityRole="button"
               accessibilityLabel="Undo"
               onPress={() => {
@@ -301,6 +308,7 @@ export function SwipeDeck({
           </View>
         ) : null}
         <Pressable
+          testID="discover-pass"
           accessibilityRole="button"
           accessibilityLabel="Pass"
           onPress={() => flyThenCommit("pass")}
@@ -309,6 +317,7 @@ export function SwipeDeck({
           <Text style={styles.btnPassX}>✕</Text>
         </Pressable>
         <Pressable
+          testID="discover-priority-save"
           accessibilityRole="button"
           accessibilityLabel="Priority save"
           onPress={() => flyThenCommit("priority")}
@@ -317,6 +326,7 @@ export function SwipeDeck({
           <Text style={styles.btnPrioIcon}>↑</Text>
         </Pressable>
         <Pressable
+          testID="discover-interested"
           accessibilityRole="button"
           accessibilityLabel="Interested"
           onPress={() => flyThenCommit("interested")}

@@ -1,7 +1,9 @@
 import { refreshAccessToken } from "@/lib/auth-refresh";
+import { resolveApiUrl } from "@/lib/apiUrl";
 import { getAccessToken, useSessionStore } from "@/stores/session";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
+// Fail-closed in release: resolveApiUrl throws if EXPO_PUBLIC_API_URL is missing/local.
+export const API_URL = resolveApiUrl();
 export const DEVICE_ID = "mobile-dev-1";
 
 function authHeaders(extra?: Record<string, string>): Record<string, string> {
@@ -33,12 +35,23 @@ type ApiFetchInit = {
 async function apiFetchRaw(
   path: string,
   init: ApiFetchInit,
-  retried: boolean,
+  opts: { networkRetried?: boolean; authRetried?: boolean } = {},
 ): Promise<Response> {
-  const res = await fetch(`${API_URL}${path}`, init);
+  const networkRetried = opts.networkRetried ?? false;
+  const authRetried = opts.authRetried ?? false;
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, init);
+  } catch (err) {
+    // One automatic retry on transient network failures (cold tab, wake from sleep).
+    if (!networkRetried) {
+      return apiFetchRaw(path, init, { networkRetried: true, authRetried });
+    }
+    throw err;
+  }
   if (
     res.status === 401 &&
-    !retried &&
+    !authRetried &&
     shouldAttemptRefreshOn401(path)
   ) {
     const refreshed = await refreshAccessToken();
@@ -53,7 +66,10 @@ async function apiFetchRaw(
     } else {
       delete nextHeaders.Authorization;
     }
-    return apiFetchRaw(path, { ...init, headers: nextHeaders }, true);
+    return apiFetchRaw(path, { ...init, headers: nextHeaders }, {
+      networkRetried,
+      authRetried: true,
+    });
   }
   return res;
 }
@@ -79,13 +95,18 @@ export class ApiError extends Error {
 
 async function parseJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    let message = `HTTP ${res.status}`;
+    let message =
+      res.status === 429
+        ? "Too many attempts — wait a moment and try again"
+        : `HTTP ${res.status}`;
     let code: string | undefined;
     let body: unknown;
     try {
       body = await res.json();
       const detail = (body as { detail?: unknown }).detail;
-      if (typeof detail === "string") {
+      if (res.status === 429) {
+        message = "Too many attempts — wait a moment and try again";
+      } else if (typeof detail === "string") {
         message = detail;
       } else if (detail && typeof detail === "object") {
         const d = detail as ApiErrorBody;
@@ -104,8 +125,20 @@ export async function apiGet<T>(path: string): Promise<T> {
   const res = await apiFetchRaw(path, {
     method: "GET",
     headers: authHeaders(),
-  }, false);
+  });
   return parseJson<T>(res);
+}
+
+/** GET a text/HTML body (e.g. resume preview). No JSON Content-Type on a GET. */
+export async function apiGetText(path: string): Promise<string> {
+  const headers = authHeaders({ Accept: "text/html" });
+  delete headers["Content-Type"];
+  const res = await apiFetchRaw(path, { method: "GET", headers });
+  if (!res.ok) {
+    // Reuses the JSON error parsing so failures surface as ApiError.
+    return parseJson<string>(res);
+  }
+  return res.text();
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
@@ -113,7 +146,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     method: "POST",
     headers: authHeaders(),
     body: JSON.stringify(body),
-  }, false);
+  });
   return parseJson<T>(res);
 }
 
@@ -122,7 +155,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
     method: "PATCH",
     headers: authHeaders(),
     body: JSON.stringify(body),
-  }, false);
+  });
   return parseJson<T>(res);
 }
 
@@ -131,7 +164,7 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
     method: "PUT",
     headers: authHeaders(),
     body: JSON.stringify(body),
-  }, false);
+  });
   return parseJson<T>(res);
 }
 
@@ -139,7 +172,7 @@ export async function apiDelete<T>(path: string): Promise<T> {
   const res = await apiFetchRaw(path, {
     method: "DELETE",
     headers: authHeaders(),
-  }, false);
+  });
   return parseJson<T>(res);
 }
 
@@ -159,6 +192,6 @@ export async function apiUpload<T>(path: string, file: { uri: string; name: stri
     method: "POST",
     headers,
     body: form,
-  }, false);
+  });
   return parseJson<T>(res);
 }

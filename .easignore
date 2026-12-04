@@ -1,0 +1,22 @@
+# Keep EAS Android candidate uploads lean (monorepo).
+services/
+docs/
+design/screenshots/
+design/inventory.json
+**/.venv/
+**/__pycache__/
+**/*.db
+**/coverage/
+**/.pytest_cache/
+**/.maestro/
+**/maestro-runs/
+**/builds/
+**/*.apk
+**/.turbo/
+**/.next/
+**/dist/
+backups/
+.tmp-skills/
+.superpowers/
+*.log
+.git/

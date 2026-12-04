@@ -1,0 +1,70 @@
+# Job Detail → ScoreRing → Tailor / Apply Prep. Stop before external submit.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/login-beta-candidate.yaml
+    env:
+      CLEAR_STATE: "false"
+
+- tapOn:
+    id: tab-discover
+- assertVisible:
+    id: discover-screen
+- extendedWaitUntil:
+    visible:
+      id: discover-job-details
+    timeout: 20000
+- tapOn:
+    id: discover-job-details
+
+- extendedWaitUntil:
+    visible:
+      id: score-ring
+    timeout: 15000
+- assertVisible:
+    id: score-ring
+
+- scrollUntilVisible:
+    element:
+      text: "Tailor Resume"
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 40
+- tapOn:
+    text: "Tailor Resume"
+- back
+
+- scrollUntilVisible:
+    element:
+      id: job-prepare-application
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 40
+- tapOn:
+    id: job-prepare-application
+
+# Honesty: paywall when no plan — no fake checkout / no hardcoded US$9.99.
+- extendedWaitUntil:
+    visible:
+      id: paywall-screen
+    timeout: 10000
+- assertVisible:
+    id: paywall-screen
+- assertVisible:
+    id: paywall-mode-label
+- assertVisible:
+    id: paywall-primary-cta
+- assertNotVisible:
+    text: "US$9.99"
+- assertNotVisible:
+    text: "Activate Yearly (lab)"
+- scrollUntilVisible:
+    element:
+      id: paywall-unavailable-note
+    direction: DOWN
+    timeout: 8000
+    visibilityPercentage: 20
+- assertVisible:
+    id: paywall-unavailable-note
+- tapOn:
+    id: paywall-browse-secondary

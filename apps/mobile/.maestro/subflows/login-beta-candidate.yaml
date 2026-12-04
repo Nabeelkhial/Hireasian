@@ -1,0 +1,61 @@
+# Authenticate a beta candidate and land on Discover.
+# Requires a seeded account with resume_ready (see BETA_PRODUCTION_LAUNCH_RUNBOOK.md):
+#   -e BETA_CANDIDATE_EMAIL=... -e BETA_CANDIDATE_PASSWORD=...
+# Email verification is skipped in beta (REQUIRE_EMAIL_VERIFICATION=false).
+appId: ${APP_ID}
+---
+- runFlow:
+    file: launch-for-mode.yaml
+    env:
+      CLEAR_STATE: ${CLEAR_STATE}
+- runFlow:
+    when:
+      true: ${APP_MODE == 'expogo'}
+    file: dismiss-expo-overlay.yaml
+
+- runFlow:
+    when:
+      visible:
+        id: tab-discover
+    commands:
+      - tapOn:
+          id: tab-discover
+      - assertVisible:
+          id: discover-screen
+
+- runFlow:
+    when:
+      visible:
+        id: welcome-sign-in-link
+    commands:
+      - tapOn:
+          id: welcome-sign-in-link
+      - extendedWaitUntil:
+          visible:
+            id: sign-in-email
+          timeout: 10000
+      - tapOn:
+          id: sign-in-email
+      - eraseText
+      - inputText: ${BETA_CANDIDATE_EMAIL}
+      - tapOn:
+          id: sign-in-password
+      - eraseText
+      - inputText: ${BETA_CANDIDATE_PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          id: sign-in-submit
+      # Dismiss auth error dialog if present so failures are visible in screenshots.
+      - runFlow:
+          when:
+            visible: "OK"
+          commands:
+            - tapOn: "OK"
+      - extendedWaitUntil:
+          visible:
+            id: tab-discover
+          timeout: 25000
+      - tapOn:
+          id: tab-discover
+      - assertVisible:
+          id: discover-screen

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -28,6 +28,7 @@ from app.modules.matching.score import explain_for_candidate
 from app.modules.ai_gateway.gateway import last_meter_rows
 from app.modules.ops_auth import require_ops_auth
 from app.modules.profile.resume_generate import render_html, render_pdf_bytes
+from app.modules.rate_limit import check_rate_limit, client_ip
 
 router = APIRouter(tags=["intelligence"])
 
@@ -388,6 +389,76 @@ def ai_usage_meter(
 # ---------------------------------------------------------------------------
 
 
+def _ri_muted(session: Session, candidate: Candidate) -> set[str]:
+    from app.modules.suggestion_mutes.service import muted_keys
+
+    return muted_keys(session, candidate, "ri_skill")
+
+
+def _ri_public(
+    session: Session, candidate: Candidate, row: Any, muted: set[str] | None = None
+) -> dict[str, Any]:
+    from app.modules.resume_intelligence_v2.service import snapshot_public
+
+    return snapshot_public(
+        row, muted_skills=muted if muted is not None else _ri_muted(session, candidate)
+    )
+
+
+def _jsri_muted(session: Session, candidate: Candidate, job: Job) -> set[str]:
+    from app.modules.suggestion_mutes.service import muted_keys
+
+    return muted_keys(session, candidate, "jsri_improvement", job.id)
+
+
+def _jsri_public(
+    session: Session,
+    candidate: Candidate,
+    job: Job,
+    row: Any,
+    *,
+    with_match: bool = False,
+    muted: set[str] | None = None,
+) -> dict[str, Any]:
+    from app.modules.job_specific_ri.service import snapshot_public
+
+    return snapshot_public(
+        row,
+        match_1_0=_match_1_0_block(job, candidate) if with_match else None,
+        muted=muted if muted is not None else _jsri_muted(session, candidate, job),
+    )
+
+
+def _tailor_muted(session: Session, candidate: Candidate, job: Job) -> set[str]:
+    from app.modules.suggestion_mutes.service import muted_keys
+
+    return muted_keys(session, candidate, "tailor_suggestion", job.id)
+
+
+def _version_public(
+    session: Session, candidate: Candidate, row: Any, muted: set[str] | None = None
+) -> dict[str, Any]:
+    from app.modules.job_resume_tailoring.service import version_public
+
+    job = session.get(Job, row.job_id)
+    if muted is None:
+        muted = _tailor_muted(session, candidate, job) if job is not None else set()
+    return version_public(row, muted)
+
+
+_PREVIEW_HEADERS = {
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'"
+    ),
+}
+
+
+def _preview_response(html: str) -> HTMLResponse:
+    return HTMLResponse(html, headers=dict(_PREVIEW_HEADERS))
+
+
 class SkillReviewIn(BaseModel):
     skill_id: str = Field(min_length=1, max_length=128)
     decision: str = Field(pattern="^(confirm|reject)$")
@@ -410,20 +481,23 @@ def resume_intelligence_v2(
     # but factually stale snapshot after PUT /resumes/facts).
     row = analyze_and_store(session, candidate, force=bool(refresh))
     session.commit()
-    return {"data": snapshot_public(row)}
+    return {"data": _ri_public(session, candidate, row)}
 
 
 @router.post("/me/resume-intelligence/v2/analyze")
 def resume_intelligence_v2_analyze(
+    request: Request,
     session: Session = Depends(get_session),
     candidate: Candidate = Depends(get_current_candidate),
 ) -> dict[str, Any]:
     """Recompute analysis. Idempotent on (facts_hash, version_bundle, skill_reviews)."""
+    check_rate_limit(f"ri_analyze:{candidate.id}", limit=20, window_seconds=3600)
+    check_rate_limit(f"ri_analyze_ip:{client_ip(request)}", limit=40, window_seconds=3600)
     from app.modules.resume_intelligence_v2.service import analyze_and_store, snapshot_public
 
     row = analyze_and_store(session, candidate, force=False)
     session.commit()
-    return {"data": snapshot_public(row)}
+    return {"data": _ri_public(session, candidate, row)}
 
 
 @router.get("/me/resume-intelligence/v2/snapshots")
@@ -436,8 +510,9 @@ def resume_intelligence_v2_snapshots(
     from app.modules.resume_intelligence_v2.service import list_snapshots, snapshot_public
 
     rows = list_snapshots(session, candidate, limit=limit)
+    muted = _ri_muted(session, candidate)
     return {
-        "data": [snapshot_public(r) for r in rows],
+        "data": [_ri_public(session, candidate, r, muted) for r in rows],
         "count": len(rows),
         "note": "Latest current-facts analysis uses GET /v2; this list is chronological history.",
     }
@@ -455,7 +530,7 @@ def resume_intelligence_v2_snapshot_by_id(
     row = get_snapshot_for_candidate(session, candidate, snapshot_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Snapshot not found")
-    return {"data": snapshot_public(row)}
+    return {"data": _ri_public(session, candidate, row)}
 
 
 @router.get("/me/resume-intelligence/v2/quality")
@@ -467,7 +542,7 @@ def resume_intelligence_v2_quality(
 
     row = analyze_and_store(session, candidate, force=False)
     session.commit()
-    data = snapshot_public(row)
+    data = _ri_public(session, candidate, row)
     return {
         "data": data.get("resume_quality"),
         "snapshot_id": data.get("snapshot_id"),
@@ -485,7 +560,7 @@ def resume_intelligence_v2_skills(
 
     row = analyze_and_store(session, candidate, force=False)
     session.commit()
-    data = snapshot_public(row)
+    data = _ri_public(session, candidate, row)
     return {
         "data": data.get("skills"),
         "inferred_transferable": (data.get("skills") or {}).get("inferred_transferable"),
@@ -515,9 +590,47 @@ def resume_intelligence_v2_skill_review(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session.commit()
     return {
-        "data": snapshot_public(row),
+        "data": _ri_public(session, candidate, row),
         "note": "Skill review recorded on analysis snapshot. Fact mutations use PUT /resumes/facts.",
     }
+
+
+
+@router.post("/me/resume-intelligence/v2/items/{skill_id}/mute")
+def resume_intelligence_v2_mute_item(
+    skill_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    """Hide a review item from the candidate's list. Display-only; snapshot identity is unchanged."""
+    from app.modules.resume_intelligence_v2.service import analyze_and_store, snapshot_ids
+    from app.modules.suggestion_mutes.service import mute
+
+    key = skill_id.strip()
+    row = analyze_and_store(session, candidate, force=False)
+    if key not in snapshot_ids(row):
+        raise HTTPException(status_code=422, detail="Unknown skill_id for current snapshot")
+    mute(session, candidate, "ri_skill", key)
+    session.commit()
+    return {"data": _ri_public(session, candidate, row), "muted": True}
+
+
+@router.delete("/me/resume-intelligence/v2/items/{skill_id}/mute")
+def resume_intelligence_v2_unmute_item(
+    skill_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    from app.modules.resume_intelligence_v2.service import analyze_and_store, snapshot_ids
+    from app.modules.suggestion_mutes.service import unmute
+
+    key = skill_id.strip()
+    row = analyze_and_store(session, candidate, force=False)
+    if key not in snapshot_ids(row) and key not in _ri_muted(session, candidate):
+        raise HTTPException(status_code=422, detail="Unknown skill_id for current snapshot")
+    unmute(session, candidate, "ri_skill", key)
+    session.commit()
+    return {"data": _ri_public(session, candidate, row), "muted": False}
 
 
 # ---------------------------------------------------------------------------
@@ -570,7 +683,7 @@ def job_resume_analysis_v2(
     row = analyze_and_store(session, candidate, job, force=bool(refresh))
     session.commit()
     return {
-        "data": snapshot_public(row, match_1_0=_match_1_0_block(job, candidate)),
+        "data": _jsri_public(session, candidate, job, row, with_match=True),
         "note": "Job-Specific Resume Intelligence (rj-2.0.0). Not a hiring prediction.",
     }
 
@@ -578,16 +691,19 @@ def job_resume_analysis_v2(
 @router.post("/jobs/{job_id}/resume-analysis/v2/analyze")
 def job_resume_analysis_v2_analyze(
     job_id: UUID,
+    request: Request,
     session: Session = Depends(get_session),
     candidate: Candidate = Depends(get_current_candidate),
 ) -> dict[str, Any]:
+    check_rate_limit(f"jsri_analyze:{candidate.id}", limit=30, window_seconds=3600)
+    check_rate_limit(f"jsri_analyze_ip:{client_ip(request)}", limit=60, window_seconds=3600)
     from app.modules.job_specific_ri.service import analyze_and_store, snapshot_public
 
     job = _load_active_job(session, job_id)
     row = analyze_and_store(session, candidate, job, force=False)
     session.commit()
     return {
-        "data": snapshot_public(row, match_1_0=_match_1_0_block(job, candidate)),
+        "data": _jsri_public(session, candidate, job, row, with_match=True),
         "note": "Idempotent on facts + job description + skill reviews + engine versions.",
     }
 
@@ -603,8 +719,9 @@ def job_resume_analysis_v2_snapshots(
 
     job = _load_active_job(session, job_id)
     rows = list_snapshots(session, candidate, job, limit=limit)
+    muted = _jsri_muted(session, candidate, job)
     return {
-        "data": [snapshot_public(r) for r in rows],
+        "data": [_jsri_public(session, candidate, job, r, muted=muted) for r in rows],
         "count": len(rows),
         "note": "Candidate-owned history for this job only.",
     }
@@ -623,7 +740,7 @@ def job_resume_analysis_v2_snapshot_by_id(
     row = get_snapshot_for_candidate(session, candidate, job, snapshot_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Snapshot not found")
-    return {"data": snapshot_public(row, match_1_0=_match_1_0_block(job, candidate))}
+    return {"data": _jsri_public(session, candidate, job, row, with_match=True)}
 
 
 @router.get("/jobs/{job_id}/resume-analysis/v2/requirements")
@@ -637,7 +754,7 @@ def job_resume_analysis_v2_requirements(
     job = _load_active_job(session, job_id)
     row = analyze_and_store(session, candidate, job, force=False)
     session.commit()
-    data = snapshot_public(row)
+    data = _jsri_public(session, candidate, job, row)
     return {
         "data": data.get("requirements") or [],
         "extraction": data.get("extraction"),
@@ -670,9 +787,52 @@ def job_resume_analysis_v2_improvement_decision(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session.commit()
     return {
-        "data": snapshot_public(row, match_1_0=_match_1_0_block(job, candidate)),
+        "data": _jsri_public(session, candidate, job, row, with_match=True),
         "note": "Decision stored only. Use PUT /resumes/facts to change authoritative resume content.",
     }
+
+
+
+@router.post("/jobs/{job_id}/resume-analysis/v2/improvements/{improvement_id}/mute")
+def job_resume_analysis_v2_mute_improvement(
+    job_id: UUID,
+    improvement_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    from app.modules.job_specific_ri.service import analyze_and_store, improvement_ids
+    from app.modules.suggestion_mutes.service import mute
+
+    job = _load_active_job(session, job_id)
+    key = improvement_id.strip()
+    row = analyze_and_store(session, candidate, job, force=False)
+    if key not in improvement_ids(row):
+        raise HTTPException(status_code=422, detail="Unknown improvement_id for this job")
+    if key in (row.improvement_decisions or {}):
+        raise HTTPException(status_code=409, detail="Improvement already decided")
+    mute(session, candidate, "jsri_improvement", key, job.id)
+    session.commit()
+    return {"data": _jsri_public(session, candidate, job, row, with_match=True), "muted": True}
+
+
+@router.delete("/jobs/{job_id}/resume-analysis/v2/improvements/{improvement_id}/mute")
+def job_resume_analysis_v2_unmute_improvement(
+    job_id: UUID,
+    improvement_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    from app.modules.job_specific_ri.service import analyze_and_store, improvement_ids
+    from app.modules.suggestion_mutes.service import unmute
+
+    job = _load_active_job(session, job_id)
+    key = improvement_id.strip()
+    row = analyze_and_store(session, candidate, job, force=False)
+    if key not in improvement_ids(row) and key not in _jsri_muted(session, candidate, job):
+        raise HTTPException(status_code=422, detail="Unknown improvement_id for this job")
+    unmute(session, candidate, "jsri_improvement", key, job.id)
+    session.commit()
+    return {"data": _jsri_public(session, candidate, job, row, with_match=True), "muted": False}
 
 
 # ---------------------------------------------------------------------------
@@ -692,11 +852,14 @@ class TailorDraftIn(BaseModel):
 @router.post("/jobs/{job_id}/resume-versions")
 def create_job_resume_version(
     job_id: UUID,
+    request: Request,
     body: TailorDraftIn | None = None,
     session: Session = Depends(get_session),
     candidate: Candidate = Depends(get_current_candidate),
 ) -> dict[str, Any]:
     """Create or reuse a draft job-specific resume from master + JSRI suggestions."""
+    check_rate_limit(f"jsri_tailor:{candidate.id}", limit=30, window_seconds=3600)
+    check_rate_limit(f"jsri_tailor_ip:{client_ip(request)}", limit=60, window_seconds=3600)
     from app.modules.job_resume_tailoring.service import create_or_get_draft, version_public
 
     job = _load_active_job(session, job_id)
@@ -704,7 +867,7 @@ def create_job_resume_version(
     row = create_or_get_draft(session, candidate, job, force_new=force)
     session.commit()
     return {
-        "data": version_public(row),
+        "data": _version_public(session, candidate, row),
         "note": "Job-specific draft. Master resume unchanged until you explicitly promote it.",
     }
 
@@ -720,8 +883,9 @@ def list_job_resume_versions(
 
     job = _load_active_job(session, job_id)
     rows = list_versions(session, candidate, job, limit=limit)
+    muted = _tailor_muted(session, candidate, job)
     return {
-        "data": [version_public(r) for r in rows],
+        "data": [_version_public(session, candidate, r, muted) for r in rows],
         "count": len(rows),
         "note": "Candidate-owned version history for this job only.",
     }
@@ -740,7 +904,7 @@ def get_job_resume_version(
     row = get_version_for_candidate(session, candidate, version_id)
     if row is None or row.job_id != job.id:
         raise HTTPException(status_code=404, detail="Resume version not found")
-    return {"data": version_public(row)}
+    return {"data": _version_public(session, candidate, row)}
 
 
 @router.post("/jobs/{job_id}/resume-versions/{version_id}/suggestions/{suggestion_id}/decision")
@@ -776,9 +940,64 @@ def decide_job_resume_suggestion(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session.commit()
     return {
-        "data": version_public(row),
+        "data": _version_public(session, candidate, row),
         "note": "Applied to this job-specific version only — master resume unchanged.",
     }
+
+
+
+def _load_version_suggestion(
+    session: Session, candidate: Candidate, job_id: UUID, version_id: UUID, suggestion_id: str
+) -> tuple[Job, Any, dict[str, Any] | None]:
+    from app.modules.job_resume_tailoring.service import get_version_for_candidate
+
+    job = _load_active_job(session, job_id)
+    row = get_version_for_candidate(session, candidate, version_id)
+    if row is None or row.job_id != job.id:
+        raise HTTPException(status_code=404, detail="Resume version not found")
+    match = next(
+        (s for s in (row.suggestions or []) if s.get("suggestion_id") == suggestion_id.strip()),
+        None,
+    )
+    return job, row, match
+
+
+@router.post("/jobs/{job_id}/resume-versions/{version_id}/suggestions/{suggestion_id}/mute")
+def mute_job_resume_suggestion(
+    job_id: UUID,
+    version_id: UUID,
+    suggestion_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    from app.modules.suggestion_mutes.service import mute
+
+    job, row, match = _load_version_suggestion(session, candidate, job_id, version_id, suggestion_id)
+    if match is None:
+        raise HTTPException(status_code=422, detail="Unknown suggestion_id for this version")
+    if match.get("status") not in (None, "pending"):
+        raise HTTPException(status_code=409, detail="Suggestion already decided")
+    mute(session, candidate, "tailor_suggestion", suggestion_id.strip(), job.id)
+    session.commit()
+    return {"data": _version_public(session, candidate, row), "muted": True}
+
+
+@router.delete("/jobs/{job_id}/resume-versions/{version_id}/suggestions/{suggestion_id}/mute")
+def unmute_job_resume_suggestion(
+    job_id: UUID,
+    version_id: UUID,
+    suggestion_id: str,
+    session: Session = Depends(get_session),
+    candidate: Candidate = Depends(get_current_candidate),
+) -> dict[str, Any]:
+    from app.modules.suggestion_mutes.service import unmute
+
+    job, row, match = _load_version_suggestion(session, candidate, job_id, version_id, suggestion_id)
+    if match is None and suggestion_id.strip() not in _tailor_muted(session, candidate, job):
+        raise HTTPException(status_code=422, detail="Unknown suggestion_id for this version")
+    unmute(session, candidate, "tailor_suggestion", suggestion_id.strip(), job.id)
+    session.commit()
+    return {"data": _version_public(session, candidate, row), "muted": False}
 
 
 @router.post("/jobs/{job_id}/resume-versions/{version_id}/approve")
@@ -801,7 +1020,7 @@ def approve_job_resume_version(
     row = approve_version(session, candidate, row)
     session.commit()
     return {
-        "data": version_public(row),
+        "data": _version_public(session, candidate, row),
         "note": "Approved for use with applications for this job. Master resume still unchanged.",
     }
 
@@ -819,7 +1038,7 @@ def preview_job_resume_version(
     row = get_version_for_candidate(session, candidate, version_id)
     if row is None or row.job_id != job.id:
         raise HTTPException(status_code=404, detail="Resume version not found")
-    return HTMLResponse(render_html(candidate, row.document or {}))
+    return _preview_response(render_html(candidate, row.document or {}))
 
 
 @router.get("/jobs/{job_id}/resume-versions/{version_id}/export")

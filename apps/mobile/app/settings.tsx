@@ -1,11 +1,14 @@
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
+import { shareExportPayload } from "@/lib/settings/exportShare";
 import { useSessionStore } from "@/stores/session";
-import { colors, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -21,6 +24,8 @@ const AI_PREF_KEY = "hireasian.settings.prefer_ai_drafts.v1";
 const SALARY_PREF_KEY = "hireasian.settings.share_salary_target.v1";
 
 export default function SettingsScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const candidate = useSessionStore((s) => s.candidate);
@@ -36,6 +41,8 @@ export default function SettingsScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     setVisible(Boolean(candidate?.discoverable_to_employers));
@@ -107,19 +114,28 @@ export default function SettingsScreen() {
   };
 
   const exportData = async () => {
+    if (exporting) return;
+    setExporting(true);
+    setExportError(null);
     try {
       const data = await apiGet<Record<string, unknown>>("/api/v1/auth/me/export");
-      const json = JSON.stringify(data, null, 2);
+      const result = await shareExportPayload(data);
+      if (!result.ok) {
+        throw new Error(result.error || "Couldn’t share your export.");
+      }
       capture("data_export_requested", {
         applications: Array.isArray(data.applications) ? data.applications.length : 0,
-        bytes: json.length,
+        bytes: result.bytes ?? 0,
       });
-      Alert.alert(
-        "Export ready",
-        `Fetched ${Math.round(json.length / 1024)} KB of profile and applications JSON. Full file share lands in a later build — this confirms your export endpoint works.`,
-      );
     } catch (e) {
-      Alert.alert("Export failed", e instanceof Error ? e.message : "Try again");
+      const message = e instanceof Error ? e.message : "Try again";
+      setExportError(message);
+      Alert.alert("Export failed", message, [
+        { text: "Dismiss", style: "cancel" },
+        { text: "Retry", onPress: () => void exportData() },
+      ]);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -147,14 +163,17 @@ export default function SettingsScreen() {
     onPress,
     danger,
     trailing,
+    testID,
   }: {
     title: string;
     body?: string;
     onPress?: () => void;
     danger?: boolean;
     trailing?: ReactNode;
+    testID?: string;
   }) => (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       disabled={!onPress}
       onPress={onPress}
@@ -261,24 +280,33 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Row
             title="Export everything"
-            body="Profile, applications, AI chats as a file"
-            onPress={() => void exportData()}
+            body={
+              exporting
+                ? "Preparing your export…"
+                : exportError
+                  ? `Last attempt failed — ${exportError}. Tap to retry.`
+                  : "Profile, applications, AI chats — opens the share sheet"
+            }
+            onPress={exporting ? undefined : () => void exportData()}
+            trailing={exporting ? <ActivityIndicator color={colors.jade} /> : undefined}
           />
           <Row
             title="Delete account"
             body="Removes all data within 30 days"
             danger
+            testID="settings-delete-account"
             onPress={() => setDeleteOpen((v) => !v)}
             trailing={<Text style={styles.permBadge}>Permanent</Text>}
           />
         </View>
 
         {deleteOpen ? (
-          <View style={styles.deleteBox}>
+          <View style={styles.deleteBox} testID="settings-delete-confirm">
             <Text style={styles.deleteCopy}>
               Type DELETE to schedule permanent removal in 30 days. Signing in again cancels it.
             </Text>
             <TextInput
+              testID="settings-delete-confirm-input"
               accessibilityLabel="Type DELETE to confirm"
               value={confirmText}
               onChangeText={setConfirmText}
@@ -288,6 +316,7 @@ export default function SettingsScreen() {
               style={styles.deleteInput}
             />
             <Pressable
+              testID="settings-delete-confirm-submit"
               accessibilityRole="button"
               disabled={busy}
               onPress={() => void deleteAccount()}
@@ -313,7 +342,8 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     height: 56,

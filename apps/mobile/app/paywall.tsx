@@ -2,18 +2,27 @@ import { EnterUp } from "@/components/job/EnterUp";
 import { apiPost } from "@/lib/api";
 import {
   allowQaEntitlements,
+  betaModeEnabled,
   paywallModeLabel,
-  paywallPrimaryCtaLabel,
   purchaseHonestyLine,
   purchasesAvailable,
   storeBillingEnabled,
 } from "@/lib/billing/honesty";
-import { PLAN_LINES, PLUS_LOCALIZED_PRICE, plusPriceLine } from "@/stores/subscription";
+import { SPRING_SNAP } from "@/lib/motion/easing";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { PLUS_LOCALIZED_PRICE, plusPriceLine } from "@/stores/subscription";
 import { useSessionStore } from "@/stores/session";
-import { colors, radius, space } from "@hireasian/tokens";
+import { radius, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, ScrollView, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const FEATURES = [
@@ -37,14 +46,125 @@ const FEATURES = [
 
 type PlanKey = "quarterly" | "yearly" | "diamond";
 
+const PLANS: Record<PlanKey, { name: string; cadence: string; cap: string }> = {
+  quarterly: { name: "Quarterly", cadence: "Billed every 3 months", cap: "10 applications a day" },
+  yearly: { name: "Yearly", cadence: "Billed every 12 months", cap: "10 applications a day" },
+  diamond: { name: "Diamond", cadence: "Highest daily cap", cap: "50 applications a day" },
+};
+const PLAN_ORDER: PlanKey[] = ["quarterly", "yearly", "diamond"];
+
+function primaryLabel(plan: PlanKey): string {
+  const name = PLANS[plan].name;
+  if (storeBillingEnabled()) return `Continue with ${name}`;
+  if (allowQaEntitlements()) return `Activate ${name} (lab)`;
+  return "Continue browsing";
+}
+
+/** Restore / cancel / expiry guidance — honest about whether store billing is live. */
+function billingGuidance(): { restore: string; cancel: string; expiry: string } {
+  if (storeBillingEnabled()) {
+    return {
+      restore:
+        "Restore purchases: already subscribed on this Apple ID or Google account? Use Restore purchase above to bring your plan back.",
+      cancel:
+        "Cancellation: manage or cancel any time in your App Store or Google Play subscription settings. Deleting the app does not cancel it.",
+      expiry:
+        "Expiration: if a plan lapses you keep your profile and saved jobs, but preparing new applications pauses until you renew.",
+    };
+  }
+  if (allowQaEntitlements()) {
+    return {
+      restore:
+        "Restore purchases: not available yet. It will work once store billing is live. Lab entitlements are not real purchases and cannot be restored.",
+      cancel:
+        "Cancellation: there is nothing to cancel in lab mode. Store cancellation will be available when store billing is live.",
+      expiry:
+        "Expiration: lab entitlements have no receipt or renewal date. Real expiry applies once store billing is live.",
+    };
+  }
+  return {
+    restore: "Restore purchases will be available when store billing is live.",
+    cancel: "Cancellation will be available in your store account when store billing is live.",
+    expiry: "Expiration rules will be shown here once store billing is live. Nothing is charged today.",
+  };
+}
+
+function PlanCard({
+  plan,
+  selected,
+  disabled,
+  busy,
+  onSelect,
+  theme,
+  styles,
+}: {
+  plan: PlanKey;
+  selected: boolean;
+  disabled: boolean;
+  busy: boolean;
+  onSelect: () => void;
+  theme: ThemeColors;
+  styles: ReturnType<typeof makeStyles>;
+}) {
+  const reduceMotion = useReducedMotion();
+  const progress = useSharedValue(selected ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = reduceMotion ? (selected ? 1 : 0) : withSpring(selected ? 1 : 0, SPRING_SNAP);
+  }, [selected, reduceMotion, progress]);
+
+  const line = theme.line;
+  const jade = theme.jade;
+  const surface = theme.surface;
+  const tint = theme["tint-green"];
+
+  const animStyle = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(progress.value, [0, 1], [line, jade]),
+    backgroundColor: interpolateColor(progress.value, [0, 1], [surface, tint]),
+    transform: [{ scale: reduceMotion ? 1 : 1 + progress.value * 0.012 }],
+  }));
+
+  const meta = PLANS[plan];
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled }}
+      accessibilityLabel={`${meta.name}, ${meta.cap}`}
+      disabled={disabled}
+      onPress={onSelect}
+      style={disabled ? styles.planMuted : undefined}
+    >
+      <Animated.View style={[styles.planCard, animStyle]}>
+        <View style={styles.planTop}>
+          <View style={styles.planHeadCopy}>
+            <Text style={styles.planTitle}>{meta.name}</Text>
+            <Text style={styles.planBody}>
+              {busy ? "Activating…" : `${meta.cap} · ${meta.cadence}`}
+            </Text>
+          </View>
+          <Text style={styles.planPrice}>{purchasesAvailable() ? PLUS_LOCALIZED_PRICE : "—"}</Text>
+        </View>
+        <View style={[styles.radio, selected && styles.radioOn]}>
+          {selected ? <View style={styles.radioDot} /> : null}
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 export default function PaywallScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const setSession = useSessionStore((s) => s.setSession);
   const refreshMe = useSessionStore((s) => s.refreshMe);
   const accessToken = useSessionStore((s) => s.accessToken);
   const candidate = useSessionStore((s) => s.candidate);
+  const [selected, setSelected] = useState<PlanKey>("yearly");
   const [busy, setBusy] = useState<PlanKey | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const guidance = billingGuidance();
 
   const onRestore = () => {
     if (storeBillingEnabled()) {
@@ -56,25 +176,24 @@ export default function PaywallScreen() {
     }
     Alert.alert(
       "Restore unavailable",
-      "In-app purchases are not connected in this build, so there is nothing to restore. Browse jobs without applying, or use lab entitlements only in development builds.",
+      "Store billing is not live yet, so there is nothing to restore. Restore will be available when store billing is live.",
     );
   };
 
   const activate = async (plan: PlanKey) => {
+    setError(null);
     if (!accessToken) {
-      Alert.alert("Sign in required", "Finish onboarding so we can attach a plan to your account.");
+      setError("Finish onboarding so we can attach a plan to your account.");
       return;
     }
     if (storeBillingEnabled()) {
-      Alert.alert(
-        "Store billing",
-        "Purchase flow is not finished yet. When connected, this button will open the store sheet.",
+      setError(
+        "The store purchase flow is not finished yet. When connected, this button will open the store sheet.",
       );
       return;
     }
     if (!allowQaEntitlements()) {
-      Alert.alert(
-        "Subscription not available",
+      setError(
         "This release build does not activate paid plans without a real store purchase. You can still browse Discover.",
       );
       return;
@@ -111,16 +230,19 @@ export default function PaywallScreen() {
         params: { plan: res.data.plan || plan },
       });
     } catch (e) {
-      Alert.alert("Couldn’t activate plan", e instanceof Error ? e.message : "Try again");
+      setError(e instanceof Error ? e.message : "Couldn’t activate the plan. Check your connection.");
     } finally {
       setBusy(null);
     }
   };
 
+  const purchasesLive = purchasesAvailable();
+
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View testID="paywall-screen" style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Pressable
+          testID="paywall-close"
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={() => router.replace("/(tabs)/discover")}
@@ -132,26 +254,24 @@ export default function PaywallScreen() {
           accessibilityRole="button"
           accessibilityLabel="Restore purchase"
           onPress={onRestore}
+          style={styles.restoreBtn}
         >
           <Text style={styles.restore}>Restore purchase</Text>
         </Pressable>
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <EnterUp>
           <Text style={styles.kicker}>Subscribe to apply</Text>
           <Text style={styles.headline}>Pick a plan to prepare applications</Text>
         </EnterUp>
 
         <EnterUp delayMs={70} style={styles.trialNote}>
-          <Text style={styles.trialNoteText}>
+          <Text style={styles.trialNoteText} testID="paywall-mode-label">
             Onboarding and Discover stay available. Preparing an application needs an active plan.{" "}
-            {paywallModeLabel()} Prices show as store-localized strings (
-            {PLUS_LOCALIZED_PRICE}) — never a hard-coded US$9.99. No Plus tier or free trial in
-            this build.
+            {paywallModeLabel()}
+            {betaModeEnabled() ? " " : " Prices show as store-localized strings. "}
+            No Plus tier or free trial in this build.
           </Text>
         </EnterUp>
 
@@ -170,56 +290,79 @@ export default function PaywallScreen() {
         </EnterUp>
 
         <EnterUp delayMs={200} style={styles.planList}>
-          {(Object.keys(PLAN_LINES) as PlanKey[]).map((plan) => (
-            <Pressable
-              key={plan}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !purchasesAvailable() || busy !== null }}
-              disabled={busy !== null || !purchasesAvailable()}
-              onPress={() => void activate(plan)}
-              style={[styles.planCard, !purchasesAvailable() && styles.planCardMuted]}
-            >
-              <Text style={styles.planTitle}>{plan.charAt(0).toUpperCase() + plan.slice(1)}</Text>
-              <Text style={styles.planBody}>
-                {busy === plan
-                  ? "Activating…"
-                  : purchasesAvailable()
-                    ? PLAN_LINES[plan]
-                    : "Purchases unavailable in this build"}
-              </Text>
-            </Pressable>
-          ))}
+          <View accessibilityRole="radiogroup" style={styles.planList}>
+            {PLAN_ORDER.map((plan) => (
+              <PlanCard
+                key={plan}
+                plan={plan}
+                selected={selected === plan}
+                disabled={busy !== null || !purchasesAvailable()}
+                busy={busy === plan}
+                onSelect={() => setSelected(plan)}
+                theme={theme}
+                styles={styles}
+              />
+            ))}
+          </View>
+          {!purchasesLive ? (
+            <Text style={styles.planNote} testID="paywall-unavailable-note">
+              Purchases unavailable in this build.
+            </Text>
+          ) : null}
+        </EnterUp>
+
+        <EnterUp delayMs={240} style={styles.guidance}>
+          <Text style={styles.guidanceTitle}>Restore, cancel and expiry</Text>
+          <Text style={styles.guidanceText}>{guidance.restore}</Text>
+          <Text style={styles.guidanceText}>{guidance.cancel}</Text>
+          <Text style={styles.guidanceText}>{guidance.expiry}</Text>
+          {!storeBillingEnabled() && allowQaEntitlements() ? (
+            <Text style={styles.labTag}>Lab build · entitlements are not real purchases</Text>
+          ) : null}
         </EnterUp>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+        {error ? (
+          <View accessibilityRole="alert" style={styles.errorBox}>
+            <Text style={styles.errorText}>{error}</Text>
+            {busy === null && purchasesAvailable() ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void activate(selected)}
+                style={styles.retryBtn}
+              >
+                <Text style={styles.retryText}>Retry</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
         <View style={styles.priceRow}>
-          <Text style={styles.price}>
-            {purchasesAvailable() ? PLUS_LOCALIZED_PRICE : "—"}
-          </Text>
+          <Text style={styles.price}>{purchasesAvailable() ? PLUS_LOCALIZED_PRICE : "—"}</Text>
         </View>
         <Text style={styles.priceSub}>
-          {purchasesAvailable()
-            ? `${plusPriceLine()} ${purchaseHonestyLine()}`
-            : purchaseHonestyLine()}
+          {purchasesAvailable() ? `${plusPriceLine()} ${purchaseHonestyLine()}` : purchaseHonestyLine()}
         </Text>
         <Pressable
+          testID="paywall-primary-cta"
           accessibilityRole="button"
-          style={styles.primary}
+          accessibilityState={{ disabled: busy !== null, busy: busy !== null }}
+          style={[styles.primary, busy !== null && styles.primaryBusy]}
           disabled={busy !== null}
           onPress={() => {
-            if (!purchasesAvailable()) {
+            if (!purchasesLive) {
               router.replace("/(tabs)/discover");
               return;
             }
-            void activate("yearly");
+            void activate(selected);
           }}
         >
           <Text style={styles.primaryText}>
-            {busy === "yearly" ? "Activating…" : paywallPrimaryCtaLabel()}
+            {busy !== null ? "Activating…" : primaryLabel(selected)}
           </Text>
         </Pressable>
         <Pressable
+          testID="paywall-browse-secondary"
           accessibilityRole="button"
           onPress={() => router.replace("/(tabs)/discover")}
           style={styles.secondary}
@@ -231,118 +374,169 @@ export default function PaywallScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    height: 56,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: { fontSize: 16, color: colors.ink },
-  restore: { fontSize: 14, fontWeight: "600", color: colors.ink },
-  scroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingBottom: 24,
-    gap: 24,
-  },
-  kicker: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.96,
-    textTransform: "uppercase",
-    color: colors.jade,
-  },
-  headline: {
-    marginTop: 10,
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 32,
-    lineHeight: 34,
-    fontWeight: "600",
-    letterSpacing: -0.8,
-    color: colors.ink,
-  },
-  trialNote: {
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: colors["tint-amber"],
-  },
-  trialNoteText: {
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors["on-tint-amber"],
-  },
-  features: { gap: 16, flexShrink: 0 },
-  featureRow: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
-  featureIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors["tint-green"],
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  featureIconMark: { fontSize: 18, color: colors.jade },
-  featureCopy: { flex: 1, gap: 2 },
-  featureTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  featureBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  planList: { gap: 10, flexShrink: 0 },
-  planCard: {
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    gap: 4,
-  },
-  planCardMuted: { opacity: 0.55 },
-  planTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  planBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  footer: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.surface,
-    gap: 10,
-  },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  price: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 28,
-    fontWeight: "700",
-    color: colors.ink,
-  },
-  priceSub: { fontSize: 13, color: colors.muted, lineHeight: 20 },
-  primary: {
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
-  secondary: {
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: { fontSize: 14, fontWeight: "600", color: colors.ink },
-});
+const makeStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: parseInt(space.screenX, 10),
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    closeBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.line,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    closeMark: { fontSize: 16, color: theme.ink },
+    restoreBtn: { minHeight: 44, justifyContent: "center" },
+    restore: { fontSize: 14, fontWeight: "600", color: theme.ink },
+    scroll: {
+      paddingHorizontal: parseInt(space.screenX, 10),
+      paddingBottom: 24,
+      gap: 24,
+    },
+    kicker: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.96,
+      textTransform: "uppercase",
+      color: theme.jade,
+    },
+    headline: {
+      marginTop: 10,
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 32,
+      lineHeight: 34,
+      fontWeight: "600",
+      letterSpacing: -0.8,
+      color: theme.ink,
+    },
+    trialNote: {
+      padding: 14,
+      borderRadius: 14,
+      backgroundColor: theme["tint-amber"],
+    },
+    trialNoteText: { fontSize: 13, lineHeight: 20, color: theme["on-tint-amber"] },
+    features: { gap: 16, flexShrink: 0 },
+    featureRow: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
+    featureIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: theme["tint-green"],
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0,
+    },
+    featureIconMark: { fontSize: 18, color: theme.jade },
+    featureCopy: { flex: 1, gap: 2 },
+    featureTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+    featureBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    planList: { gap: 10, flexShrink: 0 },
+    planCard: {
+      padding: 14,
+      minHeight: 72,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      justifyContent: "center",
+    },
+    planMuted: { opacity: 0.55 },
+    planTop: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      paddingRight: 32,
+    },
+    planHeadCopy: { flex: 1, gap: 4 },
+    planTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
+    planBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    planPrice: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 13,
+      color: theme.ink,
+      fontVariant: ["tabular-nums"],
+      flexShrink: 0,
+    },
+    planNote: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    radio: {
+      position: "absolute",
+      right: 14,
+      top: 14,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      borderWidth: 2,
+      borderColor: theme.line,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    radioOn: { borderColor: theme.jade },
+    radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.jade },
+    guidance: {
+      padding: 14,
+      borderRadius: 14,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.line,
+      gap: 8,
+      flexShrink: 0,
+    },
+    guidanceTitle: { fontSize: 14, fontWeight: "600", color: theme.ink },
+    guidanceText: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    labTag: {
+      alignSelf: "flex-start",
+      fontSize: 12,
+      fontWeight: "600",
+      color: theme["on-tint-amber"],
+      backgroundColor: theme["tint-amber"],
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 8,
+      overflow: "hidden",
+    },
+    footer: {
+      paddingHorizontal: parseInt(space.screenX, 10),
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: theme.line,
+      backgroundColor: theme.surface,
+      gap: 10,
+    },
+    errorBox: {
+      padding: 12,
+      borderRadius: 12,
+      backgroundColor: theme["tint-red"],
+      gap: 8,
+    },
+    errorText: { fontSize: 13, lineHeight: 19, color: theme["on-tint-red"] },
+    retryBtn: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
+    retryText: { fontSize: 14, fontWeight: "600", color: theme["on-tint-red"] },
+    priceRow: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 6 },
+    price: {
+      fontFamily: "SpaceGrotesk_700Bold",
+      fontSize: 28,
+      fontWeight: "700",
+      color: theme.ink,
+      fontVariant: ["tabular-nums"],
+    },
+    priceSub: { fontSize: 13, color: theme.muted, lineHeight: 20 },
+    primary: {
+      height: 56,
+      borderRadius: parseInt(radius.button, 10),
+      backgroundColor: theme.jade,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    primaryBusy: { opacity: 0.7 },
+    primaryText: { color: theme.surface, fontWeight: "600", fontSize: 16 },
+    secondary: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+    secondaryText: { fontSize: 14, fontWeight: "600", color: theme.ink },
+  });

@@ -1,0 +1,71 @@
+# Profile / Settings / Paywall honesty / employer-web gate (authenticated).
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/login-beta-candidate.yaml
+    env:
+      CLEAR_STATE: "false"
+
+- setDarkMode: enabled
+
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: profile-screen
+- assertVisible:
+    text: "Beta Maestro"
+
+# Paywall honesty from Profile plan card (above Settings on the screen).
+- scrollUntilVisible:
+    element:
+      text: "See plans"
+    direction: DOWN
+    timeout: 12000
+    visibilityPercentage: 30
+- tapOn:
+    text: "See plans"
+- assertVisible:
+    id: paywall-screen
+- assertVisible:
+    id: paywall-mode-label
+- assertNotVisible:
+    text: "Activate Yearly (lab)"
+- assertNotVisible:
+    text: "US$9.99"
+- tapOn:
+    id: paywall-close
+
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: profile-screen
+- scrollUntilVisible:
+    element:
+      text: "Settings"
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 40
+- tapOn:
+    text: "Settings"
+- assertVisible:
+    text: "Settings"
+- scrollUntilVisible:
+    element:
+      id: settings-delete-account
+    direction: DOWN
+    timeout: 10000
+    visibilityPercentage: 40
+- assertVisible:
+    id: settings-delete-account
+- back
+
+# Candidate gate — employer product stays on the web.
+- openLink: hireasian://employer-web
+- extendedWaitUntil:
+    visible:
+      id: employer-web-candidate
+    timeout: 10000
+- assertVisible:
+    text: "Employer tools live on the web"
+- tapOn:
+    id: employer-web-candidate

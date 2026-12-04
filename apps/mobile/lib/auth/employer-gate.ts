@@ -1,7 +1,14 @@
 import { isEmployerAccessToken } from "@/lib/auth/jwt-payload";
+import { resolveApiUrl } from "@/lib/apiUrl";
 
-/** Keep API base local so unit tests do not pull Expo secure-store via `@/lib/api`. */
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
+/** Resolve without importing `@/lib/api` (avoids secure-store in unit tests). */
+const API_URL = (() => {
+  try {
+    return resolveApiUrl();
+  } catch {
+    return process.env.EXPO_PUBLIC_API_URL?.trim() || "http://127.0.0.1:8000";
+  }
+})();
 
 /** Web employer entry — mobile never stores an employer session. */
 export function employerWebLoginUrl(): string {
@@ -60,6 +67,7 @@ export async function credentialsBelongToEmployer(
 export type CandidateAuthAttempt =
   | { kind: "candidate"; accessToken: string; body: Record<string, unknown> }
   | { kind: "employer" }
+  | { kind: "rate_limited" }
   | { kind: "invalid" };
 
 /**
@@ -90,6 +98,9 @@ export async function attemptCandidateLoginOrDetectEmployer(
       }
       if (!accessToken) return { kind: "invalid" };
       return { kind: "candidate", accessToken, body };
+    }
+    if (res.status === 429) {
+      return { kind: "rate_limited" };
     }
   } catch {
     // fall through to employer probe

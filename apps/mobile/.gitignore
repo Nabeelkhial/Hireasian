@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local APK downloads (EAS artifacts — never commit binaries)
+builds/
+*.apk

@@ -87,18 +87,15 @@ export default function WelcomeScreen() {
       </Text>
 
       <View style={styles.ctaBlock}>
-        <Button label="Get started" variant="primary" onPress={goOnboarding} />
-        <View style={styles.oauthRow}>
-          <View style={styles.oauthHalf}>
-            <Button label="Google" variant="secondary" onPress={goOnboarding} />
-          </View>
-          <View style={styles.oauthHalf}>
-            <Button label="Apple" variant="secondary" onPress={goOnboarding} />
-          </View>
-        </View>
+        <Button testID="welcome-get-started" label="Get started" variant="primary" onPress={goOnboarding} />
+        <Text style={[styles.oauthNote, { color: theme.muted }]}>
+          Google and Apple Sign In are not connected in this build. Continue with
+          email onboarding.
+        </Text>
         <Pressable
+          testID="welcome-sign-in-link"
           accessibilityRole="link"
-          onPress={goOnboarding}
+          onPress={() => router.push("/sign-in")}
           style={styles.accountLink}
         >
           <Text style={[styles.accountLinkText, { color: theme.ink }]}>
@@ -106,6 +103,7 @@ export default function WelcomeScreen() {
           </Text>
         </Pressable>
         <Pressable
+          testID="welcome-employer-web-link"
           accessibilityRole="link"
           accessibilityLabel="Hiring teams — open employer web information"
           onPress={() => router.push("/employer-web")}
@@ -209,8 +207,11 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     gap: 10,
   },
-  oauthRow: { flexDirection: "row", gap: 10 },
-  oauthHalf: { flex: 1 },
+  oauthNote: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 19,
+  },
   accountLink: {
     height: 40,
     alignItems: "center",

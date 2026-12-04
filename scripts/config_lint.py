@@ -17,9 +17,16 @@ DEFAULTS = {
         "dev",
         "hireasian-ops-dev-token-change-me",
     },
-    "JWT_SECRET": {"dev", "changeme", "secret", "hireasian-dev-secret"},
     "APPLICATION_CONFIRM_WEBHOOK_SECRET": {"dev", "changeme", "webhook-dev"},
     "HIREASIAN_WEBHOOK_SECRET": {"hireasian-dev-webhook", "dev", "changeme"},
+}
+
+JWT_DEFAULTS = {
+    "hireasian-dev-secret-change-me-32b",
+    "hireasian-dev-secret",
+    "dev",
+    "changeme",
+    "secret",
 }
 
 
@@ -38,6 +45,20 @@ def main() -> int:
             failures.append(f"{key} is unset in production")
         elif val.lower() in {b.lower() for b in bad}:
             failures.append(f"{key} uses a known default value")
+
+    jwt = (
+        os.getenv("HIREASIAN_JWT_SECRET")
+        or os.getenv("SUPABASE_JWT_SECRET")
+        or os.getenv("JWT_SECRET")
+        or ""
+    ).strip()
+    if not jwt:
+        failures.append("HIREASIAN_JWT_SECRET (or SUPABASE_JWT_SECRET / JWT_SECRET) is unset")
+    elif jwt.lower() in JWT_DEFAULTS:
+        failures.append("JWT signing secret is a known development default")
+
+    if not (os.getenv("DATABASE_URL") or "").strip():
+        failures.append("DATABASE_URL is unset in production")
 
     disable_rl = (os.getenv("HIREASIAN_DISABLE_RATE_LIMIT") or "").strip().lower()
     if disable_rl in {"1", "true", "yes", "on"}:

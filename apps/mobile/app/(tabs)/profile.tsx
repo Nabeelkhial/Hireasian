@@ -1,12 +1,15 @@
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
+import { DataState } from "@/components/ui/DataState";
 import { apiGet, apiPatch } from "@/lib/api";
+import { betaModeEnabled } from "@/lib/billing/honesty";
 import { companyInitials } from "@/lib/jobs/initials";
 import { useOnboardingStore } from "@/stores/onboarding";
 import { useSessionStore, type SessionCandidate } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -30,6 +33,8 @@ type MeResponse = SessionCandidate & {
 };
 
 export default function ProfileScreen() {
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -39,6 +44,8 @@ export default function ProfileScreen() {
   const { first, last, email, country } = useOnboardingStore();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [activationError, setActivationError] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState(false);
   const [activationNext, setActivationNext] = useState<{
     id: string;
@@ -50,9 +57,13 @@ export default function ProfileScreen() {
     if (!accessToken) {
       setMe(null);
       setActivationNext(null);
+      setLoadError(null);
+      setActivationError(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
+    setActivationError(false);
     try {
       const body = await apiGet<MeResponse>("/api/v1/auth/me");
       setMe(body);
@@ -90,9 +101,11 @@ export default function ProfileScreen() {
         setActivationNext(next);
       } catch {
         setActivationNext(null);
+        setActivationError(true);
       }
-    } catch {
+    } catch (e) {
       setMe(null);
+      setLoadError(e instanceof Error ? e.message : "Network error");
     } finally {
       setLoading(false);
     }
@@ -138,15 +151,22 @@ export default function ProfileScreen() {
   const plan = me?.plan || candidate?.plan || "";
   const cap = me?.applications_daily_cap ?? candidate?.applications_daily_cap ?? 0;
   const used = me?.applications_count_day ?? candidate?.applications_count_day ?? 0;
+  /** Profile/plan fetch failed and nothing cached — show retry instead of fake "No active plan". */
+  const profileFailed = Boolean(accessToken && loadError && !me);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+    <View testID="profile-screen" style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
           Profile
         </Text>
         {loading ? <BrandLoader variant="inline" label="" style={{ paddingVertical: 0 }} /> : null}
       </View>
+      {betaModeEnabled() ? (
+        <Text testID="profile-beta-access" style={styles.betaBanner}>
+          Beta Access — honest daily caps, no store checkout in this build.
+        </Text>
+      ) : null}
 
       <ScrollView
         contentContainerStyle={[
@@ -165,120 +185,147 @@ export default function ProfileScreen() {
           </View>
         </EnterUp>
 
-        {activationNext ? (
-          <EnterUp delayMs={40} style={styles.activationCard}>
-            <Text style={styles.sectionLabel}>Profile completeness</Text>
-            <Text style={styles.planName}>{activationNext.label}</Text>
-            <Text style={styles.planMeta}>
-              {activationNext.guidance ||
-                "Finish required profile steps to improve matches — we never ask for ethnicity, religion, or age."}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Complete ${activationNext.label}`}
-              onPress={() => {
-                if (activationNext.id === "resume" || activationNext.id === "skills") {
-                  router.push("/resume");
-                  return;
-                }
-                if (activationNext.id === "preferences" || activationNext.id === "roles") {
-                  router.push("/onboarding/preferences");
-                  return;
-                }
-                router.push("/settings");
-              }}
-              style={styles.planCta}
-            >
-              <Text style={styles.planCtaText}>Continue setup</Text>
-            </Pressable>
-          </EnterUp>
-        ) : null}
-
-        <EnterUp delayMs={80} style={styles.visCard}>
-          <View style={styles.visCopy}>
-            <Text style={styles.visTitle}>Visible to employers</Text>
-            <Text style={styles.visNote}>
-              {discoverable
-                ? "Verified employers can find you (opt-in)"
-                : "Hidden. Job discovery still works without this"}
-            </Text>
-          </View>
-          <Switch
-            accessibilityRole="switch"
-            accessibilityLabel="Visible to employers"
-            value={discoverable}
-            disabled={privacyBusy || !accessToken}
-            onValueChange={(v) => void onDiscoverabilityChange(v)}
-            trackColor={{ false: colors.line, true: colors.jade }}
-            thumbColor={colors.surface}
+        {profileFailed ? (
+          <View style={styles.stateBleed}>
+          <DataState
+            kind="error"
+            title="Couldn’t load your profile"
+            body={`Plan, resume status and visibility couldn’t be fetched (${loadError}). Nothing was changed.`}
+            actionLabel="Retry"
+            onAction={() => void load()}
           />
-        </EnterUp>
-
-        <EnterUp delayMs={100} style={styles.planCard}>
-          <Text style={styles.sectionLabel}>Resume</Text>
-          <Text style={styles.planName}>
-            {me?.resume_ready || candidate?.resume_ready
-              ? "Master resume ready"
-              : "Resume required"}
-          </Text>
-          <Text style={styles.planMeta}>
-            {me?.resume_ready || candidate?.resume_ready
-              ? "Employers can view and download the resume on your profile. Applications use this file."
-              : "Upload a file or build from a template before you prepare applications."}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
-              router.push(
-                me?.resume_ready || candidate?.resume_ready ? "/resume" : "/resume/templates",
-              )
-            }
-            style={styles.planCta}
-          >
-            <Text style={styles.planCtaText}>
-              {me?.resume_ready || candidate?.resume_ready ? "Manage resume" : "Add your resume"}
-            </Text>
-          </Pressable>
-        </EnterUp>
-
-        <EnterUp delayMs={120} style={styles.planCard}>
-          <Text style={styles.sectionLabel}>Plan</Text>
-          <Text style={styles.planName}>
-            {plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "No active plan"}
-          </Text>
-          <Text style={styles.planMeta}>
-            {plan
-              ? `${used} of ${cap} applications used today`
-              : "Subscribe to prepare applications"}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/paywall")}
-            style={styles.planCta}
-          >
-            <Text style={styles.planCtaText}>{plan ? "Change plan" : "See plans"}</Text>
-          </Pressable>
-        </EnterUp>
-
-        <EnterUp delayMs={160} style={styles.factsSection}>
-          <Text style={styles.sectionLabel}>What we know</Text>
-          <View style={styles.factsCard}>
-            <View style={styles.factRow}>
-              <View style={styles.factBody}>
-                <Text style={styles.factKey}>Email</Text>
-                <Text style={styles.factVal}>{me?.email || email || "Not set"}</Text>
-              </View>
-              <Text style={styles.factTag}>You said</Text>
-            </View>
-            <View style={[styles.factRow, styles.factRowLast]}>
-              <View style={styles.factBody}>
-                <Text style={styles.factKey}>Country</Text>
-                <Text style={styles.factVal}>{me?.country || country || "Not set"}</Text>
-              </View>
-              <Text style={styles.factTag}>You said</Text>
-            </View>
           </View>
-        </EnterUp>
+        ) : (
+          <>
+            {activationError && !activationNext ? (
+              <View style={styles.stateBleed}>
+                <DataState
+                  kind="error"
+                  title="Couldn’t load profile steps"
+                  body="We couldn’t check which setup steps are left. Your profile is unchanged."
+                  actionLabel="Retry"
+                  onAction={() => void load()}
+                />
+              </View>
+            ) : null}
+            {activationNext ? (
+              <EnterUp delayMs={40} style={styles.activationCard}>
+                <Text style={styles.sectionLabel}>Profile completeness</Text>
+                <Text style={styles.planName}>{activationNext.label}</Text>
+                <Text style={styles.planMeta}>
+                  {activationNext.guidance ||
+                    "Finish required profile steps to improve matches — we never ask for ethnicity, religion, or age."}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Complete ${activationNext.label}`}
+                  onPress={() => {
+                    if (activationNext.id === "resume" || activationNext.id === "skills") {
+                      router.push("/resume");
+                      return;
+                    }
+                    if (activationNext.id === "preferences" || activationNext.id === "roles") {
+                      // Momentum step 3 = preferences bundle (no /onboarding/preferences route).
+                      router.push("/onboarding/3");
+                      return;
+                    }
+                    router.push("/settings");
+                  }}
+                  style={styles.planCta}
+                >
+                  <Text style={styles.planCtaText}>Continue setup</Text>
+                </Pressable>
+              </EnterUp>
+            ) : null}
+
+            <EnterUp delayMs={80} style={styles.visCard}>
+              <View style={styles.visCopy}>
+                <Text style={styles.visTitle}>Visible to employers</Text>
+                <Text style={styles.visNote}>
+                  {discoverable
+                    ? "Verified employers can find you (opt-in)"
+                    : "Hidden. Job discovery still works without this"}
+                </Text>
+              </View>
+              <Switch
+                accessibilityRole="switch"
+                accessibilityLabel="Visible to employers"
+                value={discoverable}
+                disabled={privacyBusy || !accessToken}
+                onValueChange={(v) => void onDiscoverabilityChange(v)}
+                trackColor={{ false: theme.line, true: theme.jade }}
+                ios_backgroundColor={theme.line}
+              />
+            </EnterUp>
+
+            <EnterUp delayMs={100} style={styles.planCard}>
+              <Text style={styles.sectionLabel}>Resume</Text>
+              <Text style={styles.planName}>
+                {me?.resume_ready || candidate?.resume_ready
+                  ? "Master resume ready"
+                  : "Resume required"}
+              </Text>
+              <Text style={styles.planMeta}>
+                {me?.resume_ready || candidate?.resume_ready
+                  ? "Employers can view and download the resume on your profile. Applications use this file."
+                  : "Upload a file or build from a template before you prepare applications."}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push(
+                    me?.resume_ready || candidate?.resume_ready ? "/resume" : "/resume/templates",
+                  )
+                }
+                style={styles.planCta}
+              >
+                <Text style={styles.planCtaText}>
+                  {me?.resume_ready || candidate?.resume_ready ? "Manage resume" : "Add your resume"}
+                </Text>
+              </Pressable>
+            </EnterUp>
+
+            <EnterUp delayMs={120} style={styles.planCard}>
+              <Text style={styles.sectionLabel}>Plan</Text>
+              <Text style={styles.planName}>
+                {plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "No active plan"}
+              </Text>
+              <Text style={styles.planMeta}>
+                {plan
+                  ? `${used} of ${cap} applications used today`
+                  : "Subscribe to prepare applications"}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/paywall")}
+                style={styles.planCta}
+              >
+                <Text style={styles.planCtaText}>{plan ? "Change plan" : "See plans"}</Text>
+              </Pressable>
+            </EnterUp>
+
+            <EnterUp delayMs={160} style={styles.factsSection}>
+              <Text style={styles.sectionLabel}>What we know</Text>
+              <View style={styles.factsCard}>
+                <View style={styles.factRow}>
+                  <View style={styles.factBody}>
+                    <Text style={styles.factKey}>Email</Text>
+                    <Text style={styles.factVal}>{me?.email || email || "Not set"}</Text>
+                  </View>
+                  <Text style={styles.factTag}>You said</Text>
+                </View>
+                <View style={[styles.factRow, styles.factRowLast]}>
+                  <View style={styles.factBody}>
+                    <Text style={styles.factKey}>Country</Text>
+                    <Text style={styles.factVal}>{me?.country || country || "Not set"}</Text>
+                  </View>
+                  <Text style={styles.factTag}>You said</Text>
+                </View>
+              </View>
+            </EnterUp>
+
+          </>
+        )}
 
         <Pressable
           accessibilityRole="button"
@@ -361,8 +408,9 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
+  screen: { flex: 1, backgroundColor: theme.paper },
   header: {
     height: 56,
     paddingHorizontal: parseInt(space.screenX, 10),
@@ -375,18 +423,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "700",
     letterSpacing: -0.72,
-    color: colors.ink,
+    color: theme.ink,
+  },
+  betaBanner: {
+    marginHorizontal: parseInt(space.screenX, 10),
+    marginBottom: 8,
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 18,
+    color: theme.muted,
+    flexShrink: 0,
   },
   scroll: {
     paddingHorizontal: parseInt(space.screenX, 10),
     gap: 16,
   },
+  stateBleed: { marginHorizontal: -parseInt(space.screenX, 10), flexShrink: 0 },
   identity: { flexDirection: "row", alignItems: "center", gap: 14, flexShrink: 0 },
   avatar: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors["tint-green"],
+    backgroundColor: theme["tint-green"],
     alignItems: "center",
     justifyContent: "center",
   },
@@ -394,41 +452,41 @@ const styles = StyleSheet.create({
     fontFamily: "SpaceGrotesk_700Bold",
     fontSize: 22,
     fontWeight: "700",
-    color: colors["jade-dark"],
+    color: theme["on-tint-green"],
   },
   identityText: { flex: 1, gap: 4 },
   name: {
     fontFamily: "SpaceGrotesk_600SemiBold",
     fontSize: 22,
     fontWeight: "600",
-    color: colors.ink,
+    color: theme.ink,
   },
-  meta: { fontSize: 13, color: colors.muted },
+  meta: { fontSize: 13, color: theme.muted },
   visCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.surface,
     flexShrink: 0,
   },
   visCopy: { flex: 1, gap: 4 },
-  visTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  visNote: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  visTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+  visNote: { fontSize: 13, color: theme.muted, lineHeight: 19 },
   activationCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.line,
     gap: 6,
     flexShrink: 0,
   },
   planCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.surface,
     gap: 6,
     flexShrink: 0,
   },
@@ -437,16 +495,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
-    color: colors.muted,
+    color: theme.muted,
   },
-  planName: { fontSize: 18, fontWeight: "600", color: colors.ink },
-  planMeta: { fontSize: 13, color: colors.muted },
+  planName: { fontSize: 18, fontWeight: "600", color: theme.ink },
+  planMeta: { fontSize: 13, color: theme.muted },
   planCta: { marginTop: 8, minHeight: 44, justifyContent: "center" },
-  planCtaText: { fontSize: 15, fontWeight: "600", color: colors.jade },
+  planCtaText: { fontSize: 15, fontWeight: "600", color: theme.jade },
   factsSection: { gap: 8, flexShrink: 0 },
   factsCard: {
     borderRadius: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.surface,
     overflow: "hidden",
   },
   factRow: {
@@ -455,17 +513,17 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    borderBottomColor: theme.line,
   },
   factRowLast: { borderBottomWidth: 0 },
   factBody: { flex: 1, gap: 2 },
-  factKey: { fontSize: 12, color: colors.muted },
-  factVal: { fontSize: 15, fontWeight: "500", color: colors.ink },
+  factKey: { fontSize: 12, color: theme.muted },
+  factVal: { fontSize: 15, fontWeight: "500", color: theme.ink },
   factTag: {
     fontSize: 12,
     fontWeight: "600",
-    color: colors["jade-dark"],
-    backgroundColor: colors["tint-green"],
+    color: theme["on-tint-green"],
+    backgroundColor: theme["tint-green"],
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 999,
@@ -473,26 +531,30 @@ const styles = StyleSheet.create({
   linkCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.surface,
     gap: 4,
     flexShrink: 0,
   },
-  linkTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  linkBody: { fontSize: 13, color: colors.muted },
+  linkTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+  linkBody: { fontSize: 13, color: theme.muted },
   plusCard: {
     padding: 16,
     borderRadius: parseInt(radius.card, 10),
-    backgroundColor: colors.ink,
+    backgroundColor: theme.surfaceElevated,
+    borderWidth: 1,
+    borderColor: theme.line,
+    minHeight: 44,
     gap: 6,
     flexShrink: 0,
   },
-  plusTitle: { fontSize: 16, fontWeight: "600", color: colors.surface },
-  plusBody: { fontSize: parseInt(fontSize.body, 10), color: colors.muted, lineHeight: 20 },
+  plusTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
+  plusBody: { fontSize: parseInt(fontSize.body, 10), color: theme.muted, lineHeight: 20 },
   signOut: {
     minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,
   },
-  signOutText: { fontSize: 15, fontWeight: "600", color: colors.danger },
+  signOutText: { fontSize: 15, fontWeight: "600", color: theme.danger },
 });
+}

@@ -1,18 +1,30 @@
+import { BrandLoader } from "@/components/brand/BrandLoader";
 import { JobListRow } from "@/components/list/JobListRow";
 import { EnterUp } from "@/components/job/EnterUp";
-import { apiGet } from "@/lib/api";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { DataState } from "@/components/ui/DataState";
+import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
+import { apiDelete, apiGet, apiPost } from "@/lib/api";
+import { hapticLight, hapticSuccess } from "@/lib/haptics";
+import { SPRING_SNAP } from "@/lib/motion/easing";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import { useSessionGate } from "@/lib/session/hydration";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  FadeOutDown,
+  LinearTransition,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+/** Reanimated entering/layout often leaves opacity 0 on react-native-web. */
+const RowWrap = Platform.OS === "web" ? View : Animated.View;
+const WEB_NO_ROW_ANIM = Platform.OS === "web";
 
 type SavedJob = {
   id: string;
@@ -25,30 +37,76 @@ type SavedJob = {
 
 type SavedResponse = { data: SavedJob[]; meta: { count: number } };
 
-type Filter = "all" | "priority";
+type Filter = "all" | "interested" | "priority";
+
+type Removed = {
+  job: SavedJob;
+  index: number;
+  /** In-flight DELETE — Undo waits for it so re-save can't race the removal. */
+  pending: Promise<unknown>;
+};
+
+const UNDO_MS = 6000;
 
 export default function SavedScreen() {
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const gate = useSessionGate();
   const [items, setItems] = useState<SavedJob[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "signed_out">("loading");
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [toast, setToast] = useState<{ message: string; removed: Removed | null } | null>(
+    null,
+  );
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const clearToastTimer = useCallback(() => {
+    if (toastTimer.current) {
+      clearTimeout(toastTimer.current);
+      toastTimer.current = null;
+    }
+  }, []);
+
+  const showToast = useCallback(
+    (message: string, removed: Removed | null) => {
+      clearToastTimer();
+      setToast({ message, removed });
+      toastTimer.current = setTimeout(() => {
+        setToast(null);
+        toastTimer.current = null;
+      }, UNDO_MS);
+    },
+    [clearToastTimer],
+  );
+
+  useEffect(() => clearToastTimer, [clearToastTimer]);
+
+  const gatePhase = gate.phase;
   const load = useCallback(async () => {
+    if (gatePhase === "hydrating") {
+      setStatus("loading");
+      return;
+    }
+    if (gatePhase !== "ready") {
+      setStatus("signed_out");
+      setItems([]);
+      return;
+    }
     setStatus("loading");
     setError(null);
     try {
       const body = await apiGet<SavedResponse>("/api/v1/saved");
       setItems(body.data);
-      setStatus(body.data.length ? "ready" : "empty");
+      setStatus("ready");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Network error");
       setStatus("error");
     }
-  }, []);
+  }, [gatePhase]);
 
   useEffect(() => {
     void load();
@@ -63,14 +121,33 @@ export default function SavedScreen() {
     [items],
   );
 
-  const showPriority = filter === "all" || filter === "priority";
-  const showInterested = filter === "all";
-  const priorityOnly =
-    filter === "priority"
-      ? priority
-      : filter === "all"
-        ? interested
-        : [];
+  const filterOptions = useMemo<readonly SegmentOption<Filter>[]>(
+    () => [
+      { key: "all", label: `All ${items.length}`, accessibilityLabel: `All, ${items.length} saved` },
+      {
+        key: "interested",
+        label: `Interested ${interested.length}`,
+        accessibilityLabel: `Interested, ${interested.length} saved`,
+      },
+      {
+        key: "priority",
+        label: `Priority ${priority.length}`,
+        accessibilityLabel: `Priority, ${priority.length} saved`,
+      },
+    ],
+    [items.length, interested.length, priority.length],
+  );
+
+  const sections = useMemo(() => {
+    const out: { key: string; title: string; jobs: SavedJob[] }[] = [];
+    if ((filter === "all" || filter === "priority") && priority.length) {
+      out.push({ key: "priority", title: "Priority", jobs: priority });
+    }
+    if ((filter === "all" || filter === "interested") && interested.length) {
+      out.push({ key: "interested", title: "Interested", jobs: interested });
+    }
+    return out;
+  }, [filter, priority, interested]);
 
   const fitLine = (j: SavedJob) => {
     const parts = [j.company_name];
@@ -79,31 +156,64 @@ export default function SavedScreen() {
     return parts.join(" · ");
   };
 
-  const renderSection = (title: string, jobs: SavedJob[]) => {
-    if (jobs.length === 0) return null;
-    return (
-      <EnterUp style={styles.section}>
-        <Text style={styles.sectionLabel}>{title}</Text>
-        <View style={styles.card}>
-          {jobs.map((job, idx) => (
-            <JobListRow
-              key={job.id}
-              title={job.title}
-              companyName={job.company_name}
-              subtitle={fitLine(job)}
-              isLast={idx === jobs.length - 1}
-              onPress={() =>
-                router.push({ pathname: "/job/[id]", params: { id: job.id } })
-              }
-            />
-          ))}
-        </View>
-      </EnterUp>
+  const animateRows = Platform.OS !== "web" && !reduceMotion;
+  const layout = animateRows
+    ? LinearTransition.springify()
+        .damping(SPRING_SNAP.damping)
+        .stiffness(SPRING_SNAP.stiffness)
+        .mass(SPRING_SNAP.mass)
+    : undefined;
+  const rowIn = animateRows ? FadeIn.duration(180) : undefined;
+  const rowOut = animateRows ? FadeOut.duration(140) : undefined;
+  const toastIn = reduceMotion || Platform.OS === "web" ? undefined : FadeInDown.duration(200);
+  const toastOut = reduceMotion || Platform.OS === "web" ? undefined : FadeOutDown.duration(140);
+
+  const removeJob = useCallback(
+    (job: SavedJob) => {
+      const index = items.findIndex((j) => j.id === job.id);
+      if (index < 0) return;
+      hapticLight();
+      setItems((cur) => cur.filter((j) => j.id !== job.id));
+      const pending = apiDelete(`/api/v1/swipes/${job.id}`).catch(() => {
+        // Server removal failed — put the job back so the list never lies.
+        setItems((cur) =>
+          cur.some((j) => j.id === job.id)
+            ? cur
+            : [...cur.slice(0, index), job, ...cur.slice(index)],
+        );
+        showToast("Couldn’t remove — it’s still saved.", null);
+      });
+      showToast(`Removed ${job.title}`, { job, index, pending });
+    },
+    [items, showToast],
+  );
+
+  const undoRemove = useCallback(async () => {
+    const removed = toast?.removed;
+    if (!removed) return;
+    clearToastTimer();
+    setToast(null);
+    hapticSuccess();
+    const { job, index } = removed;
+    // Restore locally right away (optimistic), then re-save on the server.
+    setItems((cur) =>
+      cur.some((j) => j.id === job.id)
+        ? cur
+        : [...cur.slice(0, Math.min(index, cur.length)), job, ...cur.slice(Math.min(index, cur.length))],
     );
-  };
+    try {
+      await removed.pending;
+      await apiPost("/api/v1/swipes", { job_id: job.id, decision: job.decision });
+    } catch {
+      setItems((cur) => cur.filter((j) => j.id !== job.id));
+      showToast("Couldn’t restore — try saving it again from Discover.", null);
+    }
+  }, [clearToastTimer, showToast, toast]);
+
+  const filterEmpty = status === "ready" && items.length > 0 && sections.length === 0;
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+    <View testID="saved-screen" style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
           Saved
@@ -111,199 +221,215 @@ export default function SavedScreen() {
       </View>
 
       {status === "loading" ? (
-        <View style={styles.center} accessibilityRole="progressbar">
-          <ActivityIndicator color={colors.jade} />
-        </View>
+        <BrandLoader variant="screen" label="Loading saved jobs…" />
       ) : null}
 
       {status === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t load saved jobs</Text>
-          <Text style={styles.stateBody}>{error}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load saved jobs"
+          body={error || "Something went wrong."}
+          actionLabel="Try again"
+          onAction={() => void load()}
+        />
       ) : null}
 
-      {status === "empty" ? (
-        <View style={styles.emptyWrap}>
-          <View style={styles.emptyIcon}>
-            <Text style={styles.emptyIconMark}>☆</Text>
-          </View>
-          <Text style={styles.emptyTitle}>Nothing saved yet</Text>
-          <Text style={styles.emptyBody}>
-            Swipe up on a job to save it as a priority, or tap the bookmark on any job.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/discover")}
-            style={styles.cta}
-          >
-            <Text style={styles.ctaText}>Go to Discover</Text>
-          </Pressable>
-        </View>
+      {status === "signed_out" ? (
+        <DataState
+          kind="empty"
+          title="Sign in to see saved jobs"
+          body="Your interested and priority saves sync after you sign in."
+          actionLabel="Go to Discover"
+          onAction={() => router.push("/(tabs)/discover")}
+        />
       ) : null}
 
-      {status === "ready" ? (
+      {status === "ready" && items.length === 0 ? (
+        <DataState
+          kind="empty"
+          title="Nothing saved yet"
+          body="Swipe up on a job to save it as a priority, tap the bookmark on any job, or swipe right to mark it interested."
+          actionLabel="Go to Discover"
+          onAction={() => router.push("/(tabs)/discover")}
+        />
+      ) : null}
+
+      {status === "ready" && items.length > 0 ? (
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingBottom: insets.bottom + 24 },
+            { paddingBottom: insets.bottom + (toast ? 96 : 24) },
           ]}
           showsVerticalScrollIndicator={false}
         >
           <EnterUp>
-            <View style={styles.filters}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: filter === "all" }}
-                onPress={() => setFilter("all")}
-                style={[styles.filterChip, filter === "all" && styles.filterChipOn]}
-              >
-                <Text
-                  style={[styles.filterText, filter === "all" && styles.filterTextOn]}
-                >
-                  All {items.length}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: filter === "priority" }}
-                onPress={() => setFilter("priority")}
-                style={[styles.filterChip, filter === "priority" && styles.filterChipOn]}
-              >
-                <Text
-                  style={[
-                    styles.filterText,
-                    filter === "priority" && styles.filterTextOn,
-                  ]}
-                >
-                  Priority {priority.length}
-                </Text>
-              </Pressable>
-            </View>
+            <SegmentedControl
+              options={filterOptions}
+              value={filter}
+              onChange={setFilter}
+              accessibilityLabel="Filter saved jobs"
+            />
           </EnterUp>
 
-          {filter === "all" ? (
-            <>
-              {showPriority ? renderSection("Priority", priority) : null}
-              {showInterested ? renderSection("Saved", interested) : null}
-            </>
-          ) : (
-            renderSection("Priority", priorityOnly)
-          )}
+          {filterEmpty ? (
+            <DataState
+              kind="empty"
+              title={filter === "priority" ? "No priority jobs" : "No interested jobs"}
+              body={
+                filter === "priority"
+                  ? "Swipe up on a job in Discover to mark it as a priority."
+                  : "Jobs you swipe right on show up here."
+              }
+              actionLabel="Show all saved"
+              onAction={() => setFilter("all")}
+              secondaryLabel="Go to Discover"
+              onSecondary={() => router.push("/(tabs)/discover")}
+            />
+          ) : null}
+
+          {sections.map((section) => (
+            <RowWrap
+              key={section.key}
+              {...(WEB_NO_ROW_ANIM
+                ? {}
+                : { layout, entering: rowIn, exiting: rowOut })}
+              style={styles.section}
+            >
+              <Text style={styles.sectionLabel}>{section.title}</Text>
+              <View style={styles.card}>
+                {section.jobs.map((job, idx) => (
+                  <RowWrap
+                    key={job.id}
+                    {...(WEB_NO_ROW_ANIM
+                      ? {}
+                      : { layout, entering: rowIn, exiting: rowOut })}
+                  >
+                    <JobListRow
+                      title={job.title}
+                      companyName={job.company_name}
+                      subtitle={fitLine(job)}
+                      isLast={idx === section.jobs.length - 1}
+                      onPress={() =>
+                        router.push({ pathname: "/job/[id]", params: { id: job.id } })
+                      }
+                      trailing={
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${job.title} from saved`}
+                          onPress={() => removeJob(job)}
+                          hitSlop={4}
+                          style={styles.removeBtn}
+                        >
+                          <Text style={styles.removeText}>Remove</Text>
+                        </Pressable>
+                      }
+                    />
+                  </RowWrap>
+                ))}
+              </View>
+            </RowWrap>
+          ))}
         </ScrollView>
+      ) : null}
+
+      {toast ? (
+        <Animated.View
+          entering={toastIn}
+          exiting={toastOut}
+          style={[styles.toast, { bottom: insets.bottom + 16 }]}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          <Text style={styles.toastText} numberOfLines={2}>
+            {toast.message}
+          </Text>
+          {toast.removed ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Undo remove"
+              onPress={() => void undoRemove()}
+              style={styles.undoBtn}
+            >
+              <Text style={styles.undoText}>Undo</Text>
+            </Pressable>
+          ) : null}
+        </Animated.View>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    height: 56,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    justifyContent: "center",
-  },
-  title: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: -0.72,
-    color: colors.ink,
-  },
-  scroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    gap: 24,
-  },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterChip: {
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-  },
-  filterChipOn: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  filterText: { fontSize: 13, fontWeight: "500", color: colors.ink },
-  filterTextOn: { color: colors.surface },
-  section: { gap: 12, flexShrink: 0 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.96,
-    textTransform: "uppercase",
-    color: colors.muted,
-  },
-  card: {
-    borderRadius: parseInt(radius.card, 10),
-    backgroundColor: colors.surface,
-    overflow: "hidden",
-    flexShrink: 0,
-  },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
-  stateTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center" },
-  retry: {
-    marginTop: 8,
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    backgroundColor: colors.ink,
-    justifyContent: "center",
-  },
-  retryText: { color: colors.surface, fontWeight: "600" },
-  emptyWrap: {
-    flex: 1,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-    paddingBottom: 48,
-  },
-  emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyIconMark: { fontSize: 28, color: colors.muted },
-  emptyTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 26,
-    fontWeight: "600",
-    color: colors.ink,
-    textAlign: "center",
-  },
-  emptyBody: {
-    fontSize: parseInt(fontSize.body, 10),
-    lineHeight: 23,
-    color: colors.muted,
-    textAlign: "center",
-    maxWidth: 300,
-  },
-  cta: {
-    marginTop: 16,
-    width: "100%",
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ctaText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
-});
+function makeStyles(theme: ThemeColors) {
+  const screenX = parseInt(space.screenX, 10);
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: screenX,
+      justifyContent: "center",
+    },
+    title: {
+      fontFamily: "SpaceGrotesk_700Bold",
+      fontSize: 24,
+      fontWeight: "700",
+      letterSpacing: -0.72,
+      color: theme.ink,
+    },
+    scroll: {
+      paddingHorizontal: screenX,
+      paddingTop: 16,
+      gap: 24,
+    },
+    section: { gap: 12, flexShrink: 0 },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.96,
+      textTransform: "uppercase",
+      color: theme.muted,
+    },
+    card: {
+      borderRadius: parseInt(radius.card, 10),
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+      flexShrink: 0,
+    },
+    removeBtn: {
+      minWidth: 44,
+      minHeight: 44,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    removeText: { fontSize: 12, fontWeight: "600", color: theme.muted },
+    toast: {
+      position: "absolute",
+      left: screenX,
+      right: screenX,
+      minHeight: 56,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingLeft: 16,
+      paddingRight: 8,
+      borderRadius: 16,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.line,
+      shadowColor: "#000000",
+      shadowOpacity: 0.2,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 6,
+    },
+    toastText: { flex: 1, fontSize: 14, color: theme.ink },
+    undoBtn: {
+      minWidth: 44,
+      minHeight: 44,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    undoText: { fontSize: 14, fontWeight: "700", color: theme.jade },
+  });
+}

@@ -39,8 +39,32 @@ from app.modules.profile.sanitize import sanitize_plain_text
 from app.modules.marketplace.events import emit_marketplace_event
 from app.modules.rate_limit import check_rate_limit, client_ip
 from app.platform.outbox import enqueue_outbox
+from app.settings import (
+    KNOWN_DEV_BYPASS_PASSWORDS,
+    is_production,
+    require_email_verification,
+)
 
 router = APIRouter(tags=["auth"])
+
+
+def _reject_dev_bypass_password(password: str) -> None:
+    """Hard-block known lab passwords outside development."""
+    if password in KNOWN_DEV_BYPASS_PASSWORDS and is_production():
+        raise HTTPException(
+            status_code=400,
+            detail="Dev bypass passwords are disabled in production.",
+        )
+
+
+def _require_verified_or_raise(row: Candidate) -> None:
+    if not require_email_verification():
+        return
+    if row.email_verified_at is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Verify your email before continuing. Check your inbox for a confirmation link.",
+        )
 
 
 class RegisterIn(BaseModel):
@@ -144,6 +168,7 @@ def register(
     session: Session = Depends(get_session),
 ) -> AuthResponse:
     check_rate_limit(f"candidate_register:{client_ip(request)}", limit=10, window_seconds=3600)
+    _reject_dev_bypass_password(body.password)
     email = body.email.lower().strip()
     existing = session.scalar(select(Candidate).where(Candidate.email == email))
     if existing is not None:
@@ -160,6 +185,8 @@ def register(
     if body.acquisition_campaign:
         attribution["acquisition_campaign"] = body.acquisition_campaign.strip()[:128]
     profile: dict[str, Any] = {"attribution": attribution} if attribution else {}
+    # Beta default: email_verified_at stays null until SMTP verification ships;
+    # REQUIRE_EMAIL_VERIFICATION=false still mints usable tokens immediately.
     row = Candidate(
         id=cid,
         auth_sub=str(cid),
@@ -170,6 +197,7 @@ def register(
         profile=profile,
         resume_facts=[],
         plan="",
+        email_verified_at=None,
     )
     session.add(row)
     enqueue_outbox(
@@ -193,6 +221,33 @@ def register(
         },
     )
     session.flush()
+    # Persist the account before branching — verification mode must not lose the row.
+    session.commit()
+    session.refresh(row)
+
+    # When verification is required, issue a verify token and withhold session tokens.
+    if require_email_verification():
+        raw_verify = issue_auth_token(
+            session, candidate_id=row.id, purpose=PURPOSE_EMAIL_VERIFY
+        )
+        send_security_email(
+            to_email=email,
+            subject="Verify your HireAsian email",
+            body=(
+                "Confirm your email with this one-time token in the app "
+                f"(expires in 24 hours): {raw_verify}"
+            ),
+            idempotency_key=f"email_verify:{row.id}",
+        )
+        session.commit()
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Account created. Verify your email before signing in — "
+                "check your inbox for a confirmation link."
+            ),
+        )
+
     access = mint_access_token(candidate_id=row.id, email=row.email, auth_sub=row.auth_sub)
     refresh_raw, _ = issue_refresh_session(
         session, subject_type="candidate", subject_id=row.id
@@ -217,10 +272,12 @@ def login(
 ) -> AuthResponse:
     check_rate_limit(f"candidate_login:{client_ip(request)}", limit=30, window_seconds=900)
     check_rate_limit(f"candidate_login_email:{body.email.lower().strip()}", limit=20, window_seconds=900)
+    _reject_dev_bypass_password(body.password)
     email = body.email.lower().strip()
     row = session.scalar(select(Candidate).where(Candidate.email == email))
     if row is None or not verify_password(body.password, row.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    _require_verified_or_raise(row)
     # Signing in cancels a pending soft-delete
     if row.deleted_at is not None:
         row.deleted_at = None

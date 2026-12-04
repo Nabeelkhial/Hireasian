@@ -31,7 +31,11 @@ def check_rate_limit(key: str, *, limit: int, window_seconds: int) -> None:
         if len(q) >= limit:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Rate limit exceeded ({limit}/{window_seconds}s)",
+                detail=(
+                    "Too many attempts — wait a moment and try again "
+                    f"({limit} per {window_seconds}s)."
+                ),
+                headers={"Retry-After": str(window_seconds)},
             )
         q.append(now)
 

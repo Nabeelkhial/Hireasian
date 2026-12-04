@@ -5,10 +5,13 @@
 
 /** True when the app may call POST /entitlements/plan (lab/dev). */
 export function allowQaEntitlements(): boolean {
+  // Release builds never honor QA entitlements — even if EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS is set.
+  if (typeof __DEV__ !== "undefined" && !__DEV__) return false;
+
   const flag = (process.env.EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS || "").trim().toLowerCase();
   if (flag === "1" || flag === "true" || flag === "yes") return true;
   if (flag === "0" || flag === "false" || flag === "no") return false;
-  // Default: allow in Metro __DEV__; block release builds unless flagged.
+  // Default: allow in Metro __DEV__ only.
   return typeof __DEV__ !== "undefined" ? Boolean(__DEV__) : false;
 }
 
@@ -29,12 +32,20 @@ export function paywallPrimaryCtaLabel(): string {
   return "Continue browsing";
 }
 
+export function betaModeEnabled(): boolean {
+  const flag = (process.env.EXPO_PUBLIC_BETA_MODE || "").trim().toLowerCase();
+  return flag === "1" || flag === "true" || flag === "yes";
+}
+
 export function paywallModeLabel(): string {
   if (storeBillingEnabled()) {
     return "Prices and purchases come from the App Store or Google Play.";
   }
   if (allowQaEntitlements()) {
     return "Lab mode: selecting a plan activates a QA entitlement — not a real store purchase.";
+  }
+  if (betaModeEnabled()) {
+    return "Beta Access: store checkout is off. Honest daily apply caps still apply — no fake prices or lab unlocks.";
   }
   return "Store billing is not connected in this build. You can browse jobs; preparing applications needs a real subscription when available.";
 }
@@ -46,6 +57,9 @@ export function purchaseHonestyLine(): string {
   }
   if (allowQaEntitlements()) {
     return "Lab entitlement only — no charge, no receipt.";
+  }
+  if (betaModeEnabled()) {
+    return "Beta Access — no store charge in this build.";
   }
   return "Purchases unavailable until store billing is connected.";
 }

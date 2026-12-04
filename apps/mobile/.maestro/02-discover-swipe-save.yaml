@@ -1,0 +1,33 @@
+# Authenticated Discover: Pass → Undo, Interested, Saved persistence.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/login-beta-candidate.yaml
+    env:
+      CLEAR_STATE: "true"
+
+- tapOn:
+    id: tab-discover
+- assertVisible:
+    id: discover-screen
+- extendedWaitUntil:
+    visible:
+      id: discover-deck
+    timeout: 20000
+
+- tapOn:
+    id: discover-pass
+- extendedWaitUntil:
+    visible:
+      id: discover-undo
+    timeout: 5000
+- tapOn:
+    id: discover-undo
+
+- tapOn:
+    id: discover-interested
+
+- tapOn:
+    id: tab-saved
+- assertVisible:
+    id: saved-screen

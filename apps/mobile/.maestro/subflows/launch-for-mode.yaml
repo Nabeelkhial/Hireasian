@@ -1,0 +1,17 @@
+# Picks Expo Go vs standalone launch from APP_MODE (default: standalone).
+# Env: APP_MODE=standalone|expogo, CLEAR_STATE=true|false, EXPO_URL (expogo only)
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${APP_MODE == 'expogo'}
+    file: launch-expogo.yaml
+    env:
+      CLEAR_STATE: ${CLEAR_STATE}
+      EXPO_URL: ${EXPO_URL}
+- runFlow:
+    when:
+      true: ${APP_MODE != 'expogo'}
+    file: launch-standalone.yaml
+    env:
+      CLEAR_STATE: ${CLEAR_STATE}

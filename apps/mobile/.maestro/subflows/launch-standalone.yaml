@@ -1,0 +1,21 @@
+# Standalone APK / physical device / release build (no Metro, no Expo Go).
+# Env: CLEAR_STATE=true|false
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${CLEAR_STATE == 'true'}
+    commands:
+      - launchApp:
+          clearState: true
+- runFlow:
+    when:
+      true: ${CLEAR_STATE != 'true'}
+    commands:
+      - launchApp:
+          clearState: false
+# Headline is split across lines ("Find work\nthat fits you.") — assert the CTA testID.
+- extendedWaitUntil:
+    visible:
+      id: welcome-get-started
+    timeout: 60000

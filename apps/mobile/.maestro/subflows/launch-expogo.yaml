@@ -1,0 +1,25 @@
+# Expo Go + Metro: reopen project after launch, dismiss overlays, wait for Welcome.
+# Env: EXPO_URL (e.g. exp://127.0.0.1:8082), CLEAR_STATE=true|false
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${CLEAR_STATE == 'true'}
+    commands:
+      - launchApp:
+          clearState: true
+- runFlow:
+    when:
+      true: ${CLEAR_STATE != 'true'}
+    commands:
+      - launchApp:
+          clearState: false
+- openLink: ${EXPO_URL}?disableOnboarding=1
+- runFlow:
+    file: dismiss-expo-overlay.yaml
+- extendedWaitUntil:
+    visible:
+      id: welcome-get-started
+    timeout: 120000
+- runFlow:
+    file: dismiss-expo-overlay.yaml

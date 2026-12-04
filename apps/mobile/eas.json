@@ -1,0 +1,91 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "1",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    },
+    "preview": {
+      "extends": "preview-android"
+    },
+    "preview-android": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "0",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    },
+    "e2e-android": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "node": "22.14.0",
+      "pnpm": "9.15.0",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://127.0.0.1:8000",
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "1",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    },
+    "beta-android": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_BETA_MODE": "1",
+        "EXPO_PUBLIC_REQUIRE_HTTPS_API": "1",
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "0",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    },
+    "beta-play": {
+      "developmentClient": false,
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_BETA_MODE": "1",
+        "EXPO_PUBLIC_REQUIRE_HTTPS_API": "1",
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "0",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_BETA_MODE": "0",
+        "EXPO_PUBLIC_REQUIRE_HTTPS_API": "1",
+        "EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS": "0",
+        "EXPO_PUBLIC_STORE_BILLING": "0"
+      }
+    }
+  },
+  "submit": {
+    "production": {},
+    "beta-play": {}
+  }
+}

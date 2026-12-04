@@ -1,0 +1,58 @@
+# Welcome → onboarding step 1 smoke (candidate-only).
+# Prereqs: API at ${API_URL}; APP_MODE=standalone (APK) or expogo (Metro + Expo Go).
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/launch-for-mode.yaml
+    env:
+      CLEAR_STATE: "true"
+- runFlow:
+    when:
+      true: ${APP_MODE == 'expogo'}
+    file: subflows/dismiss-expo-overlay.yaml
+- assertVisible:
+    id: welcome-get-started
+- tapOn:
+    id: welcome-get-started
+- assertVisible:
+    text: "What should we call you?"
+- assertVisible:
+    id: onboarding-continue
+- tapOn:
+    below: "First name"
+- inputText: "Maestro"
+- tapOn:
+    below: "Last name"
+- inputText: "Smoke"
+- tapOn:
+    below: "Email"
+- inputRandomEmail
+- tapOn:
+    below: "Password"
+- inputText: "MaestroSmoke1"
+- hideKeyboard
+# Country chips sit below the fold on short AVD viewports.
+- scrollUntilVisible:
+    element:
+      text: "Singapore"
+    direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 20
+    centerElement: true
+- tapOn:
+    text: "Singapore"
+- scrollUntilVisible:
+    element:
+      text: "Accept required consents"
+    direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 20
+    centerElement: true
+- tapOn:
+    text: "Accept required consents"
+- extendedWaitUntil:
+    visible:
+      id: onboarding-continue
+    timeout: 5000
+- tapOn:
+    id: onboarding-continue

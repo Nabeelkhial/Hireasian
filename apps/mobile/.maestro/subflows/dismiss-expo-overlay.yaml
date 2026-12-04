@@ -1,0 +1,45 @@
+# Dismiss Expo Go onboarding / RN developer-menu overlays that cover Welcome.
+# Safe to run in standalone mode (all steps optional / when-gated).
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - pressKey: back
+- runFlow:
+    when:
+      visible: "Reload"
+    commands:
+      - pressKey: back
+- runFlow:
+    when:
+      visible: "Development servers"
+    commands:
+      - pressKey: back
+- runFlow:
+    when:
+      visible: "Fast Refresh"
+    commands:
+      - pressKey: back
+# Tap above a bottom-sheet overlay (center-top) if a sheet is still up.
+- tapOn:
+    point: "50%,18%"
+    optional: true
+# Sticky RN / Expo menus after the point tap.
+- runFlow:
+    when:
+      visible: "Reload"
+    commands:
+      - pressKey: back
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - pressKey: back
