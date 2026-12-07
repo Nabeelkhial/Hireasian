@@ -37,4 +37,5 @@ SUPPORTED_PROVIDERS = (
     "workday",
     "icims",
     "jobvite",
+    "personio",
 )

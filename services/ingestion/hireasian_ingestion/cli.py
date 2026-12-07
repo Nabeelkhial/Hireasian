@@ -17,6 +17,7 @@ from hireasian_ingestion.registry import (
     RegisterBoardInput,
     find_board,
     import_boards_csv,
+    import_registry,
     register_board,
 )
 from hireasian_ingestion.sync import sync_all_active, sync_board
@@ -120,6 +121,16 @@ def cmd_import_csv(args: argparse.Namespace) -> int:
     return 0 if stats["errors"] == 0 else 1
 
 
+def cmd_import_registry(args: argparse.Namespace) -> int:
+    with _session(args.database_url) as session:
+        stats = import_registry(session, activate=args.activate)
+    print(
+        f"registry created={stats['created']} skipped={stats['skipped']} "
+        f"invalid={stats['invalid']} active={stats['active']}"
+    )
+    return 0
+
+
 def cmd_sync_board(args: argparse.Namespace) -> int:
     with _session(args.database_url) as session:
         if args.id:
@@ -200,6 +211,15 @@ def main(argv: list[str] | None = None) -> int:
     imp.add_argument("--csv", type=Path, required=True)
     imp.add_argument("--database-url", default=None)
 
+    reg_imp = sub.add_parser(
+        "import-registry", help="Import the vendored career-ops employer registry (CC BY 4.0)"
+    )
+    reg_imp.add_argument(
+        "--activate", action="store_true",
+        help="Schedule boards on providers with a native adapter (greenhouse, lever, ashby, smartrecruiters, workday, personio)",
+    )
+    reg_imp.add_argument("--database-url", default=None)
+
     sync_one = sub.add_parser("sync-board", help="Sync one registered board")
     sync_one.add_argument("--id", default=None, help="Company board UUID")
     sync_one.add_argument("--provider", default=None)
@@ -232,6 +252,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_register(args)
     if args.command == "import-boards":
         return cmd_import_csv(args)
+    if args.command == "import-registry":
+        return cmd_import_registry(args)
     if args.command == "sync-board":
         if not args.id and not (args.provider and args.board):
             print("sync-board requires --id or --provider + --board", file=sys.stderr)

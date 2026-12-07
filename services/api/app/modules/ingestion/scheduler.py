@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import logging
 import os
+import random
+import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -34,7 +37,41 @@ def tick_seconds() -> int:
 
 
 def board_concurrency() -> int:
-    return max(1, min(16, int(os.getenv("INGESTION_BOARD_CONCURRENCY", "3"))))
+    return max(1, min(64, int(os.getenv("INGESTION_BOARD_CONCURRENCY", "3"))))
+
+
+def tick_max_boards() -> int:
+    return max(1, int(os.getenv("INGESTION_TICK_MAX_BOARDS", str(board_concurrency() * 10))))
+
+
+# Refresh tiers (design §8.1): boards whose jobs just changed are re-checked every 15 min,
+# boards with jobs but no change hourly, empty boards every 6 h. A board moves between tiers
+# on every sync, so a quiet board that starts posting is back to 15 min after one check.
+def tier_seconds(tier: str) -> int:
+    defaults = {"hot": 900, "warm": 3600, "cold": 21600}
+    return max(300, int(os.getenv(f"INGESTION_{tier.upper()}_SECONDS", str(defaults[tier]))))
+
+
+def refresh_interval(*, changed: bool, jobs_fetched: int) -> int:
+    if changed:
+        return tier_seconds("hot")
+    return tier_seconds("warm") if jobs_fetched else tier_seconds("cold")
+
+
+# Per-provider pacing, after career-ops `_host-pacing.mjs`: all Workday tenants share one
+# rate-limited edge, so cap the family, not each host.
+# ponytail: per-process semaphores; move to a Redis limiter when collectors run as several processes.
+_PROVIDER_LIMITS = {"workday": 4}
+_provider_sems: dict[str, threading.BoundedSemaphore] = {}
+_sems_lock = threading.Lock()
+
+
+def _provider_sem(provider: str) -> threading.BoundedSemaphore:
+    with _sems_lock:
+        if provider not in _provider_sems:
+            default = int(os.getenv("INGESTION_PROVIDER_CONCURRENCY", "8"))
+            _provider_sems[provider] = threading.BoundedSemaphore(_PROVIDER_LIMITS.get(provider, default))
+        return _provider_sems[provider]
 
 
 def default_interval_seconds() -> int:
@@ -94,11 +131,17 @@ def update_reliability(board: CompanyBoard, *, ok: bool, jobs_fetched: int) -> N
         board.reliability_score = max(0, prev - 8)
 
 
-def schedule_next(board: CompanyBoard, *, ok: bool) -> None:
+def schedule_next(
+    board: CompanyBoard, *, ok: bool, changed: bool | None = None, jobs_fetched: int | None = None
+) -> None:
     now = datetime.now(timezone.utc)
+    if ok and changed is not None:
+        board.sync_interval_seconds = refresh_interval(changed=changed, jobs_fetched=jobs_fetched or 0)
     interval = int(board.sync_interval_seconds or default_interval_seconds())
     if not ok:
         interval = _backoff_seconds(int(board.consecutive_failures or 1), interval)
+    else:
+        interval = int(interval * random.uniform(0.9, 1.1))  # spread boards so syncs don't arrive in waves
     board.next_sync_at = now + timedelta(seconds=interval)
 
 
@@ -166,7 +209,9 @@ def sync_one_board(board_id: uuid.UUID) -> dict[str, Any]:
                 }
 
         update_reliability(board, ok=outcome.ok, jobs_fetched=outcome.jobs_fetched)
-        schedule_next(board, ok=outcome.ok)
+        up = outcome.upsert
+        changed = bool(up and (up.inserted or up.updated or up.expired))
+        schedule_next(board, ok=outcome.ok, changed=changed, jobs_fetched=outcome.jobs_fetched)
         board.sync_locked_at = None
         board.sync_lock_token = None
         session.commit()
@@ -177,6 +222,7 @@ def sync_one_board(board_id: uuid.UUID) -> dict[str, Any]:
             "company": board.company_name,
             "jobs_fetched": outcome.jobs_fetched,
             "error": outcome.error,
+            "unchanged": outcome.unchanged,
             "upsert": None
             if outcome.upsert is None
             else {
@@ -193,6 +239,11 @@ def sync_one_board(board_id: uuid.UUID) -> dict[str, Any]:
         session.close()
 
 
+def _paced_sync(board_id: uuid.UUID, provider: str) -> dict[str, Any]:
+    with _provider_sem(provider):
+        return sync_one_board(board_id)
+
+
 def run_scheduler_tick(*, max_boards: int | None = None) -> dict[str, Any]:
     """Pick due boards and sync with concurrency limits. Never raises."""
     if not scheduler_enabled():
@@ -201,8 +252,9 @@ def run_scheduler_tick(*, max_boards: int | None = None) -> dict[str, Any]:
     engine = make_engine()
     session = SessionLocal(bind=engine)
     try:
-        boards = due_boards(session, limit=max_boards or board_concurrency() * 3)
+        boards = due_boards(session, limit=max_boards or tick_max_boards())
         ids = [b.id for b in boards]
+        providers = {b.id: b.provider for b in boards}
     finally:
         session.close()
 
@@ -212,7 +264,7 @@ def run_scheduler_tick(*, max_boards: int | None = None) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     conc = board_concurrency()
     with ThreadPoolExecutor(max_workers=conc) as pool:
-        futs = {pool.submit(sync_one_board, bid): bid for bid in ids[: max_boards or len(ids)]}
+        futs = {pool.submit(_paced_sync, bid, providers[bid]): bid for bid in ids[: max_boards or len(ids)]}
         for fut in as_completed(futs):
             try:
                 results.append(fut.result())
@@ -234,3 +286,16 @@ def enqueue_board_now(session: Session, board: CompanyBoard) -> None:
     board.next_sync_at = datetime.now(timezone.utc)
     session.add(board)
     session.commit()
+
+
+def run_forever() -> None:
+    """Collector loop: drain due boards back to back; sleep only when nothing is due."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    while True:
+        result = run_scheduler_tick()
+        if result.get("skipped") or not result.get("attempted"):
+            time.sleep(tick_seconds())
+
+
+if __name__ == "__main__":
+    run_forever()

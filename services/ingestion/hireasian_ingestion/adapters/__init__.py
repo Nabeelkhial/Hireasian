@@ -5,8 +5,10 @@ from hireasian_ingestion.adapters.ats_scrapers_bridge import AtsScrapersAdapter,
 from hireasian_ingestion.adapters.base import BoardRef, SourceAdapter, SUPPORTED_PROVIDERS
 from hireasian_ingestion.adapters.greenhouse import GreenhouseAdapter
 from hireasian_ingestion.adapters.lever import LeverAdapter
+from hireasian_ingestion.adapters.personio import PersonioAdapter
 from hireasian_ingestion.adapters.remoteok import RemoteOkAdapter
 from hireasian_ingestion.adapters.smartrecruiters import SmartRecruitersAdapter
+from hireasian_ingestion.adapters.workday import WorkdayAdapter
 
 # Providers with first-party HTTP adapters (no optional deps).
 _NATIVE = {
@@ -15,11 +17,12 @@ _NATIVE = {
     "ashby": AshbyAdapter,
     "smartrecruiters": SmartRecruitersAdapter,
     "remoteok": RemoteOkAdapter,
+    "workday": WorkdayAdapter,
+    "personio": PersonioAdapter,
 }
 
 # Prefer ats-scrapers when installed for heavier / remaining ATS.
 _ATS_SCRAPERS_PROVIDERS = (
-    "workday",
     "workable",
     "bamboohr",
     "icims",
@@ -49,8 +52,10 @@ __all__ = [
     "BoardRef",
     "GreenhouseAdapter",
     "LeverAdapter",
+    "PersonioAdapter",
     "RemoteOkAdapter",
     "SmartRecruitersAdapter",
+    "WorkdayAdapter",
     "SourceAdapter",
     "SUPPORTED_PROVIDERS",
     "ats_scrapers_available",

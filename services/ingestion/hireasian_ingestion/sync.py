@@ -6,10 +6,12 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.models.company_board import CompanyBoard
 from app.models.ingestion_sync_run import IngestionSyncRun
+from app.models.job import Job
 from hireasian_ingestion.adapters import BoardRef, get_adapter
 from hireasian_ingestion.normalize import with_board
 from hireasian_ingestion.registry import (
@@ -32,6 +34,15 @@ class BoardSyncResult:
     upsert: UpsertResult | None = None
     error: str | None = None
     duration_ms: int | None = None
+    unchanged: bool = False
+
+
+def jobs_digest(jobs) -> str:
+    """Fingerprint of a board's job set; equal digests mean nothing to write."""
+    import hashlib
+
+    material = "\n".join(sorted(f"{j.external_id}:{j.content_hash}" for j in jobs))
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -73,12 +84,33 @@ def sync_board(
         adapter = get_adapter(board.provider)
         jobs = adapter.fetch_normalized(ref)
         jobs = [with_board(j, board.id) for j in jobs]
+        digest = jobs_digest(jobs)
+        if digest == (board.metadata_json or {}).get("jobs_digest"):
+            # ponytail: same job set as last sync -> skip the per-job upsert (most 15-min checks);
+            # one UPDATE keeps "last confirmed live" fresh for ranking. Typesense fetched_at lags.
+            now = datetime.now(timezone.utc)
+            session.execute(
+                update(Job)
+                .where(Job.company_board_id == board.id, Job.is_active.is_(True))
+                .values(last_seen_at=now, fetched_at=now)
+            )
+            mark_sync_success(session, board)
+            return BoardSyncResult(
+                board_id=board.id,
+                provider=board.provider,
+                company_name=board.company_name,
+                ok=True,
+                jobs_fetched=len(jobs),
+                duration_ms=int((time.perf_counter() - started) * 1000),
+                unchanged=True,
+            )
         result = upsert_jobs(
             session,
             jobs,
             expire_missing_for_board=board.id if expire_missing else None,
             miss_threshold=miss_threshold,
         )
+        board.metadata_json = {**(board.metadata_json or {}), "jobs_digest": digest}
         mark_sync_success(session, board)
         duration_ms = int((time.perf_counter() - started) * 1000)
         logger.info(

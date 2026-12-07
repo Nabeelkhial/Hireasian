@@ -82,15 +82,40 @@ services:
       TYPESENSE_HOST: typesense
       TYPESENSE_ENABLED: "1"
       TYPESENSE_JOBS_COLLECTION: jobs_v3
-      INGESTION_SCHEDULER_ENABLED: ${INGESTION_SCHEDULER_ENABLED:-1}
-      INGESTION_TICK_SECONDS: ${INGESTION_TICK_SECONDS:-60}
-      INGESTION_BOARD_CONCURRENCY: ${INGESTION_BOARD_CONCURRENCY:-3}
-      INGESTION_DEFAULT_INTERVAL_SECONDS: ${INGESTION_DEFAULT_INTERVAL_SECONDS:-3600}
+      # Board syncing moved to the collector service so it can't stall the outbox/apply loop.
+      INGESTION_SCHEDULER_ENABLED: "0"
       OUTBOX_FLUSH_SECONDS: ${OUTBOX_FLUSH_SECONDS:-10}
       HIREASIAN_OPS_TOKEN: ${HIREASIAN_OPS_TOKEN:-hireasian-ops-dev-token-change-me}
     command: ["/bin/sh", "/worker.sh"]
     volumes:
       - hireasian_uploads:/app/uploads
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Job collector: drains due boards continuously. Refresh tiers: changed boards every 15 min,
+  # unchanged hourly, empty every 6 h. Scale out with more replicas once the Redis limiter lands.
+  collector:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file:
+      - .env.docker
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hireasian}:${POSTGRES_PASSWORD:-hireasian}@postgres:5432/${POSTGRES_DB:-hireasian}
+      REDIS_URL: redis://redis:6379/0
+      TYPESENSE_HOST: typesense
+      TYPESENSE_ENABLED: "1"
+      TYPESENSE_JOBS_COLLECTION: jobs_v3
+      INGESTION_SCHEDULER_ENABLED: ${INGESTION_SCHEDULER_ENABLED:-1}
+      INGESTION_TICK_SECONDS: ${INGESTION_TICK_SECONDS:-30}
+      INGESTION_BOARD_CONCURRENCY: ${INGESTION_BOARD_CONCURRENCY:-16}
+      INGESTION_HOT_SECONDS: ${INGESTION_HOT_SECONDS:-900}
+      INGESTION_WARM_SECONDS: ${INGESTION_WARM_SECONDS:-3600}
+      INGESTION_COLD_SECONDS: ${INGESTION_COLD_SECONDS:-21600}
+    command: ["python", "-m", "app.modules.ingestion.scheduler"]
     depends_on:
       api:
         condition: service_healthy
