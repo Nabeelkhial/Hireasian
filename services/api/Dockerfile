@@ -13,6 +13,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 # Build context is the monorepo root (see docker-compose).
 COPY services/api/pyproject.toml services/api/uv.lock ./
 RUN uv sync --frozen --no-dev
+# Apply worker image only: Playwright + Chromium for public-form auto-submit.
+ARG WITH_BROWSER=0
+RUN if [ "$WITH_BROWSER" = "1" ]; then uv sync --frozen --no-dev --extra browser && playwright install --with-deps chromium; fi
 
 COPY services/api/alembic.ini ./
 COPY services/api/alembic ./alembic
@@ -24,4 +27,6 @@ RUN chmod +x /entrypoint.sh /worker.sh
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]
+# uvicorn reads WEB_CONCURRENCY as its worker count. Limits live in Redis, so workers share them.
+ENV WEB_CONCURRENCY=4
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

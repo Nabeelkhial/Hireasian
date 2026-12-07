@@ -110,7 +110,7 @@ REGISTRY_PATH = Path(__file__).resolve().parents[1] / "data" / "career_ops_regis
 REGISTRY_SOURCE = "career-ops-registry"
 # Providers with a native adapter. Greenhouse/Lever adapters read only the US host, so their
 # `@eu` boards wait; Personio reads `slug@com` itself.
-REGISTRY_SCHEDULABLE = frozenset({"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "personio"})
+REGISTRY_SCHEDULABLE = frozenset({"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "personio", "workable"})
 _REGION_AWARE = frozenset({"personio"})
 
 

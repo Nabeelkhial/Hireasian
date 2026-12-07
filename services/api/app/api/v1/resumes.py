@@ -64,6 +64,70 @@ def _owned_upload_dest(candidate_id: UUID, filename: str) -> Path:
     return _assert_under_upload_root(dest)
 
 
+# Original uploads go to S3 (or any S3-compatible store via AWS_ENDPOINT_URL) when
+# HIREASIAN_RESUME_BUCKET is set, so every API replica sees them; local disk otherwise.
+# Stored refs: "s3://bucket/resumes/<candidate_id>/<name>" or an absolute local path.
+def _bucket() -> str:
+    return (os.getenv("HIREASIAN_RESUME_BUCKET") or "").strip()
+
+
+def _s3():
+    import boto3
+
+    return boto3.client("s3")
+
+
+def _split_s3(ref: str, candidate_id: UUID) -> tuple[str, str]:
+    bucket, _, key = ref.removeprefix("s3://").partition("/")
+    if not key.startswith(f"resumes/{candidate_id}/") or ".." in key:
+        raise HTTPException(status_code=403, detail="Resume file ownership mismatch")
+    return bucket, key
+
+
+def store_resume_file(candidate_id: UUID, filename: str, raw: bytes) -> str:
+    dest = _owned_upload_dest(candidate_id, filename) if not _bucket() else None
+    if dest is not None:
+        dest.write_bytes(raw)
+        return str(dest)
+    safe = _sanitize_filename(filename)
+    if Path(safe).suffix.lower() not in ALLOWED_EXT:
+        raise HTTPException(status_code=422, detail="Only PDF or DOCX (or txt/md) allowed")
+    key = f"resumes/{candidate_id}/{uuid4().hex}_{safe}"
+    _s3().put_object(Bucket=_bucket(), Key=key, Body=raw, ServerSideEncryption="AES256")
+    return f"s3://{_bucket()}/{key}"
+
+
+def load_resume_file(candidate_id: UUID, ref: str) -> bytes:
+    if ref.startswith("s3://"):
+        bucket, key = _split_s3(ref, candidate_id)
+        try:
+            return _s3().get_object(Bucket=bucket, Key=key)["Body"].read()
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=404, detail="Original file missing") from exc
+    path = _assert_under_upload_root(Path(ref))
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Original file missing")
+    if not path.name.startswith(f"{candidate_id}_"):
+        raise HTTPException(status_code=403, detail="Resume file ownership mismatch")
+    return path.read_bytes()
+
+
+def delete_resume_file(candidate_id: UUID, ref: str | None) -> None:
+    """Best-effort delete of an original upload (résumé delete, account purge)."""
+    if not ref:
+        return
+    try:
+        if ref.startswith("s3://"):
+            bucket, key = _split_s3(ref, candidate_id)
+            _s3().delete_object(Bucket=bucket, Key=key)
+            return
+        p = _assert_under_upload_root(Path(ref))
+        if p.is_file() and p.name.startswith(f"{candidate_id}_"):
+            p.unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 class ResumeFactOut(BaseModel):
     kind: str
     value: str
@@ -209,15 +273,10 @@ def download_resume(
     if fmt == "original":
         if not candidate.resume_file_path:
             raise HTTPException(status_code=404, detail="No original upload on file")
-        path = _assert_under_upload_root(Path(candidate.resume_file_path))
-        if not path.is_file():
-            raise HTTPException(status_code=404, detail="Original file missing")
-        # Ownership: stored uploads are prefixed with candidate id.
-        if not path.name.startswith(f"{candidate.id}_"):
-            raise HTTPException(status_code=403, detail="Resume file ownership mismatch")
-        name = _sanitize_filename(candidate.resume_file_name or path.name)
+        content = load_resume_file(candidate.id, candidate.resume_file_path)
+        name = _sanitize_filename(candidate.resume_file_name or Path(candidate.resume_file_path).name)
         return Response(
-            content=path.read_bytes(),
+            content=content,
             media_type="application/octet-stream",
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
@@ -267,13 +326,12 @@ async def upload_resume(
             detail={"code": "too_large", "message": "File too large (max 5 MB)"},
         )
 
-    dest = _owned_upload_dest(candidate.id, file.filename)
-    dest.write_bytes(raw)
+    stored_ref = store_resume_file(candidate.id, file.filename, raw)
 
     try:
         result = run_workflow(
             "cv.parse",
-            key=f"cv:{candidate.id}:{dest.name}",
+            key=f"cv:{candidate.id}:{Path(stored_ref).name}",
             input={
                 "candidate_id": str(candidate.id),
                 "filename": file.filename,
@@ -312,7 +370,7 @@ async def upload_resume(
     candidate.resume_text = text
     candidate.resume_facts = facts
     candidate.resume_source = "upload"
-    candidate.resume_file_path = str(dest)
+    candidate.resume_file_path = stored_ref
     candidate.resume_file_name = _sanitize_filename(file.filename)
     candidate.resume_status = "draft"
     candidate.resume_template_id = ""
@@ -420,14 +478,7 @@ def delete_my_resume(
     candidate: Candidate = Depends(get_current_candidate),
 ) -> ResumeMeResponse:
     """Clear the candidate's master resume (file + facts). Does not delete the account."""
-    path = candidate.resume_file_path
-    if path:
-        try:
-            p = _assert_under_upload_root(Path(path))
-            if p.is_file() and p.name.startswith(f"{candidate.id}_"):
-                p.unlink(missing_ok=True)
-        except (OSError, HTTPException):
-            pass
+    delete_resume_file(candidate.id, candidate.resume_file_path)
     candidate.resume_text = None
     candidate.resume_facts = []
     candidate.resume_document = {}

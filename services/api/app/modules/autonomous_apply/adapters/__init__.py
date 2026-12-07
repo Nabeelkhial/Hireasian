@@ -6,6 +6,7 @@ from typing import Any
 
 from app.modules.autonomous_apply.adapters.base import Capability
 from app.modules.autonomous_apply.adapters.browser import BrowserPermittedAdapter
+from app.modules.autonomous_apply.adapters.browser_form import BrowserFormAdapter
 from app.modules.autonomous_apply.adapters.greenhouse import GreenhouseAdapter
 from app.modules.autonomous_apply.adapters.hireasian import HireAsianInPlatformAdapter
 from app.modules.autonomous_apply.adapters.lever import LeverAdapter
@@ -16,6 +17,7 @@ _ADAPTERS = {
     GreenhouseAdapter.adapter_id: GreenhouseAdapter(),
     LeverAdapter.adapter_id: LeverAdapter(),
     BrowserPermittedAdapter.adapter_id: BrowserPermittedAdapter(),
+    BrowserFormAdapter.adapter_id: BrowserFormAdapter(),
     SandboxAtsAdapter.adapter_id: SandboxAtsAdapter(),
 }
 
@@ -35,6 +37,7 @@ def select_adapter(job: Any, *, allowed_channels: list[str] | None = None):
     order = [
         "hireasian_inplatform",
         "sandbox_ats",
+        "browser_form",  # public hosted forms; needs the candidate to authorise this channel
         "greenhouse",
         "lever",
     ]

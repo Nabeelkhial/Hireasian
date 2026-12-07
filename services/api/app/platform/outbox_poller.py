@@ -42,6 +42,8 @@ def publish_pending_outbox(session: Session, *, limit: int = 100) -> int:
         .where(Outbox.status == "pending")
         .order_by(Outbox.created_at.asc())
         .limit(limit)
+        # Parallel workers each take different rows (no-op on SQLite).
+        .with_for_update(skip_locked=True)
     ).all()
     now = datetime.now(timezone.utc)
     for row in rows:

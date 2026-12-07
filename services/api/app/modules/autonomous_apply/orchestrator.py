@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fastapi import HTTPException
-
-from app.auth import can_prepare_application, consume_application_quota, refund_application_quota
+from app.auth import can_prepare_application, reset_application_window
 from app.models.application import Application
 from app.models.autonomous_apply import ApplicationAttempt
 from app.models.candidate import Candidate
@@ -27,6 +25,7 @@ from app.modules.autonomous_apply.adapters import get_adapter, select_adapter
 from app.modules.autonomous_apply.consent import active_consent
 from app.modules.autonomous_apply.policy import evaluate
 from app.modules.autonomous_apply.prepare import build_snapshot, run_prepare
+from app.modules.autonomous_apply import throttle
 from app.modules.marketplace.events import emit_marketplace_event
 from app.platform.outbox import enqueue_outbox
 
@@ -35,6 +34,64 @@ logger = logging.getLogger(__name__)
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# Right swipes blocked only by these go to the "Finish these" hand-off queue (status
+# requires_human) instead of being dropped. Decision 2026-12-07.
+HANDOFF_REASONS = frozenset({
+    "consent_missing_or_revoked",
+    "consent_daily_limit",
+    "consent_monthly_limit",
+    "plan_inactive",
+    "quota_exhausted",
+    "adapter_unsupported",
+    "adapter_submission_blocked",
+})
+
+
+def _is_handoff(reasons: list[str]) -> bool:
+    return bool(reasons) and set(reasons) <= HANDOFF_REASONS
+
+
+def handoff(
+    session: Session,
+    *,
+    candidate: Candidate,
+    job: Job,
+    reasons: list[str],
+    row: Application | None = None,
+    intent_source: str = "swipe",
+) -> dict[str, Any]:
+    """Park the job in "Finish these" with the candidate's details ready to copy."""
+    from app.modules.autonomous_apply.adapters import assisted_fallback_reason
+
+    if row is None:
+        row = session.scalar(
+            select(Application).where(Application.device_id == candidate.auth_sub, Application.job_id == job.id)
+        )
+    if row is None:
+        row = Application(
+            id=uuid4(), device_id=candidate.auth_sub, job_id=job.id, mode="full",
+            submission_channel="assisted", application_mode="autonomous", intent_source=intent_source,
+            answers={}, package={}, snapshot={}, execution={},
+        )
+        session.add(row)
+    elif row.status in ("applied", "submitted_unconfirmed", "submitting", "submission_unknown"):
+        return {"enqueued": False, "reason": "duplicate_or_in_flight", "application_id": str(row.id)}
+    row.status = "requires_human"
+    # ponytail: hand-off carries the profile snapshot, not adapter-specific answers; the
+    # assisted flow prepares those when the candidate opens it.
+    row.snapshot = row.snapshot or build_snapshot(candidate, job)
+    row.execution = {
+        **(row.execution or {}),
+        "handoff_reasons": reasons,
+        "handoff_at": _now().isoformat(),
+        "fallback": assisted_fallback_reason(job),
+    }
+    session.flush()
+    capture("autonomous_apply_handoff", properties={"job_id": str(job.id), "reasons": ",".join(reasons)})
+    return {"enqueued": False, "handoff": True, "reason": "handoff", "reasons": reasons,
+            "application_id": str(row.id), "status": row.status}
 
 
 def enqueue_from_swipe(
@@ -56,6 +113,8 @@ def enqueue_from_swipe(
 
     consent = active_consent(session, candidate.id)
     policy = evaluate(session, candidate=candidate, job=job, consent=consent)
+    if not policy["eligible"] and _is_handoff(policy["reasons"]):
+        return {**handoff(session, candidate=candidate, job=job, reasons=policy["reasons"]), "policy": policy}
     if not policy["eligible"]:
         return {
             "enqueued": False,
@@ -100,16 +159,10 @@ def create_and_queue(
             "status": existing.status,
         }
 
+    # Quota is checked here but only spent when the employer confirms (decision 2026-12-07).
     if not can_prepare_application(candidate):
-        return {"enqueued": False, "reason": "quota_exhausted"}
-    try:
-        consume_application_quota(candidate)
-    except HTTPException as exc:
-        return {
-            "enqueued": False,
-            "reason": "quota_exhausted" if exc.status_code == 429 else "plan_inactive",
-            "detail": str(exc.detail),
-        }
+        return handoff(session, candidate=candidate, job=job, reasons=["quota_exhausted"],
+                       row=existing, intent_source=intent_source)
 
     adapter_id = policy.get("adapter_id")
     if existing is None:
@@ -192,14 +245,12 @@ def process_application(session: Session, application_id: UUID) -> dict[str, Any
 
     policy = evaluate(session, candidate=candidate, job=job, consent=consent)
     row.policy_result = policy
-    if not policy["eligible"] and row.status == "queued":
+    if not policy["eligible"] and row.status in ("queued", "preparing"):
         # Already created — mark needs review / cancelled with reasons
-        if "adapter_submission_blocked" in policy["reasons"] or "adapter_unsupported" in policy["reasons"]:
-            row.status = "requires_human"
-            row.execution = {**(row.execution or {}), "fallback": policy.get("fallback")}
+        if _is_handoff(policy["reasons"]):
+            handoff(session, candidate=candidate, job=job, reasons=policy["reasons"], row=row)
             return {"ok": False, "detail": "requires_human", "policy": policy}
         row.status = "cancelled"
-        refund_application_quota(candidate)
         return {"ok": False, "detail": "became_ineligible", "policy": policy}
 
     adapter = get_adapter(row.adapter_id or "") or select_adapter(
@@ -291,6 +342,33 @@ def _submit(
         session.flush()
         return {"ok": False, "detail": "stale_resume", "status": row.status}
 
+    # Quota: earlier confirmations today may have used it up since this was queued.
+    if not can_prepare_application(candidate):
+        handoff(session, candidate=candidate, job=job, reasons=["quota_exhausted"], row=row)
+        return {"ok": False, "detail": "quota_exhausted", "status": row.status}
+
+    # Employer protection (design §8.4). In-platform applications go to our own employers.
+    external = adapter.adapter_id != "hireasian_inplatform"
+    if external and throttle.breaker_open(job):
+        handoff(session, candidate=candidate, job=job, reasons=["employer_circuit_open"], row=row)
+        return {"ok": False, "detail": "employer_circuit_open", "status": row.status}
+    if external:
+        wait = throttle.take_slot(job)
+        if wait:
+            created = row.created_at or _now()
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            if (_now() - created).total_seconds() > throttle.WAIT_LIMIT_SECONDS:
+                handoff(session, candidate=candidate, job=job, reasons=["employer_cap_wait_expired"], row=row)
+                return {"ok": False, "detail": "employer_cap_wait_expired", "status": row.status}
+            row.status = "queued"
+            row.execution = {
+                **(row.execution or {}),
+                "throttled_until": (_now() + timedelta(seconds=wait)).isoformat(),
+            }
+            session.flush()
+            return {"ok": False, "detail": "employer_throttled", "status": row.status, "retry_in": wait}
+
     attempt_no = int((row.execution or {}).get("attempt_no") or 0) + 1
     idem = f"apply:{row.id}:{attempt_no}"
     existing_attempt = session.scalar(
@@ -333,6 +411,7 @@ def _submit(
         if result.confirmation == "accepted":
             apply_status_transition(row, new_status="applied", confirmed=True)
             row.confirmed = True
+            _spend_quota(candidate)
             row.submission_channel = adapter.adapter_id
         else:
             row.status = "submitted_unconfirmed"
@@ -350,6 +429,14 @@ def _submit(
     # Failure path
     attempt.status = "failed"
     err = result.error_class or "permanent"
+    if external and err == "auth_missing":
+        throttle.release_slot(job)  # nothing reached the employer
+    if external and err == "rate_limited":
+        # 429 from the employer's system: pause that employer and hand off (design §8.4).
+        throttle.trip_breaker(job)
+        row.execution = {**(row.execution or {}), "last_error": result.as_dict()}
+        handoff(session, candidate=candidate, job=job, reasons=["employer_rate_limited"], row=row)
+        return {"ok": False, "status": row.status, "error": result.as_dict()}
     if err == "ambiguous_timeout":
         # Never blind-retry. Reconcile only with authorised retrieve + evidence.
         if row.provider_reference:
@@ -357,6 +444,7 @@ def _submit(
             if status.get("found"):
                 apply_status_transition(row, new_status="applied", confirmed=True)
                 row.confirmed = True
+                _spend_quota(candidate)
                 attempt.status = "succeeded"
                 return {"ok": True, "status": "applied", "recovered": True}
         row.status = "submission_unknown"
@@ -379,6 +467,12 @@ def _submit(
         row.execution = {**(row.execution or {}), "last_error": result.as_dict()}
     session.flush()
     return {"ok": False, "status": row.status, "error": result.as_dict()}
+
+
+def _spend_quota(candidate: Candidate) -> None:
+    """Confirmed auto-submits are the only thing that counts toward the daily cap."""
+    reset_application_window(candidate)
+    candidate.applications_count_day += 1
 
 
 def cancel_pending(session: Session, *, candidate: Candidate) -> int:

@@ -20,7 +20,12 @@ dependencies = [
   "temporalio>=1.37.0",
   "httpx>=0.28.0",
   "redis>=5.0.0",
+  "boto3>=1.35",
 ]
+
+[project.optional-dependencies]
+# Apply worker only: `uv sync --extra browser && playwright install --with-deps chromium`
+browser = ["playwright>=1.48"]
 
 [dependency-groups]
 dev = [

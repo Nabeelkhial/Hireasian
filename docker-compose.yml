@@ -75,6 +75,8 @@ services:
     build:
       context: .
       dockerfile: services/api/Dockerfile
+      args:
+        WITH_BROWSER: "1"
     env_file:
       - .env.docker
     environment:
@@ -85,6 +87,8 @@ services:
       # Board syncing moved to the collector service so it can't stall the outbox/apply loop.
       INGESTION_SCHEDULER_ENABLED: "0"
       OUTBOX_FLUSH_SECONDS: ${OUTBOX_FLUSH_SECONDS:-10}
+      REDIS_URL: redis://redis:6379/0
+      AUTO_SUBMIT_LIVE: ${AUTO_SUBMIT_LIVE:-0}
       HIREASIAN_OPS_TOKEN: ${HIREASIAN_OPS_TOKEN:-hireasian-ops-dev-token-change-me}
     command: ["/bin/sh", "/worker.sh"]
     volumes:

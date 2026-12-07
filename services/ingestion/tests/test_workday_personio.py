@@ -86,3 +86,29 @@ def test_unchanged_board_skips_upsert_but_refreshes_fetched_at(monkeypatch):
     assert second.ok and second.unchanged and second.upsert is None
     session.expire_all()
     assert session.scalar(select(Job.fetched_at)) >= before
+
+
+def test_workable_widget_parse():
+    from hireasian_ingestion.adapters import get_adapter
+    from hireasian_ingestion.adapters.workable import WorkableAdapter
+
+    payload = {"name": "Acme", "jobs": [
+        {"title": "Engineer", "shortcode": "AB12", "url": "https://apply.workable.com/j/AB12",
+         "application_url": "https://apply.workable.com/j/AB12/apply", "telecommuting": True,
+         "description": "<p>Build <b>things</b></p>",
+         "locations": [{"city": "Tokyo", "region": "Tokyo", "country": "Japan"}]},
+        {"title": "", "shortcode": "NOPE"},
+    ]}
+
+    def handler(request):
+        assert request.url.path == "/api/v1/widget/accounts/acme"
+        assert request.url.params["details"] == "true"
+        return httpx.Response(200, json=payload)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    jobs = WorkableAdapter(client).fetch_normalized(BoardRef("workable", "acme", "Acme"))
+    assert [j.external_id for j in jobs] == ["AB12"]
+    assert jobs[0].location == "Tokyo, Tokyo, Japan; Remote"
+    assert jobs[0].description_text == "Build things"
+    assert jobs[0].apply_url.endswith("/apply")
+    assert isinstance(get_adapter("workable"), WorkableAdapter)

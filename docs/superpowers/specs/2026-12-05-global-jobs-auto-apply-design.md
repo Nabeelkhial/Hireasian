@@ -273,6 +273,21 @@ Today's pipeline (`services/ingestion`: Greenhouse, Lever, Ashby, SmartRecruiter
 - How the board finder gets its public web data. Common Crawl and sitemaps are fine; nothing that breaks a site's terms of service.
 - Which metrics and alerts to set up. At minimum: queue length, hand-off rate, confirm rate, 429 rate per hiring system, cost per confirmed application.
 
+## 11a. Decisions (2026-12-07)
+
+| Question | Decision |
+|---|---|
+| Right swipes over quota or without auto-apply consent | Saved to the **"Finish these"** hand-off queue (status `requires_human`, profile snapshot attached). Applies to autonomous-mode candidates. |
+| What counts toward quota | **Only confirmed auto-submits** (employer success page). Queued, pending and handed-off applications don't. |
+| PII to a hosted Qwen API | **Allowed, any region.** Sensitive questions (visa, disability, race, ...) are still never AI-answered. |
+| Launch countries | **Global from day one**, no country gate. Legal review covers all regions (see §12). |
+
+## 11b. Phase 1 build status (2026-12-07)
+
+- Done: 15-min tiered collector; Workday, Personio, Workable collectors; Redis rate limiter and multi-worker API; SKIP LOCKED outbox and apply-queue claims; S3 résumé storage; hand-off on quota/consent; per-employer throttles (20/h, 200/day, 48 h FCFS wait, 429 circuit breaker); `browser_form` auto-submit for public Greenhouse/Lever/Ashby forms (Playwright, gated by `AUTO_SUBMIT_LIVE=1`); Qwen free-text answers cached per (user, normalized question).
+- Candidates must authorise the `browser_form` channel in consent; the mobile consent screen sends only `hireasian_inplatform` today.
+- Not yet: PgBouncer/read replicas, board finder, Temporal workflows (worker loop drains the DB queue), browser-pool autoscaling, screenshot evidence on S3, pilot metrics.
+
 ## 12. Risks
 
 - **Hiring systems may tighten their bot protection.** Then more jobs go to hand-off. Mitigation: the hand-off UX must be fast, and we track hand-off rate as a core metric.

@@ -34,7 +34,7 @@ STATUSES = frozenset(
 )
 
 SUBMISSION_CHANNELS = frozenset(
-    {"partner_api", "assisted", "email", "hireasian_inplatform", "browser_permitted"}
+    {"partner_api", "assisted", "email", "hireasian_inplatform", "browser_permitted", "browser_form"}
 )
 
 # Default remains assisted; autonomous paths set channel explicitly.

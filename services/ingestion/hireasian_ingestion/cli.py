@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     reg_imp.add_argument(
         "--activate", action="store_true",
-        help="Schedule boards on providers with a native adapter (greenhouse, lever, ashby, smartrecruiters, workday, personio)",
+        help="Schedule boards on providers with a native adapter (greenhouse, lever, ashby, smartrecruiters, workday, personio, workable)",
     )
     reg_imp.add_argument("--database-url", default=None)
 

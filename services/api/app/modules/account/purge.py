@@ -38,6 +38,9 @@ def purge_due_candidates(session: Session, *, now: datetime | None = None) -> in
         row.resume_text = None
         row.resume_facts = []
         row.resume_document = {}
+        from app.api.v1.resumes import delete_resume_file
+
+        delete_resume_file(row.id, row.resume_file_path)  # was left on disk before
         row.resume_file_path = None
         row.resume_file_name = None
         session.delete(row)
