@@ -445,3 +445,26 @@ No fabricated Mobbin URLs — links below are MCP returns.
 
 **HireAsian lock:** Applications List↔Pipeline segmented switcher (`SPRING_SNAP`); Saved Interested/Priority filters + Undo toast; application detail interview empty + status pills + haptic on confirm.
 
+
+---
+
+## Addendum — Leftover screens (2026-12-07)
+
+**task_intent:** redesign the candidate screens that had no Mobbin reference yet
+**Source:** Mobbin web search (signed in), iOS screens. Links are real search hits.
+
+| HireAsian screen | Mobbin references | Pattern applied |
+| --- | --- | --- |
+| `job/closed`, `apply/ai-failed`, `+not-found` | [Noom](https://mobbin.com/screens/46a84752-17ac-441b-b955-02f3a9ac5f34), [Oura](https://mobbin.com/screens/9dbf6e35-9643-449f-9d0f-c89cc6248a49), [Lloyds](https://mobbin.com/screens/be0058dd-381a-4dbd-a5d6-a4adfd9a7657) | Shared `DataState fill`: tinted glyph badge, centered message, primary CTA pinned to thumb zone, secondary as text link |
+| `forgot-password`, `reset-password` | [Rover](https://mobbin.com/screens/ef8a3523-c46d-48f3-a68c-e346fee2e11f), [Wealthfront](https://mobbin.com/screens/ccc57d9c-d73f-4c19-8f1f-ad7b348ac0f8), [Lightyear](https://mobbin.com/screens/4835ecb7-bd54-49dc-9677-5cdb9089f685) | Form → "Check your email" / "Password updated" success state instead of alerts |
+| `job/report` | [LinkedIn](https://mobbin.com/screens/5c5e4de9-0bde-46b0-9a9c-49ebeb7ce74a), [Lloyds](https://mobbin.com/screens/c16d8bac-23bf-494f-9d2f-3d22feaa0a9e) | In-place "Thanks for reporting" confirmation |
+| `resume/templates` | [stoic.](https://mobbin.com/screens/0b2c1ea1-0241-4e2f-817e-0045b0990347) | 2-column grid with a page sketch per template |
+| `career-potential/index`, `pathway/[id]` | [Brilliant](https://mobbin.com/screens/fd4efbd9-32d7-4abb-b129-dd5d335245ad), [Discord](https://mobbin.com/screens/e281d437-4786-4462-b86d-77cc3e38884b), [Lightyear](https://mobbin.com/screens/e5f270fc-0ae7-4752-839b-798f40108b7d) | Skill evidence as tinted chips; development ideas as numbered path with rail |
+| `career-potential/plan/[id]` | [Wealthfront automated plan](https://mobbin.com/screens/b637a09c-20e3-4fb7-b9c7-eea5951e487f) | Progress summary + checklist stepper |
+| `career-potential/history` | [Oura reports](https://mobbin.com/screens/c77903fc-5d5e-4ad8-acf0-98991710f382) | Date-led rows instead of engine version |
+| `autonomous-apply/campaigns` | [Neo Financial automations](https://mobbin.com/screens/5820623f-d315-416d-842c-336adf23fd91) | One row per campaign with live run/pause switch (adds resume call) |
+| `notifications-permission` | [Fabric](https://mobbin.com/screens/fcccbd90-a124-4654-abef-cad9547adab2), [N26](https://mobbin.com/screens/2f25fdd4-ba14-42ae-9845-9cc3a2dbb1ce) | Already matched (toggle rows + honest notice) — unchanged |
+| `career/mock-interview` | [Imprint](https://mobbin.com/screens/7ccfb1ff-2d36-44f5-bb5a-5132de925072), [Muse](https://mobbin.com/screens/deb721b1-e366-46b5-bb29-b4b4d7eb999e) | Already matched (progress bar + one question per beat) — unchanged |
+| `session-expired` | [Hinge](https://mobbin.com/screens/2b5225dc-1e9d-4806-aea1-a1b5e07f3ff6) | Already a focused sign-in form — unchanged |
+
+Not changed this pass (already close to references, or no strong Mobbin match): `resume/builder`, `resume/preview`, `apply/preview/[id]`.

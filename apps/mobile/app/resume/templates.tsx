@@ -33,6 +33,7 @@ export default function ResumeTemplatesScreen() {
               onPress={() => setSelected(t.id)}
               style={[styles.card, active && styles.cardActive]}
             >
+              <TemplateThumb id={t.id} colors={colors} active={active} />
               <Text style={styles.cardTitle}>{t.label}</Text>
               <Text style={styles.cardBody}>{t.description}</Text>
             </Pressable>
@@ -63,6 +64,50 @@ export default function ResumeTemplatesScreen() {
   );
 }
 
+/** stoic pattern: show the page, not just a name. Rough layout sketch per template. */
+function TemplateThumb({ id, colors, active }: { id: ResumeTemplateId; colors: ThemeColors; active: boolean }) {
+  const line = (w: `${number}%`, strong = false) => (
+    <View style={{ height: strong ? 5 : 3, width: w, borderRadius: 2, backgroundColor: strong ? colors.ink : colors.line }} />
+  );
+  const accent = active ? colors.jade : colors.muted;
+  const body = (
+    <View style={{ flex: 1, gap: 4 }}>
+      {line("60%", true)}
+      {line("40%")}
+      <View style={{ height: 4 }} />
+      {line("90%")}
+      {line("80%")}
+      {line("85%")}
+      <View style={{ height: 4 }} />
+      {line("90%")}
+      {line("70%")}
+    </View>
+  );
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      style={{ aspectRatio: 0.75, borderRadius: 8, backgroundColor: colors.paper, padding: 8, flexDirection: "row", gap: 6 }}
+    >
+      {id === "creative" ? <View style={{ width: "28%", borderRadius: 4, backgroundColor: accent, opacity: 0.35 }} /> : null}
+      {id === "engineering" ? (
+        <>
+          {body}
+          <View style={{ width: "30%", gap: 4 }}>
+            {line("100%", true)}
+            {line("80%")}
+            {line("90%")}
+          </View>
+        </>
+      ) : (
+        <View style={{ flex: 1, gap: 4 }}>
+          {id === "product" ? <View style={{ height: 3, width: "100%", backgroundColor: accent }} /> : null}
+          {body}
+        </View>
+      )}
+    </View>
+  );
+}
+
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
@@ -81,9 +126,11 @@ const makeStyles = (colors: ThemeColors) =>
     color: colors.ink,
   },
   sub: { marginTop: 8, fontSize: 14, lineHeight: 21, color: colors.muted },
-  scroll: { paddingTop: 20, paddingBottom: 16, gap: 12 },
+  scroll: { paddingTop: 20, paddingBottom: 16, gap: 12, flexDirection: "row", flexWrap: "wrap" },
   card: {
-    padding: 16,
+    width: "48%",
+    flexGrow: 1,
+    padding: 12,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.line,

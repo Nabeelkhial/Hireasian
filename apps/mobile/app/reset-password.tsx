@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { confirmPasswordReset } from "@/lib/auth/candidateAuth";
 import { passwordContinueLabel } from "@/lib/auth/passwordPolicy";
@@ -25,6 +26,7 @@ export default function ResetPasswordScreen() {
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [doneMessage, setDoneMessage] = useState<string | null>(null);
 
   const disabledLabel = useMemo(() => {
     if (!token.trim()) return "Paste your reset token to continue";
@@ -36,9 +38,7 @@ export default function ResetPasswordScreen() {
     setBusy(true);
     try {
       const res = await confirmPasswordReset(token, password);
-      Alert.alert("Password updated", res.message, [
-        { text: "Sign in", onPress: () => router.replace("/sign-in") },
-      ]);
+      setDoneMessage(res.message);
     } catch (e) {
       Alert.alert(
         "Couldn’t reset password",
@@ -48,6 +48,20 @@ export default function ResetPasswordScreen() {
       setBusy(false);
     }
   };
+
+  if (doneMessage) {
+    return (
+      <DataState
+        fill
+        kind="empty"
+        glyph="✓"
+        title="Password updated"
+        body={doneMessage}
+        actionLabel="Sign in"
+        onAction={() => router.replace("/sign-in")}
+      />
+    );
+  }
 
   return (
     <View

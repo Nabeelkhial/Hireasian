@@ -38,6 +38,7 @@ export type CpiPathway = {
 export type CpiAnalysis = {
   snapshot_id: string;
   engine_version?: string;
+  stored_at?: string | null;
   overall_employability_score?: null;
   career_profile?: {
     current_occupations?: Array<{ name?: string; note?: string }>;

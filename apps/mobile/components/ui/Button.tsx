@@ -8,7 +8,7 @@ import {
   type PressableProps,
 } from "react-native";
 
-type Variant = "primary" | "secondary" | "jade";
+type Variant = "primary" | "secondary" | "jade" | "ghost";
 
 type Props = PressableProps & {
   label: string;
@@ -25,8 +25,9 @@ export function Button({
 }: Props) {
   const theme = useThemeColors();
   const isDisabled = Boolean(disabled || loading);
-  const bg = variant === "secondary" ? theme.surface : theme.jade;
-  const fg = variant === "secondary" ? theme.ink : theme.surface;
+  const ghost = variant === "ghost";
+  const bg = ghost ? "transparent" : variant === "secondary" ? theme.surface : theme.jade;
+  const fg = ghost ? theme.jade : variant === "secondary" ? theme.ink : theme.surface;
   const border = variant === "secondary" ? theme.line : "transparent";
 
   return (
@@ -37,12 +38,12 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: isDisabled ? theme.line : bg,
+          backgroundColor: isDisabled && !ghost ? theme.line : bg,
           borderColor: border,
           opacity: pressed && !isDisabled ? 0.92 : 1,
           transform: [{ scale: pressed && !isDisabled ? 0.97 : 1 }],
         },
-        variant === "secondary" ? styles.secondaryHeight : styles.primaryHeight,
+        variant === "secondary" || ghost ? styles.secondaryHeight : styles.primaryHeight,
       ]}
       {...rest}
     >

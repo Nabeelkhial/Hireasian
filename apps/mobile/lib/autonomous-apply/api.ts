@@ -146,6 +146,10 @@ export async function pauseCampaign(campaignId: string) {
   return apiPost(`/api/v1/autonomous-apply/campaigns/${campaignId}/pause`, {});
 }
 
+export async function resumeCampaign(campaignId: string) {
+  return apiPost(`/api/v1/autonomous-apply/campaigns/${campaignId}/resume`, {});
+}
+
 export async function fetchCapabilities(): Promise<{
   data: Array<{
     adapter_id: string;

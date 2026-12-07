@@ -97,10 +97,15 @@ export default function CareerHistoryScreen() {
             </View>
           ) : (
             rows.map((r) => (
+              // Oura report-list pattern: lead with when, then what it found.
               <View key={r.snapshot_id} style={styles.panel}>
-                <Text style={styles.panelTitle}>{r.engine_version || "cp-2.0.0"}</Text>
+                <Text style={styles.panelTitle}>
+                  {r.stored_at
+                    ? new Date(r.stored_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+                    : "Earlier analysis"}
+                </Text>
                 <Text style={styles.muted}>
-                  {(r.pathways || []).length} pathways · snapshot {r.snapshot_id.slice(0, 8)}…
+                  {(r.pathways || []).length} pathways found · engine {r.engine_version || "cp-2.0.0"}
                 </Text>
               </View>
             ))

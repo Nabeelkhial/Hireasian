@@ -1,3 +1,4 @@
+import { DataState } from "@/components/ui/DataState";
 import { apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
@@ -42,6 +43,7 @@ export default function JobReportScreen() {
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [detail, setDetail] = useState("");
+  const [sent, setSent] = useState(false);
 
   const submit = async () => {
     if (!id || busy || !reason) return;
@@ -49,14 +51,30 @@ export default function JobReportScreen() {
     try {
       await apiPost(`/api/v1/jobs/${id}/report`, { reason, detail: detail.trim() });
       capture("job_reported", { job_id: id, reason, has_detail: detail.trim().length > 0 });
-      Alert.alert("Thanks", "We’ll review this posting.");
-      router.back();
+      setSent(true);
     } catch (e) {
       Alert.alert("Couldn’t report", e instanceof Error ? e.message : "Try again");
     } finally {
       setBusy(false);
     }
   };
+
+  // LinkedIn / Lloyds pattern: confirm the report in place instead of a dismissable alert.
+  if (sent) {
+    return (
+      <DataState
+        fill
+        kind="empty"
+        glyph="✓"
+        title="Thanks for reporting"
+        body="We’ll review this posting. If it breaks our rules, we take it down and stop showing it to candidates."
+        actionLabel="Back to Discover"
+        onAction={() => router.replace("/(tabs)/discover")}
+        secondaryLabel="Back to the job"
+        onSecondary={() => router.back()}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView

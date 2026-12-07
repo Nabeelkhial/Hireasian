@@ -148,12 +148,7 @@ export default function CareerPotentialOverviewScreen() {
               {(profile?.demonstrated_skills || []).length === 0 ? (
                 <Text style={styles.muted}>No demonstrated skill evidence yet.</Text>
               ) : (
-                <Text style={styles.body}>
-                  {(profile?.demonstrated_skills || [])
-                    .slice(0, 12)
-                    .map((s) => s.display_name)
-                    .join(" · ")}
-                </Text>
+                <Chips colors={colors} tint="green" items={(profile?.demonstrated_skills || []).slice(0, 12).map((s) => s.display_name)} />
               )}
             </View>
 
@@ -162,12 +157,7 @@ export default function CareerPotentialOverviewScreen() {
               {(profile?.claimed_skills || []).length === 0 ? (
                 <Text style={styles.muted}>None listed.</Text>
               ) : (
-                <Text style={styles.body}>
-                  {(profile?.claimed_skills || [])
-                    .slice(0, 10)
-                    .map((s) => s.display_name)
-                    .join(" · ")}
-                </Text>
+                <Chips colors={colors} tint="amber" items={(profile?.claimed_skills || []).slice(0, 10).map((s) => s.display_name)} />
               )}
             </View>
 
@@ -176,11 +166,7 @@ export default function CareerPotentialOverviewScreen() {
               {(profile?.transferable_skills || []).length === 0 ? (
                 <Text style={styles.muted}>No transferable inferences labelled.</Text>
               ) : (
-                <Text style={styles.body}>
-                  {(profile?.transferable_skills || [])
-                    .map((s) => s.display_name)
-                    .join(" · ")}
-                </Text>
+                <Chips colors={colors} tint="blue" items={(profile?.transferable_skills || []).map((s) => s.display_name)} />
               )}
             </View>
 
@@ -213,7 +199,10 @@ export default function CareerPotentialOverviewScreen() {
                   }
                   style={styles.panel}
                 >
-                  <Text style={styles.eyebrow}>{kindLabel(p.kind).toUpperCase()}</Text>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.eyebrow}>{kindLabel(p.kind).toUpperCase()}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </View>
                   <Text style={styles.panelTitle}>{p.to_occupation_name}</Text>
                   <Text style={styles.muted}>{readinessLabel(p.readiness?.state)}</Text>
                   {p.why_relevant ? <Text style={styles.body}>{p.why_relevant}</Text> : null}
@@ -279,6 +268,30 @@ export default function CareerPotentialOverviewScreen() {
   );
 }
 
+/** Skill evidence as tinted chips (green demonstrated, amber claimed, blue transferable). */
+function Chips({ items, tint, colors }: { items: (string | undefined)[]; tint: "green" | "amber" | "blue"; colors: ThemeColors }) {
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      {items.filter(Boolean).map((name, i) => (
+        <Text
+          key={`${name}-${i}`}
+          style={{
+            fontSize: 13,
+            color: colors[`on-tint-${tint}`],
+            backgroundColor: colors[`tint-${tint}`],
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderRadius: 999,
+            overflow: "hidden",
+          }}
+        >
+          {name}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
@@ -297,6 +310,8 @@ const makeStyles = (colors: ThemeColors) =>
     alignItems: "center",
     justifyContent: "center",
   },
+  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  chevron: { fontSize: 22, color: colors.muted, marginTop: -4 },
   backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",

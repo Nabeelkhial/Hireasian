@@ -3,6 +3,7 @@ import {
   createCampaign,
   fetchCampaigns,
   pauseCampaign,
+  resumeCampaign,
   type Campaign,
 } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
@@ -16,6 +17,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -80,13 +82,13 @@ export default function AutonomousCampaignsScreen() {
     }
   };
 
-  const onPause = async (id: string) => {
+  const onToggle = async (id: string, on: boolean) => {
     setBusy(true);
     try {
-      await pauseCampaign(id);
+      await (on ? resumeCampaign(id) : pauseCampaign(id));
       await load();
     } catch (e) {
-      Alert.alert("Couldn't pause", e instanceof Error ? e.message : "Try again");
+      Alert.alert(on ? "Couldn't resume" : "Couldn't pause", e instanceof Error ? e.message : "Try again");
     } finally {
       setBusy(false);
     }
@@ -176,34 +178,37 @@ export default function AutonomousCampaignsScreen() {
         </View>
       ) : null}
 
-      {items.map((c) => (
-        <View key={c.id} style={styles.card}>
-          <Text style={styles.value}>{c.name}</Text>
-          <Text style={styles.meta}>
-            Status: {c.status}
-            {c.paused_at ? ` · paused ${new Date(c.paused_at).toLocaleDateString()}` : ""}
-          </Text>
-          <Text style={styles.meta}>
-            Limits: {c.daily_limit}/day · {c.monthly_limit}/month
-          </Text>
-          {c.status === "active" ? (
-            <Pressable
-              style={styles.btnSecondary}
-              disabled={busy}
-              onPress={() => void onPause(c.id)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.btnSecondaryText}>Pause campaign</Text>
-            </Pressable>
-          ) : null}
+      {/* Neo Financial "Automations" pattern: one row per rule, live switch on the right. */}
+      {items.length ? (
+        <View style={styles.card}>
+          {items.map((c, i) => (
+            <View key={c.id} style={[styles.ruleRow, i > 0 && styles.ruleDivider]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.value}>{c.name}</Text>
+                <Text style={styles.meta}>
+                  {c.status === "active" ? "Running" : `Paused${c.paused_at ? ` ${new Date(c.paused_at).toLocaleDateString()}` : ""}`}
+                  {` · ${c.daily_limit}/day · ${c.monthly_limit}/month`}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel={`${c.name} ${c.status === "active" ? "running" : "paused"}`}
+                value={c.status === "active"}
+                disabled={busy}
+                onValueChange={(on) => void onToggle(c.id, on)}
+                trackColor={{ false: colors.line, true: colors.jade }}
+              />
+            </View>
+          ))}
         </View>
-      ))}
+      ) : null}
     </ScrollView>
   );
 }
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+    ruleRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 },
+    ruleDivider: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 12 },
   root: { flex: 1, backgroundColor: colors.paper },
   backHit: { minHeight: 44, justifyContent: "center" },
   back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
@@ -245,15 +250,4 @@ const makeStyles = (colors: ThemeColors) =>
     justifyContent: "center",
   },
   btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: parseInt(fontSize.body, 10) },
-  btnSecondary: {
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: parseInt(radius.button, 10),
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface,
-  },
-  btnSecondaryText: { color: colors.ink, fontWeight: "600", fontSize: parseInt(fontSize.body, 10) },
 });

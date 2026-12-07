@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { describeEmailDelivery, requestPasswordReset } from "@/lib/auth/candidateAuth";
 import { isValidEmail } from "@/lib/onboarding/validation";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
@@ -58,6 +59,23 @@ export default function ForgotPasswordScreen() {
     }
   };
 
+  // Lightyear / Wealthfront pattern: after sending, swap the form for a "check your email" state.
+  if (deliveryNote) {
+    return (
+      <DataState
+        fill
+        kind="info"
+        glyph="✉"
+        title="Check your email"
+        body={`If ${email.trim()} has an account, a one-time reset token is on its way.\n\n${deliveryNote}`}
+        actionLabel="Enter reset token"
+        onAction={() => router.push("/reset-password")}
+        secondaryLabel="Use a different email"
+        onSecondary={() => setDeliveryNote(null)}
+      />
+    );
+  }
+
   return (
     <View
       style={[
@@ -91,8 +109,8 @@ export default function ForgotPasswordScreen() {
           Forgot your password?
         </Text>
         <Text style={styles.sub}>
-          We never tell you whether an email is registered. If an account exists, we attempt to
-          send a one-time token.
+          Enter the email you signed up with. If it has an account, we’ll send a one-time reset
+          token. For privacy we never confirm whether an email is registered.
         </Text>
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Email</Text>
@@ -108,16 +126,6 @@ export default function ForgotPasswordScreen() {
             autoComplete="email"
           />
         </View>
-        {deliveryNote ? (
-          <View
-            style={[
-              styles.noteCard,
-              { backgroundColor: theme.surface, borderColor: theme.line },
-            ]}
-          >
-            <Text style={styles.noteText}>{deliveryNote}</Text>
-          </View>
-        ) : null}
         <Button
           label={busy ? "Sending…" : disabledLabel ?? "Send reset email"}
           disabled={Boolean(disabledLabel) || busy}
@@ -197,18 +205,6 @@ function createStyles(c: ThemeColors) {
       fontFamily: "Inter_400Regular",
       fontSize: 16,
       color: c.ink,
-    },
-    noteCard: {
-      padding: 14,
-      borderRadius: 14,
-      borderWidth: 1,
-      gap: 6,
-    },
-    noteText: {
-      fontFamily: "Inter_400Regular",
-      fontSize: 13,
-      lineHeight: 19,
-      color: c.muted,
     },
     tokenLink: {
       minHeight: 44,

@@ -132,16 +132,26 @@ export default function PathwayDetailScreen() {
             {(pathway.missing_or_unverified || []).length === 0 ? (
               <Text style={styles.muted}>No mandatory gaps labelled for this analysis.</Text>
             ) : (
-              (pathway.missing_or_unverified || []).map((m, i) => (
-                <Text key={`${m.display_name}-${i}`} style={styles.body}>
-                  · {m.display_name} ({m.status})
-                </Text>
-              ))
+              <View style={styles.pills}>
+                {(pathway.missing_or_unverified || []).map((m, i) => (
+                  <Text key={`${m.display_name}-${i}`} style={styles.pill}>
+                    {m.display_name} · {m.status}
+                  </Text>
+                ))}
+              </View>
             )}
 
             <Text style={styles.sectionTitle}>Development ideas</Text>
-            {(pathway.development_recommendations || []).slice(0, 6).map((r) => (
-              <View key={r.recommendation_id} style={styles.panel}>
+            {/* Brilliant-style path: numbered nodes joined by a rail, one step per idea. */}
+            {(pathway.development_recommendations || []).slice(0, 6).map((r, i, all) => (
+              <View key={r.recommendation_id} style={styles.step}>
+                <View style={styles.rail}>
+                  <View style={styles.node}>
+                    <Text style={styles.nodeText}>{i + 1}</Text>
+                  </View>
+                  {i < all.length - 1 ? <View style={styles.railLine} /> : null}
+                </View>
+                <View style={[styles.panel, styles.stepBody]}>
                 <Text style={styles.panelTitle}>{r.objective}</Text>
                 <Text style={styles.muted}>{r.why}</Text>
                 {(r.suggested_actions || []).slice(0, 3).map((a, i) => (
@@ -149,6 +159,7 @@ export default function PathwayDetailScreen() {
                     · {a}
                   </Text>
                 ))}
+                </View>
               </View>
             ))}
 
@@ -222,6 +233,29 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 6,
     flexShrink: 0,
   },
+  pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  pill: {
+    fontSize: 13,
+    color: colors["on-tint-amber"],
+    backgroundColor: colors["tint-amber"],
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+  step: { flexDirection: "row", gap: 12 },
+  rail: { alignItems: "center", width: 28 },
+  node: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors["tint-green"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  nodeText: { fontSize: 13, fontWeight: "700", color: colors["on-tint-green"] },
+  railLine: { flex: 1, width: 2, marginVertical: 4, backgroundColor: colors.line },
+  stepBody: { flex: 1, marginBottom: 12 },
   panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
   body: { fontSize: 14, color: colors.ink, lineHeight: 20 },
   muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },

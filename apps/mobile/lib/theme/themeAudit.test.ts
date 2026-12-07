@@ -33,9 +33,14 @@ describe("theme audit — apps/mobile/app", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("every route screen uses useThemeColors or useThemedStyles", () => {
+  it("every route screen uses useThemeColors / useThemedStyles or only renders DataState", () => {
     const missing = screens
-      .filter((f) => !/\buse(ThemeColors|ThemedStyles)\b/.test(readFileSync(f.abs, "utf8")))
+      .filter((f) => {
+        const src = readFileSync(f.abs, "utf8");
+        if (/\buse(ThemeColors|ThemedStyles)\b/.test(src)) return false;
+        // Screens with no styles of their own that render the themed DataState are themed too.
+        return !(/<DataState\b/.test(src) && !/StyleSheet|style=/.test(src));
+      })
       .map((f) => f.rel);
     expect(missing).toEqual([]);
   });

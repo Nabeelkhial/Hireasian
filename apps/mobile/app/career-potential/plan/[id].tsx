@@ -136,12 +136,28 @@ export default function DevelopmentPlanScreen() {
             {milestones.length === 0 ? (
               <Text style={styles.muted}>No milestones yet.</Text>
             ) : (
-              milestones.map((m) => (
-                <View key={m.milestone_id} style={styles.panel}>
-                  <Text style={styles.panelTitle}>{m.title}</Text>
-                  <Text style={styles.muted}>{m.status || "open"}</Text>
+              // Wealthfront plan pattern: progress summary, then a checklist stepper.
+              <View style={styles.panel}>
+                <Text style={styles.muted}>
+                  {milestones.filter(isDone).length} of {milestones.length} done
+                </Text>
+                <View style={styles.track}>
+                  <View
+                    style={[styles.trackFill, { width: `${Math.round((milestones.filter(isDone).length / milestones.length) * 100)}%` }]}
+                  />
                 </View>
-              ))
+                {milestones.map((m) => (
+                  <View key={m.milestone_id} style={styles.checkRow}>
+                    <View style={[styles.check, isDone(m) && styles.checkOn]}>
+                      {isDone(m) ? <Text style={styles.checkMark}>✓</Text> : null}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.panelTitle, isDone(m) && styles.doneTitle]}>{m.title}</Text>
+                      <Text style={styles.muted}>{m.status || "open"}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
             )}
 
             <Text style={styles.sectionTitle}>Add milestone</Text>
@@ -187,8 +203,25 @@ export default function DevelopmentPlanScreen() {
   );
 }
 
+const isDone = (m: { status?: string | null }) => m.status === "done" || m.status === "completed";
+
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.divider, overflow: "hidden", marginBottom: 6 },
+  trackFill: { height: "100%", backgroundColor: colors.jade },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkOn: { backgroundColor: colors.jade, borderColor: colors.jade },
+  checkMark: { color: colors.surface, fontSize: 13, fontWeight: "700" },
+  doneTitle: { textDecorationLine: "line-through", color: colors.muted },
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",
