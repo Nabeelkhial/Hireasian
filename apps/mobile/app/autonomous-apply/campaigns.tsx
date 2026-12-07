@@ -1,3 +1,4 @@
+import { DataState } from "@/components/ui/DataState";
 import {
   createCampaign,
   fetchCampaigns,
@@ -5,9 +6,10 @@ import {
   type Campaign,
 } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -20,7 +22,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const SECTION = parseInt(space.section, 10);
+const SCREEN_X = parseInt(space.screenX, 10);
+const CARD = parseInt(space.card, 10);
+
 export default function AutonomousCampaignsScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -86,9 +94,16 @@ export default function AutonomousCampaignsScreen() {
 
   if (!accessToken) {
     return (
-      <View style={[styles.root, { paddingTop: insets.top + space.section, paddingHorizontal: space.screenX }]}>
-        <Text style={styles.title}>Campaigns</Text>
-        <Text style={styles.body}>Sign in to manage autonomous apply campaigns.</Text>
+      <View style={[styles.root, { paddingTop: insets.top + SECTION }]}>
+        <DataState
+          kind="empty"
+          title="Campaigns"
+          body="Sign in to manage autonomous apply campaigns."
+          actionLabel="Sign in"
+          onAction={() => router.push("/welcome")}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
       </View>
     );
   }
@@ -97,13 +112,13 @@ export default function AutonomousCampaignsScreen() {
     <ScrollView
       style={styles.root}
       contentContainerStyle={{
-        paddingTop: insets.top + space.section,
-        paddingBottom: insets.bottom + space.section,
-        paddingHorizontal: space.screenX,
-        gap: space.card,
+        paddingTop: insets.top + SECTION,
+        paddingBottom: insets.bottom + SECTION,
+        paddingHorizontal: SCREEN_X,
+        gap: CARD,
       }}
     >
-      <Pressable onPress={() => router.back()} accessibilityRole="button">
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.backHit}>
         <Text style={styles.back}>Back</Text>
       </Pressable>
       <Text style={styles.title}>Campaigns</Text>
@@ -111,13 +126,22 @@ export default function AutonomousCampaignsScreen() {
         Stored filters and limits only — job selection still respects consent and authorized channels.
       </Text>
 
-      {loading ? <ActivityIndicator color={colors.jade} /> : null}
-      {error ? (
-        <View style={styles.card}>
-          <Text style={styles.error}>{error}</Text>
-          <Pressable onPress={() => void load()}>
-            <Text style={styles.link}>Retry</Text>
-          </Pressable>
+      {loading ? (
+        <ActivityIndicator
+          color={colors.jade}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading campaigns"
+        />
+      ) : null}
+      {!loading && error ? (
+        <View style={styles.bleed}>
+          <DataState
+            kind="error"
+            title="Couldn’t load campaigns"
+            body={error}
+            actionLabel="Retry"
+            onAction={() => void load()}
+          />
         </View>
       ) : null}
 
@@ -141,6 +165,16 @@ export default function AutonomousCampaignsScreen() {
           <Text style={styles.btnPrimaryText}>Create campaign</Text>
         </Pressable>
       </View>
+
+      {!loading && !error && items.length === 0 ? (
+        <View style={styles.bleed}>
+          <DataState
+            kind="empty"
+            title="No campaigns yet"
+            body="Create a named campaign above. Nothing is submitted until consent and limits allow it."
+          />
+        </View>
+      ) : null}
 
       {items.map((c) => (
         <View key={c.id} style={styles.card}>
@@ -168,8 +202,10 @@ export default function AutonomousCampaignsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  backHit: { minHeight: 44, justifyContent: "center" },
   back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
@@ -190,6 +226,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
   error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
   link: { color: colors.jade, fontWeight: "600", marginTop: 8 },
+  bleed: { marginHorizontal: -SCREEN_X },
   input: {
     borderWidth: 1,
     borderColor: colors.line,

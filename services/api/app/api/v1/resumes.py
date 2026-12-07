@@ -187,7 +187,17 @@ def get_my_resume(candidate: Candidate = Depends(get_current_candidate)) -> Resu
 
 @router.get("/resumes/me/preview")
 def preview_resume(candidate: Candidate = Depends(get_current_candidate)) -> HTMLResponse:
-    return HTMLResponse(render_html(candidate, candidate.resume_document or {}))
+    return HTMLResponse(
+        render_html(candidate, candidate.resume_document or {}),
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": (
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; "
+                "frame-ancestors 'none'"
+            ),
+        },
+    )
 
 
 @router.get("/resumes/me/download")

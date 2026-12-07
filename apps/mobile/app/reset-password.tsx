@@ -1,0 +1,179 @@
+import { Button } from "@/components/ui/Button";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { confirmPasswordReset } from "@/lib/auth/candidateAuth";
+import { passwordContinueLabel } from "@/lib/auth/passwordPolicy";
+import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function ResetPasswordScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const theme = useThemeColors();
+  const styles = useThemedStyles(createStyles);
+  const [token, setToken] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const disabledLabel = useMemo(() => {
+    if (!token.trim()) return "Paste your reset token to continue";
+    return passwordContinueLabel(password);
+  }, [token, password]);
+
+  const submit = async () => {
+    if (disabledLabel || busy) return;
+    setBusy(true);
+    try {
+      const res = await confirmPasswordReset(token, password);
+      Alert.alert("Password updated", res.message, [
+        { text: "Sign in", onPress: () => router.replace("/sign-in") },
+      ]);
+    } catch (e) {
+      Alert.alert(
+        "Couldn’t reset password",
+        e instanceof Error ? e.message : "Check the token and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top + 8, backgroundColor: theme.paper },
+      ]}
+    >
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={[
+            styles.backBtn,
+            { borderColor: theme.line, backgroundColor: theme.surface },
+          ]}
+        >
+          <Text style={[styles.backChevron, { color: theme.ink }]}>‹</Text>
+        </Pressable>
+        <Text style={[styles.headerTitle, { color: theme.ink }]}>New password</Text>
+        <View style={{ width: 44 }} />
+      </View>
+      <ScrollView
+        contentContainerStyle={[
+          styles.main,
+          { paddingBottom: insets.bottom + 24 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text accessibilityRole="header" style={styles.title}>
+          Choose a new password
+        </Text>
+        <Text style={styles.sub}>
+          Paste the one-time token from your reset email. Tokens expire after one hour.
+        </Text>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Reset token</Text>
+          <TextInput
+            accessibilityLabel="Reset token"
+            placeholder="Token from email"
+            placeholderTextColor={theme.muted}
+            style={styles.input}
+            value={token}
+            onChangeText={setToken}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </View>
+        <PasswordField
+          label="New password"
+          value={password}
+          onChangeText={setPassword}
+          showStrength
+          placeholder="At least 8 characters"
+        />
+        <Button
+          label={busy ? "Updating…" : disabledLabel ?? "Update password"}
+          disabled={Boolean(disabledLabel) || busy}
+          onPress={() => void submit()}
+        />
+      </ScrollView>
+    </View>
+  );
+}
+
+function createStyles(c: ThemeColors) {
+  return StyleSheet.create({
+    screen: { flex: 1 },
+    header: {
+      height: 56,
+      paddingHorizontal: parseInt(space.screenX, 10),
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    backBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backChevron: { fontSize: 28, lineHeight: 32, marginTop: -2 },
+    headerTitle: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 16,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    main: {
+      paddingHorizontal: parseInt(space.screenX, 10),
+      paddingTop: 16,
+      gap: 16,
+    },
+    title: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 28,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    sub: {
+      fontFamily: "Inter_400Regular",
+      fontSize: 15,
+      lineHeight: 22,
+      color: c.muted,
+      marginTop: -8,
+    },
+    field: { gap: 8 },
+    fieldLabel: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 14,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    input: {
+      height: 52,
+      paddingHorizontal: 14,
+      borderRadius: parseInt(radius.input, 10),
+      borderWidth: 1,
+      borderColor: c.line,
+      backgroundColor: c.surface,
+      fontFamily: "Inter_400Regular",
+      fontSize: 16,
+      color: c.ink,
+    },
+  });
+}

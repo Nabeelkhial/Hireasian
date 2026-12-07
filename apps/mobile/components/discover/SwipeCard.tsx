@@ -23,6 +23,13 @@ export type SwipeCardJob = {
   fetched_at?: string | null;
 };
 
+export type SwipeCardFitHints = {
+  /** True when master resume is parsed/ready — unlocks real fit framing. */
+  resumeReady?: boolean;
+  /** True when location / work-mode prefs are set for logistics dimensions. */
+  prefsComplete?: boolean;
+};
+
 function workplaceLabel(job: SwipeCardJob): string {
   if (job.workplace_type === "remote") {
     if (job.remote_scope === "worldwide") return "Remote · Worldwide";
@@ -56,6 +63,7 @@ type Props = {
   noOpacity?: number;
   prioOpacity?: number;
   onOpenDetails?: () => void;
+  fitHints?: SwipeCardFitHints;
 };
 
 export function SwipeCard({
@@ -64,6 +72,7 @@ export function SwipeCard({
   noOpacity = 0,
   prioOpacity = 0,
   onOpenDetails,
+  fitHints,
 }: Props) {
   const theme = useThemeColors();
   const initials = job.company_name
@@ -73,6 +82,16 @@ export function SwipeCard({
     .join("");
   const salary = salaryLabel(job);
   const via = job.source_attribution || job.source;
+  const resumeReady = Boolean(fitHints?.resumeReady);
+  const prefsComplete = Boolean(fitHints?.prefsComplete);
+  const fitPlus = resumeReady
+    ? "+ Fit uses your parsed resume — not a chance of getting hired"
+    : "+ Matched from your HireAsian feed";
+  const fitGap = !resumeReady
+    ? "− Full reasons unlock after profile parse"
+    : prefsComplete
+      ? "− Open details for dimension-level fit reasons"
+      : "− Add location / work mode prefs for fuller logistics reasons";
 
   return (
     <View
@@ -140,10 +159,11 @@ export function SwipeCard({
             <MatchPill score={job.fit_score} />
           ) : null}
         </View>
-        <Text style={styles.fitPlus}>+ Matched from your HireAsian feed</Text>
-        <Text style={styles.fitGap}>− Full reasons unlock after profile parse</Text>
+        <Text style={styles.fitPlus}>{fitPlus}</Text>
+        <Text style={styles.fitGap}>{fitGap}</Text>
         {onOpenDetails ? (
           <Pressable
+            testID="discover-job-details"
             accessibilityRole="link"
             accessibilityLabel="See full details and reasons"
             onPress={onOpenDetails}

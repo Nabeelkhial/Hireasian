@@ -1,8 +1,16 @@
 import { EnterUp } from "@/components/job/EnterUp";
+import { DataState } from "@/components/ui/DataState";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
+import {
+  loadApplyPrep,
+  UNAVAILABLE_APPLY_PREP,
+  type ApplyPrep,
+} from "@/lib/jobs/applyPrep";
+import { associateApplicationResumeVersion } from "@/lib/jobs/resumeTailoring";
 import { capture } from "@/lib/analytics";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -55,6 +63,8 @@ const RESUME_SUGGESTIONS: ResumeSuggestion[] = [
 type ApplicationOut = { data: { id: string; job_id: string; status: string } };
 
 export default function ApplyScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -64,6 +74,8 @@ export default function ApplyScreen() {
   );
   const [mode, setMode] = useState<ApplyMode>("quick");
   const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+  const [prep, setPrep] = useState<ApplyPrep | null>(null);
+  const [prepLoading, setPrepLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [workAuth, setWorkAuth] = useState("");
   const [motivation, setMotivation] = useState("");
@@ -97,6 +109,23 @@ export default function ApplyScreen() {
     void loadJob();
   }, [loadJob]);
 
+  // Never throws and never blocks: failures collapse to "unavailable".
+  const loadPrep = useCallback(async () => {
+    if (!id) return;
+    setPrepLoading(true);
+    try {
+      setPrep(await loadApplyPrep(id));
+    } catch {
+      setPrep(UNAVAILABLE_APPLY_PREP);
+    } finally {
+      setPrepLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void loadPrep();
+  }, [loadPrep]);
+
   useEffect(() => {
     if (!accessToken) {
       router.replace("/welcome");
@@ -109,18 +138,13 @@ export default function ApplyScreen() {
 
   const locationLabel = job?.location ?? "this country";
 
-  const allSuggestionsAccepted = useMemo(
-    () => RESUME_SUGGESTIONS.every((s) => accepted[s.id]),
-    [accepted],
-  );
-
   const questionsComplete =
     notice.trim().length > 0 &&
     workAuth.trim().length > 0 &&
     motivation.trim().length > 0;
 
-  const canCreateDraft =
-    allSuggestionsAccepted && questionsComplete && !prepBlocked;
+  // Gate only on employer questions + entitlement — never on resume suggestions.
+  const canCreateDraft = questionsComplete && !prepBlocked;
 
   const disabledReason = useMemo(() => {
     if (prepBlocked) {
@@ -128,9 +152,6 @@ export default function ApplyScreen() {
         return "Subscribe to prepare applications";
       }
       return "Daily application cap reached — come back tomorrow or upgrade";
-    }
-    if (!allSuggestionsAccepted) {
-      return "Review and accept each resume suggestion";
     }
     if (!notice.trim()) return "Add your notice period";
     if (!workAuth.trim()) {
@@ -141,7 +162,6 @@ export default function ApplyScreen() {
   }, [
     prepBlocked,
     candidate?.can_prepare,
-    allSuggestionsAccepted,
     notice,
     workAuth,
     motivation,
@@ -167,6 +187,15 @@ export default function ApplyScreen() {
           motivation: motivation.trim(),
         },
       });
+      if (prep?.resumeChoice === "version" && prep.versionId) {
+        try {
+          await associateApplicationResumeVersion(created.data.id, {
+            resumeVersionId: prep.versionId,
+          });
+        } catch {
+          // Not fatal: the preview screen shows which resume is attached and lets you change it.
+        }
+      }
       await afterCreate(created.data.id);
     } catch (e) {
       if (e instanceof ApiError && (e.code === "ai_failed" || e.status === 503)) {
@@ -241,12 +270,13 @@ export default function ApplyScreen() {
       ) : null}
 
       {loadStatus === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t load job</Text>
-          <Pressable accessibilityRole="button" onPress={() => void loadJob()} style={styles.retry}>
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load job"
+          body="Check your connection and try again."
+          actionLabel="Try again"
+          onAction={() => void loadJob()}
+        />
       ) : null}
 
       {loadStatus === "ready" && job ? (
@@ -309,24 +339,111 @@ export default function ApplyScreen() {
 
             <EnterUp style={styles.card}>
               <View style={styles.cardHead}>
-                <Text style={styles.cardTitle}>Resume suggestions</Text>
-                <Text style={styles.badge}>AI-tailored</Text>
+                <Text style={styles.cardTitle}>Resume for this job</Text>
+                {prep?.tailored ? (
+                  <Text style={styles.badgeOk}>Tailored</Text>
+                ) : (
+                  <Text style={styles.badge}>
+                    {prep && prep.status !== "unavailable" ? "Master resume" : "Prep checklist"}
+                  </Text>
+                )}
               </View>
-              {RESUME_SUGGESTIONS.map((s) => (
-                <View key={s.id} style={styles.suggestionRow}>
-                  <View style={styles.suggestionCopy}>
-                    <Text style={styles.suggestionLabel}>{s.label}</Text>
-                    <Text style={styles.suggestionDetail}>{s.detail}</Text>
-                  </View>
-                  <Switch
-                    accessibilityLabel={`Accept suggestion: ${s.label}`}
-                    value={!!accepted[s.id]}
-                    onValueChange={(v) => toggleSuggestion(s.id, v)}
-                    trackColor={{ false: colors.line, true: colors.jade }}
-                    thumbColor={colors.surface}
-                  />
-                </View>
-              ))}
+
+              {prepLoading ? (
+                <Text style={styles.suggestionDetail} accessibilityLiveRegion="polite">
+                  Checking your resume for this job…
+                </Text>
+              ) : null}
+
+              {!prepLoading && prep && prep.status !== "unavailable" ? (
+                <>
+                  {prep.tailored ? (
+                    <Text style={styles.suggestionDetail}>
+                      We’ll attach your tailored version for this job. Your master resume stays
+                      unchanged.
+                    </Text>
+                  ) : (
+                    <>
+                      <Text style={styles.suggestionLabel}>Tailor resume first</Text>
+                      <Text style={styles.suggestionDetail}>
+                        Optional. You haven’t accepted any tailoring changes yet, so we’ll use your
+                        master resume. You can still continue.
+                      </Text>
+                    </>
+                  )}
+                  {prep.pending.length > 0 ? (
+                    <Text style={styles.suggestionDetail}>
+                      {prep.pending.length} suggestion{prep.pending.length === 1 ? "" : "s"} waiting
+                      {prep.needsInput.length
+                        ? ` · ${prep.needsInput.length} need${prep.needsInput.length === 1 ? "s" : ""} details only you can supply`
+                        : ""}
+                      .
+                    </Text>
+                  ) : null}
+                  {prep.readiness !== "unavailable" && prep.readiness !== "unknown" ? (
+                    <Text style={styles.suggestionDetail}>
+                      Evidence for required skills:{" "}
+                      {prep.readiness === "ready"
+                        ? "enough relevant evidence on your resume"
+                        : prep.readiness === "needs_clarification"
+                          ? "partly evidenced — clarify existing work if it’s true"
+                          : "little evidence found yet"}
+                      . This is about your resume, not a chance of being hired.
+                    </Text>
+                  ) : null}
+                  {prep.mandatoryGaps.length > 0 ? (
+                    <Text style={styles.suggestionDetail}>
+                      Required skills not evidenced yet:{" "}
+                      {prep.mandatoryGaps.map((g) => g.display_name).join(", ")}. Only add what’s true.
+                    </Text>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Tailor resume for this job"
+                    onPress={() =>
+                      router.push({ pathname: "/job/resume-tailor/[id]", params: { id: id! } })
+                    }
+                    style={styles.linkBtn}
+                  >
+                    <Text style={styles.linkText}>
+                      {prep.tailored ? "Review tailored version" : "Tailor resume"}
+                    </Text>
+                  </Pressable>
+                </>
+              ) : null}
+
+              {!prepLoading && (!prep || prep.status === "unavailable") ? (
+                <>
+                  <Text style={styles.suggestionDetail}>
+                    We couldn’t check your resume against this job right now, so tailoring details
+                    are unavailable. You can still continue with your master resume.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry checking your resume for this job"
+                    onPress={() => void loadPrep()}
+                    style={styles.linkBtn}
+                  >
+                    <Text style={styles.linkText}>Try again</Text>
+                  </Pressable>
+                  <Text style={styles.sectionLabel}>Optional prep checklist</Text>
+                  {RESUME_SUGGESTIONS.map((s) => (
+                    <View key={s.id} style={styles.suggestionRow}>
+                      <View style={styles.suggestionCopy}>
+                        <Text style={styles.suggestionLabel}>{s.label}</Text>
+                        <Text style={styles.suggestionDetail}>{s.detail}</Text>
+                      </View>
+                      <Switch
+                        accessibilityLabel={`Mark done: ${s.label}`}
+                        value={!!accepted[s.id]}
+                        onValueChange={(v) => toggleSuggestion(s.id, v)}
+                        trackColor={{ false: colors.line, true: colors.jade }}
+                        thumbColor={colors.surface}
+                      />
+                    </View>
+                  ))}
+                </>
+              ) : null}
             </EnterUp>
 
             <EnterUp delayMs={80} style={styles.questions}>
@@ -435,7 +552,8 @@ export default function ApplyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     height: 56,
@@ -532,6 +650,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: { fontSize: 17, fontWeight: "600", color: colors.ink, flex: 1 },
+  badgeOk: {
+    fontSize: 12,
+    fontWeight: "600",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors["tint-green"],
+    color: colors["on-tint-green"],
+    overflow: "hidden",
+  },
+  linkBtn: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  linkText: { fontSize: 14, fontWeight: "600", color: colors.jade },
   badge: {
     fontSize: 12,
     fontWeight: "600",

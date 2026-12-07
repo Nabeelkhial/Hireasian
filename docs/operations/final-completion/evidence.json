@@ -1,0 +1,116 @@
+{
+  "sprint": "final-master-completion-2026-12-04",
+  "head": "0ed8cbe033576fbf3c81785471d82c4232dff455",
+  "recommendation": "INTERNAL BETA",
+  "production_deploy": false,
+  "push_merge": false,
+  "recorded_at": "2026-12-04T00:00:00+00:00",
+  "gates": {
+    "candidate_api_journey": {
+      "status": "PASS",
+      "command": "python3 scripts/final_candidate_api_journey.py",
+      "artifact": "docs/operations/final-completion/candidate_api_journey.json",
+      "environment": "local API http://127.0.0.1:8000"
+    },
+    "employer_api_smoke": {
+      "status": "PASS",
+      "artifact": "docs/operations/final-completion/employer_api_smoke.json",
+      "notes": "IDOR 403; verification_status immutable"
+    },
+    "employer_verification_lock": {
+      "status": "PASS",
+      "artifact": "docs/operations/final-completion/employer_verification_lock.json"
+    },
+    "mobile_vitest": {
+      "status": "PASS",
+      "command": "cd apps/mobile && pnpm test",
+      "result": "26 files / 124 tests"
+    },
+    "mobile_typecheck": {
+      "status": "PASS",
+      "command": "cd apps/mobile && pnpm typecheck"
+    },
+    "web_tsc": {
+      "status": "PASS",
+      "command": "cd apps/web && pnpm exec tsc --noEmit",
+      "artifact": "docs/operations/final-completion/web_tsc.log"
+    },
+    "security_auth_pytest": {
+      "status": "PASS",
+      "command": "uv run pytest tests/test_auth_core.py tests/test_email_confirm_webhook.py tests/test_push_token.py tests/test_matching_fairness.py tests/test_matching_eval_scale.py tests/test_job_skill_seed_provenance.py -q",
+      "result": "19 passed",
+      "artifact": "docs/operations/final-completion/security_auth_pytest.log"
+    },
+    "parser_generalization": {
+      "status": "PASS",
+      "result": "11/11 (prior + still on disk)"
+    },
+    "maestro_cli_installed": {
+      "status": "PASS",
+      "version": "2.13.0"
+    },
+    "android_platform_tools": {
+      "status": "PASS",
+      "adb": "37.0.3"
+    },
+    "android_system_image_avd": {
+      "status": "PASS",
+      "detail": "system-images;android-34;google_apis;arm64-v8a 4.2G; AVD hireasian_api34 created; disk ~5.5Gi free"
+    },
+    "emulator_app_journey": {
+      "status": "BLOCKED",
+      "detail": "AVD exists; boot/Maestro not run \u2014 free disk before emulator"
+    },
+    "ios_simulator": {
+      "status": "BLOCKED",
+      "detail": "Xcode.app missing; CLT only; no simctl"
+    },
+    "maestro_flows_executed": {
+      "status": "NOT TESTED",
+      "detail": "CLI installed; no booted device/emulator"
+    },
+    "storekit_play_billing": {
+      "status": "BLOCKED",
+      "detail": "Credentials / packages not wired; honesty PASS"
+    },
+    "apns_fcm": {
+      "status": "BLOCKED",
+      "detail": "expo-notifications absent; honesty PASS"
+    },
+    "oauth": {
+      "status": "BLOCKED",
+      "detail": "Copy states not connected"
+    },
+    "eas_cloud_build": {
+      "status": "BLOCKED",
+      "detail": "eas.json present; projectId placeholder"
+    },
+    "git_remote_ci": {
+      "status": "BLOCKED",
+      "detail": "No git remotes in this clone"
+    },
+    "docker_daemon": {
+      "status": "FAIL",
+      "detail": "Docker.app launch requested; daemon down at last check \u2014 API already reachable independently"
+    },
+    "playwright_employer_ui": {
+      "status": "NOT TESTED"
+    }
+  },
+  "device_lab": {
+    "updated_at": "2026-12-04T00:59:44Z",
+    "disk_free_gi_approx": 38,
+    "avd": "hireasian_api34",
+    "expo_go": "58.0.6 host.exp.exponent",
+    "metro": "apps/mobile:8082",
+    "rngh": "3.3.0",
+    "maestro_suite": "0/4 passed",
+    "visual_smoke": "HireAsian welcome rendered in Expo Go (behind expo developer menu) \u2014 screenshots under final-completion/screenshots/",
+    "blockers": [
+      "Host RAM ~16GiB \u2014 emulator frequently OOM/offline during Maestro clearState",
+      "Expo Go developer menu overlays welcome; Maestro assert Find work fails until dismissed",
+      "iOS Xcode missing"
+    ],
+    "recommendation": "INTERNAL BETA \u2014 need physical device or release APK + more free RAM for Maestro green"
+  }
+}

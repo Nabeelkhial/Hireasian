@@ -212,8 +212,29 @@ def apply_improvement_decision(
     return row
 
 
-def snapshot_public(row: JobResumeAnalysisSnapshot, *, match_1_0: dict[str, Any] | None = None) -> dict[str, Any]:
+def improvement_ids(row: JobResumeAnalysisSnapshot) -> set[str]:
+    return {
+        str(i["improvement_id"])
+        for i in (row.result or {}).get("improvements") or []
+        if i.get("improvement_id")
+    }
+
+
+def snapshot_public(
+    row: JobResumeAnalysisSnapshot,
+    *,
+    match_1_0: dict[str, Any] | None = None,
+    muted: set[str] | None = None,
+) -> dict[str, Any]:
     data = dict(row.result or {})
+    muted_ids = muted or set()
+    data["improvements"] = [
+        {**imp, "muted": imp.get("improvement_id") in muted_ids}
+        for imp in data.get("improvements") or []
+    ]
+    data["improvement_muted_ids"] = sorted(
+        i["improvement_id"] for i in data["improvements"] if i["muted"]
+    )
     data["snapshot_id"] = str(row.id)
     data["job_id"] = str(row.job_id)
     data["candidate_id"] = str(row.candidate_id)

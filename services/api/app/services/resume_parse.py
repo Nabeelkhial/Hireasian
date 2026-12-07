@@ -41,7 +41,10 @@ DATE_RANGE_RE = re.compile(
 )
 YEAR_ONLY_RE = re.compile(r"^20\d{2}$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
-BULLET_RE = re.compile(r"^[-*•]\s+(.*)$")
+# PDF extractors often strip glyphs; keep common bullets + private-use Wingdings-ish.
+BULLET_RE = re.compile(
+    r"^[ \t]*(?:[-*•▪‣◦●·]|\uf0b7|\u25cf|\u25a0)\s+(.*)$"
+)
 SECTION_ALIASES = {
     "experience": "experience",
     "work experience": "experience",
@@ -49,15 +52,47 @@ SECTION_ALIASES = {
     "work history": "experience",
     "professional experience": "experience",
     "education": "education",
+    "education & certification": "education",
+    "education, certification & recognition": "education",
+    "education certification & recognition": "education",
+    "credentials": "education",
+    "certifications": "certifications",
+    "certification": "certifications",
     "skills": "skills",
+    "core skills": "skills",
+    "technical skills": "skills",
+    "toolkit": "skills",
+    "tools": "skills",
     "summary": "summary",
     "profile": "summary",
     "about": "summary",
+    "about me": "summary",
     "projects": "projects",
+    "what i've built": "projects",
+    "what ive built": "projects",
     "languages": "languages",
+    "awards": "awards",
+    "recognition": "awards",
     "notes": "notes",
     "notes for hireasian qa": "notes",
 }
+
+_PAGE_FOOTER_RE = re.compile(r"\bpage\s+\d+\s+of\s+\d+\b", re.I)
+_CERT_TOKEN_RE = re.compile(
+    r"\b(pmp|cspo|csm|aws|azure|gcp|scrum|certified|certification|professional\s*\(pmp\))\b",
+    re.I,
+)
+_DEGREE_TOKEN_RE = re.compile(
+    r"\b(university|bachelor|b\.?s\.?\b|b\.?e\.?\b|bsc\b|mba\b|master|phd\b|college|diploma)\b",
+    re.I,
+)
+_ACTION_START_RE = re.compile(
+    r"^(took|led|lead|ran|owned|built|shipped|designed|delivered|managed|closed|"
+    r"kept|guided|partnered|improved|launched|created|implemented|developed|"
+    r"coordinated|analyzed|analysed|reduced|increased|drove|defined|wrote|"
+    r"established|translated|refined|contributed|prevented|acquired)\b",
+    re.I,
+)
 
 SKILL_HINTS = [
     "python",
@@ -71,6 +106,11 @@ SKILL_HINTS = [
     "a/b testing",
     "stakeholder",
     "notion",
+    "mixpanel",
+    "agile",
+    "scrum",
+    "miro",
+    "github",
 ]
 
 
@@ -133,7 +173,20 @@ def _strip_heading(line: str) -> tuple[int, str]:
 
 
 def _section_key(title: str) -> str | None:
-    return SECTION_ALIASES.get(title.strip().lower())
+    cleaned = title.strip().rstrip(":").strip()
+    return SECTION_ALIASES.get(cleaned.lower())
+
+
+def _plain_section_key(line: str) -> str | None:
+    """Detect markdown-less section headers (ALL CAPS / Title Case aliases)."""
+    key = _section_key(line)
+    if key:
+        return key
+    s = line.strip().rstrip(":")
+    # ALL-CAPS short headers from PDF extractors (EXPERIENCE, SUMMARY, CORE SKILLS)
+    if s.isupper() and 3 <= len(s) <= 72:
+        return SECTION_ALIASES.get(s.lower())
+    return None
 
 
 def _is_date_line(line: str) -> bool:
@@ -151,16 +204,201 @@ def _looks_like_role_title(line: str) -> bool:
     low = s.lower()
     if low.startswith(("http://", "https://", "skills:")):
         return False
+    if _PAGE_FOOTER_RE.search(s):
+        return False
+    # Long punctuated sentences are achievements (e.g. "Lead platform APIs….")
+    if (s.endswith(".") or len(s) > 90) and _ACTION_START_RE.match(s):
+        return False
     if "—" in s or " – " in s or " - " in s:
+        # Degree/cert lines also use em dashes — not employment titles.
+        if _DEGREE_TOKEN_RE.search(s) or _CERT_TOKEN_RE.search(s):
+            return False
         return True
     # Common job-ish tokens without requiring a date on the same line
     return bool(
         re.search(
             r"\b(intern|engineer|manager|designer|analyst|ambassador|lead|director|"
-            r"developer|consultant|specialist|coordinator|associate|officer)\b",
+            r"developer|consultant|specialist|coordinator|associate|officer|founder)\b",
             low,
         )
+        and not s.endswith(".")
+        and len(s) <= 90
     )
+
+
+def _looks_like_role_continuation(line: str) -> bool:
+    """Company/location wrap after a role title (e.g. 'Protocol (Pakistan)')."""
+    s = line.strip()
+    if not s or len(s) > 72:
+        return False
+    if _is_date_line(s) or BULLET_RE.match(s) or _plain_section_key(s):
+        return False
+    if _ACTION_START_RE.match(s) or _PAGE_FOOTER_RE.search(s):
+        return False
+    if DATE_RANGE_RE.search(s):
+        return False
+    # Short fragment: often company continuation, not an achievement sentence.
+    return len(s.split()) <= 8 and not s.endswith(".")
+
+
+def _looks_like_prose_bullet(line: str) -> bool:
+    """Glyph-less achievement lines common after pypdf extraction."""
+    s = line.strip()
+    if len(s) < 28:
+        return False
+    if _is_date_line(s) or _plain_section_key(s) or _PAGE_FOOTER_RE.search(s):
+        return False
+    if _looks_like_role_title(s) and DATE_RANGE_RE.search(s):
+        return False
+    if _looks_like_role_title(s) and len(s) < 90 and not s.endswith("."):
+        # Bare role title without trailing period — not a bullet.
+        return False
+    if _ACTION_START_RE.match(s):
+        return True
+    # Longer prose under a role is usually an achievement or context sentence.
+    return len(s) >= 40 and (s[0].isupper() or s[0].isdigit())
+
+
+def _is_soft_wrap_continuation(line: str, prev: str | None = None) -> bool:
+    s = line.strip()
+    if not s or _plain_section_key(s) or _is_date_line(s) or BULLET_RE.match(s):
+        return False
+    if _looks_like_role_title(s) and DATE_RANGE_RE.search(s):
+        return False
+    if _PAGE_FOOTER_RE.search(s):
+        return False
+    # Labeled sibling rows under Education / Recognition — never glue onto prior fact.
+    if re.match(r"^(awards?|languages?|interests?|links?)\s*:", s, re.I):
+        return False
+    # New achievement sentence (action verb) is its own bullet, not a wrap.
+    if _ACTION_START_RE.match(s) and (not prev or prev.rstrip().endswith((".", "!", "?"))):
+        return False
+    # Wrapped mid-sentence: lowercase start, or em-dash continuation, or short close.
+    if s[0].islower() or s.startswith(("—", "–", "-", "and ", "or ", "to ", "with ", "for ")):
+        return True
+    if s.startswith("(") and len(s) < 48:
+        return True
+    # pypdf often wraps after a mid-sentence capital word ("winning the" / "Georgian…").
+    if prev and not prev.rstrip().endswith((".", "!", "?", ";", ":", ")")):
+        if DATE_RANGE_RE.search(s) and _looks_like_role_title(s):
+            return False
+        return True
+    return False
+
+
+def _looks_like_new_credential_line(line: str) -> bool:
+    """True when a line starts a new degree/cert entry (do not soft-wrap into previous)."""
+    s = line.strip()
+    if not s:
+        return False
+    if re.match(
+        r"^(m\.?\s*s\.?|b\.?\s*s\.?|b\.?\s*a\.?|b\.?\s*e\.?|bsc|mba|phd|mphil|"
+        r"associate|diploma|aws|google|azure|pmp|cspo|csm)\b",
+        s,
+        re.I,
+    ):
+        return True
+    if _CERT_TOKEN_RE.search(s) and s[0].isupper():
+        return True
+    if _DEGREE_TOKEN_RE.search(s) and (
+        "—" in s or " – " in s or " - " in s or "·" in s or "|" in s
+    ):
+        return True
+    return False
+
+
+def _emit_education_or_cert(facts: list[ResumeFact], line: str) -> None:
+    """Split degree vs certification on | / labeled education lines — never invent."""
+    cleaned = re.sub(
+        r"^(education\s*&\s*certification|education|certifications?|credentials)\s*:\s*",
+        "",
+        line.strip(),
+        flags=re.I,
+    ).strip()
+    if not cleaned:
+        return
+    # Also split bare "MBA — INSEAD 2020 PMP Certification PMI 2022" style mashups
+    parts = [p.strip() for p in re.split(r"\s*\|\s*", cleaned) if p.strip()]
+    expanded: list[str] = []
+    for part in parts:
+        # Split glued degree + cert without a pipe
+        m = re.search(
+            r"^(.*?\b(?:university|college|insead|standford|stanford|bits|nus)\b.*?)(\s+(?:PMP|AWS|Google|Azure|CSPO|CSM)\b.*)$",
+            part,
+            re.I,
+        )
+        if m and _DEGREE_TOKEN_RE.search(m.group(1)):
+            expanded.append(m.group(1).strip())
+            expanded.append(m.group(2).strip())
+        else:
+            expanded.append(part)
+    for part in expanded:
+        low = part.lower()
+        if low.startswith("awards:") or low.startswith("languages:"):
+            continue
+        is_cert = bool(_CERT_TOKEN_RE.search(part)) and not bool(_DEGREE_TOKEN_RE.search(part))
+        if is_cert:
+            facts.append(
+                ResumeFact("certification", part[:240], "resume", True, "section:certification")
+            )
+            continue
+        if _DEGREE_TOKEN_RE.search(part) or "education" in low:
+            facts.append(ResumeFact("degree", part[:240], "resume", True, "section:education"))
+            if _CERT_TOKEN_RE.search(part) and "pmp" in low:
+                m = re.search(
+                    r"(Project Management Professional.*|PMP\b.*)$",
+                    part,
+                    re.I,
+                )
+                if m and m.group(1).strip() != part.strip():
+                    facts.append(
+                        ResumeFact(
+                            "certification",
+                            m.group(1).strip()[:240],
+                            "resume",
+                            True,
+                            "section:certification",
+                        )
+                    )
+            continue
+        if _CERT_TOKEN_RE.search(part):
+            facts.append(
+                ResumeFact("certification", part[:240], "resume", True, "section:certification")
+            )
+
+
+def _emit_skill_tokens(facts: list[ResumeFact], line: str) -> None:
+    """Pull explicit skill tokens from a skills-section line without inventing."""
+    body = re.sub(r"^[^:]{1,40}:\s*", "", line.strip())
+    for tok in re.split(r"[,;]|·|•", body):
+        skill = tok.strip(" \t-–—/")
+        if not skill or len(skill) < 2 or len(skill) > 48:
+            continue
+        words = skill.split()
+        # Skip sentence fragments / metric phrases / ultra-generic tokens
+        if len(words) > 3:
+            continue
+        if any(ch.isdigit() or ch == "$" for ch in skill):
+            continue
+        if skill.lower() in {
+            "discovery",
+            "leadership",
+            "change control",
+            "incident triage",
+        }:
+            continue
+        if _PAGE_FOOTER_RE.search(skill) or EMAIL_RE.search(skill):
+            continue
+        # Split slash pairs like Agile/Scrum into two skills
+        if "/" in skill and " " not in skill:
+            for part in skill.split("/"):
+                part = part.strip()
+                if part:
+                    facts.append(
+                        ResumeFact("skill", part[:48], "resume", True, "section:skills")
+                    )
+            continue
+        facts.append(ResumeFact("skill", skill[:48], "resume", True, "section:skills"))
 
 
 def parse_resume_text(text: str) -> list[ResumeFact]:
@@ -176,10 +414,23 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
 
     section: str | None = None
     pending_role: str | None = None
+    pending_bullet: str | None = None
     role_count = 0
+    active_role = False  # True after a role is flushed until next role/section
+
+    def flush_bullet() -> None:
+        nonlocal pending_bullet
+        if not pending_bullet:
+            return
+        body = re.sub(r"\s+", " ", pending_bullet).strip()
+        pending_bullet = None
+        if len(body) < 12 or body.lower().startswith("skills:"):
+            return
+        facts.append(ResumeFact("experience", body[:400], "resume", True, "bullet"))
 
     def flush_role(title: str, dates: str = "") -> None:
-        nonlocal role_count
+        nonlocal role_count, active_role
+        flush_bullet()
         value = " · ".join(p for p in [title.strip(), dates.strip()] if p)
         if not value:
             return
@@ -193,14 +444,30 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
             )
         )
         role_count += 1
+        active_role = True
+
+    def begin_section(key: str) -> None:
+        nonlocal section, pending_role, active_role
+        flush_bullet()
+        if pending_role:
+            flush_role(pending_role)
+            pending_role = None
+        section = key
+        active_role = False
 
     for raw in raw_lines:
         if not raw.strip():
+            # Blank line ends a soft-wrapped bullet but keeps the role context.
+            flush_bullet()
             continue
 
         level, content = _strip_heading(raw)
         bullet_m = BULLET_RE.match(content) if level == 0 else None
         line = bullet_m.group(1).strip() if bullet_m else content
+
+        if _PAGE_FOOTER_RE.search(line):
+            flush_bullet()
+            continue
 
         if level == 1 and not section:
             # H1 is usually the candidate name — skip as role
@@ -209,10 +476,13 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         if level in (1, 2):
             key = _section_key(line)
             if key:
-                if pending_role:
-                    flush_role(pending_role)
-                    pending_role = None
-                section = key
+                begin_section(key)
+                continue
+
+        if level == 0:
+            key = _plain_section_key(line)
+            if key:
+                begin_section(key)
                 continue
 
         if level >= 3:
@@ -224,11 +494,13 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                 section = section or "experience"
                 continue
 
-        if section == "notes":
+        if section == "notes" or section == "awards":
+            flush_bullet()
             continue
 
-        if section == "education" or (
-            section != "experience"
+        if section in ("education", "certifications") or (
+            section not in ("experience", "skills", "summary")
+            and section is not None
             and any(
                 k in line.lower()
                 for k in (
@@ -244,21 +516,79 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                 )
             )
         ):
-            if level == 0 and not bullet_m:
-                facts.append(ResumeFact("degree", line, "resume", True, line[:120]))
+            flush_bullet()
+            if level == 0:
+                if re.match(r"^(awards?|languages?|interests?)\s*:", line, re.I):
+                    continue
+                if (
+                    facts
+                    and facts[-1].kind in ("degree", "certification")
+                    and not _looks_like_new_credential_line(line)
+                    and _is_soft_wrap_continuation(line, facts[-1].value)
+                ):
+                    last = facts[-1]
+                    facts[-1] = ResumeFact(
+                        last.kind,
+                        f"{last.value} {line}".strip()[:240],
+                        last.source,
+                        last.confirmed,
+                        last.evidence,
+                    )
+                    continue
+                if section == "certifications" or (
+                    _CERT_TOKEN_RE.search(line) and not _DEGREE_TOKEN_RE.search(line)
+                ):
+                    facts.append(
+                        ResumeFact(
+                            "certification",
+                            line[:240],
+                            "resume",
+                            True,
+                            "section:certification",
+                        )
+                    )
+                else:
+                    _emit_education_or_cert(facts, line)
+            continue
+
+        # Education-like lines before a section is known (PDF with late header)
+        if section is None and level == 0 and (
+            line.lower().startswith("education")
+            or (_DEGREE_TOKEN_RE.search(line) and _CERT_TOKEN_RE.search(line))
+        ):
+            flush_bullet()
+            _emit_education_or_cert(facts, line)
             continue
 
         if section == "skills":
-            # Split common delimiters; keep skill hints for the whole blob later
+            flush_bullet()
+            if level == 0 and not bullet_m:
+                _emit_skill_tokens(facts, line)
             continue
 
         if section == "summary":
+            flush_bullet()
             if level == 0 and not bullet_m and len(line) > 40:
-                facts.append(ResumeFact("summary", line[:400], "resume", True, "section:summary"))
+                if facts and facts[-1].kind == "summary" and _is_soft_wrap_continuation(
+                    line, facts[-1].value
+                ):
+                    prev = facts[-1]
+                    facts[-1] = ResumeFact(
+                        "summary",
+                        f"{prev.value} {line}".strip()[:600],
+                        prev.source,
+                        prev.confirmed,
+                        prev.evidence,
+                    )
+                else:
+                    facts.append(
+                        ResumeFact("summary", line[:400], "resume", True, "section:summary")
+                    )
             continue
 
-        if section == "experience" or pending_role is not None:
+        if section == "experience" or pending_role is not None or active_role:
             if _is_date_line(line):
+                flush_bullet()
                 if pending_role:
                     flush_role(pending_role, line)
                     pending_role = None
@@ -266,28 +596,37 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                     # Date-only line (legacy heuristic) still counts as a role anchor
                     facts.append(ResumeFact("role", line, "resume", True, f"date:{line[:40]}"))
                     role_count += 1
+                    active_role = True
+                continue
+
+            if pending_role and _looks_like_role_continuation(line):
+                pending_role = f"{pending_role} {line}".strip()
                 continue
 
             if bullet_m:
+                flush_bullet()
                 if pending_role:
                     flush_role(pending_role)
                     pending_role = None
-                # Inline "Skills: a, b" on a bullet — skip as experience body
                 if line.lower().startswith("skills:"):
                     continue
-                facts.append(
-                    ResumeFact(
-                        "experience",
-                        line[:300],
-                        "resume",
-                        True,
-                        "bullet",
-                    )
-                )
+                pending_bullet = line
                 continue
 
-            if _looks_like_role_title(line) or DATE_RANGE_RE.search(line):
-                # Same-line "Senior PM, Payments - 2020 - Present"
+            # Soft-wrap continuation of the current glyph-less bullet
+            if pending_bullet and _is_soft_wrap_continuation(line, pending_bullet):
+                pending_bullet = f"{pending_bullet} {line}".strip()
+                continue
+
+            if pending_bullet and _looks_like_prose_bullet(line):
+                flush_bullet()
+                pending_bullet = line
+                continue
+
+            if _looks_like_role_title(line) or (
+                DATE_RANGE_RE.search(line) and not _looks_like_prose_bullet(line)
+            ):
+                flush_bullet()
                 if pending_role:
                     flush_role(pending_role)
                     pending_role = None
@@ -298,11 +637,26 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                     flush_role(title or line, dates)
                 elif _looks_like_role_title(line):
                     pending_role = line
+                    section = section or "experience"
                 else:
                     facts.append(ResumeFact("role", line, "resume", True, line[:120]))
                     role_count += 1
+                    active_role = True
                 continue
 
+            # Glyph-less prose under a role → experience bullet (no paraphrasing)
+            if (active_role or pending_role or section == "experience") and _looks_like_prose_bullet(
+                line
+            ):
+                if pending_role:
+                    flush_role(pending_role)
+                    pending_role = None
+                if pending_bullet:
+                    flush_bullet()
+                pending_bullet = line
+                continue
+
+    flush_bullet()
     if pending_role:
         flush_role(pending_role)
 
@@ -313,7 +667,7 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
             if level and level < 3:
                 continue
             line = content
-            if BULLET_RE.match(line):
+            if BULLET_RE.match(line) or _plain_section_key(line):
                 continue
             date_m = DATE_RANGE_RE.search(line)
             if date_m and date_m.start() > 0:
@@ -334,6 +688,9 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         "exposure to",
         "basic knowledge of",
     )
+    existing_skills = {
+        f.value.lower() for f in facts if f.kind == "skill"
+    }
     blob = text.lower()
     for skill in SKILL_HINTS:
         if skill not in blob:
@@ -355,14 +712,19 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         label = skill.title() if skill != "sql" else "SQL"
         if skill == "a/b testing":
             label = "A/B Testing"
+        if skill == "github":
+            label = "GitHub"
+        if label.lower() in existing_skills:
+            continue
         facts.append(ResumeFact("skill", label, "resume", True, f"keyword:{skill}"))
+        existing_skills.add(label.lower())
 
     # Soft targeting guess from summary / early body (never confirmed)
     for raw in raw_lines[:16]:
         _, content = _strip_heading(raw)
         low = content.lower()
         if any(w in low for w in ("product manager", "engineer", "designer", "marketing", "operations")):
-            if content.startswith("#"):
+            if content.startswith("#") or _plain_section_key(content):
                 continue
             facts.append(
                 ResumeFact(

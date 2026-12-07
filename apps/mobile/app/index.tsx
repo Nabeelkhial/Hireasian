@@ -1,4 +1,4 @@
-import { colors } from "@hireasian/tokens";
+import { useThemeColors } from "@/lib/theme/colors";
 import { Redirect, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -9,13 +9,14 @@ import { View } from "react-native";
  */
 export default function Index() {
   const router = useRouter();
+  const theme = useThemeColors();
 
   useEffect(() => {
     router.replace("/welcome");
   }, [router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }} accessibilityLabel="Loading HireAsian">
+    <View style={{ flex: 1, backgroundColor: theme.paper }} accessibilityLabel="Loading HireAsian">
       <Redirect href="/welcome" />
     </View>
   );

@@ -10,8 +10,10 @@ import {
   type RiSkill,
   type SkillGroupKey,
 } from "@/lib/resume/intelligence";
-import { colors, radius, space } from "@hireasian/tokens";
-import { useState } from "react";
+import { ScoreRing } from "@/components/ui/ScoreRing";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 const STATUS_COPY: Record<ReturnType<typeof scoreStatus>, string> = {
@@ -29,6 +31,8 @@ export function QualityHero({
   analysis: RiAnalysis;
   analyzing?: boolean;
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const rq = analysis.resume_quality;
   const score = rq?.score ?? null;
   const insuff = Boolean(rq?.insufficient_evidence);
@@ -38,6 +42,9 @@ export function QualityHero({
   return (
     <View style={styles.hero} accessibilityRole="summary">
       <Text style={styles.kicker}>Resume Quality</Text>
+      {score != null && !analyzing && !insuff ? (
+        <ScoreRing score={score} caption="Document quality" size={112} />
+      ) : null}
       <Text style={styles.score} accessibilityLabel={`Resume quality ${formatScoreLabel(score, insuff)}`}>
         {analyzing ? "…" : formatScoreLabel(score, insuff)}
       </Text>
@@ -67,6 +74,8 @@ export function QualityHero({
 }
 
 export function DimensionList({ dimensions }: { dimensions: RiDimension[] }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   if (!dimensions.length) {
     return (
       <Text style={styles.emptyInline}>
@@ -103,6 +112,8 @@ export function DimensionList({ dimensions }: { dimensions: RiDimension[] }) {
 
 /** Studio pipeline legend — Detected → Why → Propose → You decide */
 export function StudioPipeline() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.pipeline} accessibilityRole="summary">
       {(["Detected", "Why it matters", "Proposal", "You decide"] as const).map((label, i) => (
@@ -116,6 +127,8 @@ export function StudioPipeline() {
 }
 
 export function RecommendationsList({ items }: { items: RiRecommendation[] }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [dismissed, setDismissed] = useState<Record<string, true>>({});
 
   if (!items.length) {
@@ -130,7 +143,7 @@ export function RecommendationsList({ items }: { items: RiRecommendation[] }) {
   if (!visible.length) {
     return (
       <Text style={styles.emptyInline}>
-        Suggestions cleared for this session. Skill confirm/reject above is saved; mute-rule persistence isn’t wired yet.
+        Suggestions cleared for this session only. They’ll come back next time unless you fix the underlying facts.
       </Text>
     );
   }
@@ -160,7 +173,7 @@ export function RecommendationsList({ items }: { items: RiRecommendation[] }) {
               <Text style={styles.body}>{r.action}</Text>
             </View>
             <Text style={styles.limit}>
-              Edit facts yourself to accept — we never auto-write achievements or invent mute rules.
+              Edit facts yourself to accept — we never auto-write achievements or invent metrics.
             </Text>
             <View style={styles.actionRow}>
               <Pressable
@@ -183,15 +196,23 @@ function SkillCard({
   skill,
   onConfirm,
   onReject,
+  onMute,
+  onUnmute,
   busyId,
   showActions,
+  muted,
 }: {
   skill: RiSkill;
   onConfirm?: (id: string) => void;
   onReject?: (id: string) => void;
+  onMute?: (id: string) => void;
+  onUnmute?: (id: string) => void;
   busyId?: string | null;
   showActions?: boolean;
+  muted?: boolean;
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const evidence = evidencePreview(skill);
   const busy = busyId === skill.skill_id;
   return (
@@ -240,7 +261,29 @@ function SkillCard({
           >
             <Text style={styles.rejectLabel}>Reject</Text>
           </Pressable>
+          {onMute ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Mute ${skill.display_name} — hides it, your resume is unchanged`}
+              disabled={busy}
+              onPress={() => onMute(skill.skill_id)}
+              style={[styles.actionBtn, styles.rejectBtn]}
+            >
+              <Text style={styles.rejectLabel}>Mute</Text>
+            </Pressable>
+          ) : null}
         </View>
+      ) : null}
+      {muted && onUnmute ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Show ${skill.display_name} again`}
+          disabled={busy}
+          onPress={() => onUnmute(skill.skill_id)}
+          style={[styles.actionBtn, styles.rejectBtn]}
+        >
+          <Text style={styles.rejectLabel}>Show again</Text>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -250,13 +293,19 @@ export function SkillGroups({
   groups,
   onConfirm,
   onReject,
+  onMute,
+  onUnmute,
   busyId,
 }: {
   groups: Record<SkillGroupKey, RiSkill[]>;
   onConfirm: (id: string) => void;
   onReject: (id: string) => void;
+  onMute?: (id: string) => void;
+  onUnmute?: (id: string) => void;
   busyId: string | null;
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const order: SkillGroupKey[] = [
     "needs_review",
     "demonstrated_employment",
@@ -265,6 +314,7 @@ export function SkillGroups({
     "supported",
     "transferable",
     "rejected",
+    "muted",
   ];
   const any = order.some((k) => groups[k].length > 0);
   if (!any) {
@@ -294,6 +344,11 @@ export function SkillGroups({
             {key === "claimed" ? (
               <Text style={styles.muted}>Listed on your resume but not yet evidenced in work bullets.</Text>
             ) : null}
+            {key === "muted" ? (
+              <Text style={styles.limit}>
+                Hidden from your review list only. Your resume facts are unchanged.
+              </Text>
+            ) : null}
             {list.map((s) => (
               <SkillCard
                 key={s.skill_id}
@@ -301,6 +356,9 @@ export function SkillGroups({
                 showActions={showActions}
                 onConfirm={onConfirm}
                 onReject={onReject}
+                onMute={showActions ? onMute : undefined}
+                onUnmute={onUnmute}
+                muted={key === "muted"}
                 busyId={busyId}
               />
             ))}
@@ -311,7 +369,8 @@ export function SkillGroups({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   hero: {
     borderRadius: parseInt(radius.card, 10),
     backgroundColor: colors.surface,
@@ -432,7 +491,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   whyLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     letterSpacing: 0.6,
     textTransform: "uppercase",

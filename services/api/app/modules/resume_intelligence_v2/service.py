@@ -224,9 +224,34 @@ def apply_skill_review(
     return _insert(session, candidate, fp, payload, reviews)
 
 
-def snapshot_public(row: ResumeAnalysisSnapshot) -> dict[str, Any]:
+def snapshot_ids(row: ResumeAnalysisSnapshot) -> set[str]:
+    """All skill ids referenced by a snapshot (for mute validation)."""
+    found: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            sid = node.get("skill_id")
+            if isinstance(sid, str):
+                found.add(sid)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(row.result or {})
+    return found
+
+
+def snapshot_public(
+    row: ResumeAnalysisSnapshot, muted_skills: set[str] | None = None
+) -> dict[str, Any]:
     data = dict(row.result or {})
     data["snapshot_id"] = str(row.id)
     data["skill_reviews"] = dict(row.skill_reviews or {})
     data["stored_at"] = row.created_at.isoformat() if row.created_at else None
+    muted = muted_skills or set()
+    items = list(data.get("items_needing_review") or [])
+    data["items_needing_review"] = [i for i in items if i.get("skill_id") not in muted]
+    data["muted_items"] = [i for i in items if i.get("skill_id") in muted]
     return data

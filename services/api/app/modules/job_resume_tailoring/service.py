@@ -13,6 +13,7 @@ from app.models.candidate import Candidate
 from app.models.job import Job
 from app.models.job_resume_version import JobResumeVersion
 from app.modules.job_resume_tailoring.apply import apply_suggestion_decision
+from app.modules.job_resume_tailoring.diff import diff_tokens
 from app.modules.job_resume_tailoring.document import clone_master_document
 from app.modules.job_resume_tailoring.suggestions import build_suggestions
 from app.modules.job_resume_tailoring.versions import (
@@ -30,9 +31,21 @@ def _recency():
     return (JobResumeVersion.updated_at.desc(), JobResumeVersion.id.desc())
 
 
-def version_public(row: JobResumeVersion) -> dict[str, Any]:
-    pending = [s for s in (row.suggestions or []) if s.get("status") == "pending"]
-    decided = [s for s in (row.suggestions or []) if s.get("status") != "pending"]
+def _enrich_suggestion(s: dict[str, Any], muted: set[str]) -> dict[str, Any]:
+    out = dict(s)
+    out["diff_tokens"] = diff_tokens(s.get("original_text"), s.get("proposed_text"))
+    if s.get("final_text") is not None:
+        out["final_diff_tokens"] = diff_tokens(s.get("original_text"), s.get("final_text"))
+    out["muted"] = s.get("suggestion_id") in muted
+    return out
+
+
+def version_public(row: JobResumeVersion, muted: set[str] | None = None) -> dict[str, Any]:
+    muted_ids = muted or set()
+    suggestions = [_enrich_suggestion(s, muted_ids) for s in (row.suggestions or [])]
+    pending = [s for s in suggestions if s.get("status") == "pending" and not s["muted"]]
+    muted_suggestions = [s for s in suggestions if s.get("status") == "pending" and s["muted"]]
+    decided = [s for s in suggestions if s.get("status") != "pending"]
     return {
         "version_id": str(row.id),
         "candidate_id": str(row.candidate_id),
@@ -46,9 +59,15 @@ def version_public(row: JobResumeVersion) -> dict[str, Any]:
         "job_description_revision": row.job_description_revision,
         "document": row.document or {},
         "markdown": row.markdown,
-        "suggestions": row.suggestions or [],
+        "suggestions": suggestions,
         "pending_suggestions": pending,
+        "muted_suggestions": muted_suggestions,
         "decided_suggestions": decided,
+        "counts": {
+            "pending": len(pending),
+            "decided": len(decided),
+            "muted": len(muted_suggestions),
+        },
         "decisions": row.decisions or {},
         "change_history": row.change_history or [],
         "created_at": row.created_at.isoformat() if row.created_at else None,

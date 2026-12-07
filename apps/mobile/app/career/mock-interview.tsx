@@ -1,4 +1,7 @@
+import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
+import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import {
   barWidth,
   createMockSession,
@@ -7,24 +10,28 @@ import {
   type MockSession,
   type StarEvaluation,
 } from "@/lib/interview/prep";
-import { apiGet } from "@/lib/api";
+import { ApiError, apiGet } from "@/lib/api";
+import { hapticLight } from "@/lib/haptics";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { colors, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+type Status =
+  | "loading"
+  | "ready"
+  | "error"
+  | "done"
+  | "empty"
+  | "signed_out"
+  | "gated";
+
 export default function MockInterviewScreen() {
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { jobId } = useLocalSearchParams<{ jobId?: string }>();
@@ -34,17 +41,18 @@ export default function MockInterviewScreen() {
   const [session, setSession] = useState<MockSession | null>(null);
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<StarEvaluation | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "done">("loading");
+  const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const start = useCallback(async () => {
     if (!accessToken) {
-      router.replace("/welcome");
+      setStatus("signed_out");
       return;
     }
+    // Entitlement gate: never create a session (or show practice UI) without it.
     if (!canPrepare) {
-      router.replace("/paywall");
+      setStatus("gated");
       return;
     }
     setStatus("loading");
@@ -58,8 +66,7 @@ export default function MockInterviewScreen() {
         jid = recs.data?.[0]?.job_id || recs.data?.[0]?.id;
       }
       if (!jid) {
-        setError("Open a job first, or add skills so we can pick a practice role.");
-        setStatus("error");
+        setStatus("empty");
         return;
       }
       const s = await createMockSession(jid);
@@ -69,14 +76,14 @@ export default function MockInterviewScreen() {
       setStatus(s.status === "completed" ? "done" : "ready");
     } catch (e) {
       const msg = userFacingInterviewError(e);
-      if (msg.toLowerCase().includes("subscribe")) {
-        router.replace("/paywall");
+      if ((e instanceof ApiError && e.status === 402) || msg.toLowerCase().includes("subscribe")) {
+        setStatus("gated");
         return;
       }
       setError(msg);
       setStatus("error");
     }
-  }, [accessToken, canPrepare, jobId, router]);
+  }, [accessToken, canPrepare, jobId]);
 
   useEffect(() => {
     void start();
@@ -84,7 +91,10 @@ export default function MockInterviewScreen() {
 
   const progress = useMemo(() => {
     if (!session?.question_count) return 0;
-    return Math.min(1, (session.current_index + (session.status === "completed" ? 1 : 0)) / session.question_count);
+    return Math.min(
+      1,
+      (session.current_index + (session.status === "completed" ? 1 : 0)) / session.question_count,
+    );
   }, [session]);
 
   const onSubmit = async () => {
@@ -96,11 +106,16 @@ export default function MockInterviewScreen() {
         session.current_question.question_id,
         answer.trim(),
       );
+      hapticLight();
       setSession(next);
       setFeedback(next.last_evaluation || null);
       setAnswer("");
       if (next.status === "completed") setStatus("done");
     } catch (e) {
+      if (e instanceof ApiError && e.status === 402) {
+        setStatus("gated");
+        return;
+      }
       Alert.alert("Couldn’t score answer", userFacingInterviewError(e));
     } finally {
       setBusy(false);
@@ -109,6 +124,7 @@ export default function MockInterviewScreen() {
 
   const qIndex = (session?.current_index ?? 0) + 1;
   const qTotal = session?.question_count ?? 0;
+  const inSession = (status === "ready" || status === "done") && session;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -121,27 +137,65 @@ export default function MockInterviewScreen() {
         >
           <Text style={styles.backMark}>‹</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>Mock interview</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Mock interview
+        </Text>
         <View style={{ width: 44 }} />
       </View>
 
       {status === "loading" ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.jade} />
-        </View>
+        <BrandLoader variant="screen" label="Preparing your practice set…" />
       ) : null}
 
       {status === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t start practice</Text>
-          <Text style={styles.stateBody}>{error}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void start()} style={styles.primary}>
-            <Text style={styles.primaryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t start practice"
+          body={error || "Something went wrong."}
+          actionLabel="Retry"
+          onAction={() => void start()}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
       ) : null}
 
-      {(status === "ready" || status === "done") && session ? (
+      {status === "empty" ? (
+        <DataState
+          kind="empty"
+          title="Pick a role to practise"
+          body="Open a job first, or add skills so we can choose a practice role from your best matches."
+          actionLabel="Browse jobs"
+          onAction={() => router.push("/(tabs)/discover")}
+          secondaryLabel="Add skills to your resume"
+          onSecondary={() => router.push("/resume")}
+        />
+      ) : null}
+
+      {status === "signed_out" ? (
+        <DataState
+          kind="empty"
+          title="Sign in to practise"
+          body="Mock interviews use your confirmed resume facts, so we need your account first."
+          actionLabel="Get started"
+          onAction={() => router.push("/welcome")}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
+      ) : null}
+
+      {status === "gated" ? (
+        <DataState
+          kind="empty"
+          title="Mock interviews are on Prepare plans"
+          body="Your current plan doesn’t include interview practice. Nothing is locked in — see what’s included, or keep browsing and applying as before."
+          actionLabel="See plans"
+          onAction={() => router.push("/paywall")}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
+      ) : null}
+
+      {inSession ? (
         <>
           <ScrollView
             contentContainerStyle={styles.scroll}
@@ -165,7 +219,11 @@ export default function MockInterviewScreen() {
                   ? "You finished this practice set."
                   : session.current_question?.text || "—"}
               </Text>
-              <View style={styles.progressTrack}>
+              <View
+                style={styles.progressTrack}
+                accessibilityRole="progressbar"
+                accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
+              >
                 <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
               </View>
             </EnterUp>
@@ -181,6 +239,7 @@ export default function MockInterviewScreen() {
                   value={answer}
                   onChangeText={setAnswer}
                   placeholder="Type your STAR answer…"
+                  placeholderTextColor={theme.muted}
                   multiline
                   style={styles.input}
                   textAlignVertical="top"
@@ -211,7 +270,7 @@ export default function MockInterviewScreen() {
                             {
                               width: barWidth(dim?.score),
                               backgroundColor:
-                                (dim?.score ?? 0) >= 0.7 ? colors.jade : colors.danger,
+                                (dim?.score ?? 0) >= 0.7 ? theme.jade : theme.danger,
                             },
                           ]}
                         />
@@ -233,31 +292,22 @@ export default function MockInterviewScreen() {
           </ScrollView>
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.back()}
-              style={styles.secondary}
-            >
-              <Text style={styles.secondaryText}>End</Text>
-            </Pressable>
-            {status === "ready" ? (
-              <Pressable
-                accessibilityRole="button"
-                disabled={busy || !answer.trim()}
-                onPress={() => void onSubmit()}
-                style={[styles.primary, (!answer.trim() || busy) && styles.primaryDisabled]}
-              >
-                <Text style={styles.primaryText}>{busy ? "Scoring…" : "Next question"}</Text>
-              </Pressable>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void start()}
-                style={styles.primary}
-              >
-                <Text style={styles.primaryText}>Practice again</Text>
-              </Pressable>
-            )}
+            <View style={styles.footerBtn}>
+              <Button label="End" variant="secondary" onPress={() => router.back()} />
+            </View>
+            <View style={styles.footerBtn}>
+              {status === "ready" ? (
+                <Button
+                  label={busy ? "Scoring…" : answer.trim() ? "Next question" : "Add your answer"}
+                  variant="jade"
+                  disabled={!answer.trim()}
+                  loading={busy}
+                  onPress={() => void onSubmit()}
+                />
+              ) : (
+                <Button label="Practice again" variant="jade" onPress={() => void start()} />
+              )}
+            </View>
           </View>
         </>
       ) : null}
@@ -265,132 +315,109 @@ export default function MockInterviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    height: 56,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  scroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    paddingBottom: 24,
-    gap: 24,
-  },
-  promptCard: {
-    borderRadius: 20,
-    backgroundColor: colors.ink,
-    padding: 24,
-    gap: 16,
-    flexShrink: 0,
-  },
-  promptMeta: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  promptMetaText: { fontSize: 13, color: colors.muted },
-  promptText: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: "600",
-    color: colors.paper,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#2A2F35",
-    overflow: "hidden",
-  },
-  progressFill: { height: "100%", backgroundColor: colors.jade },
-  answerBlock: { gap: 12, flexShrink: 0 },
-  hint: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  input: {
-    minHeight: 140,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    padding: 16,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  feedbackBlock: { gap: 12, flexShrink: 0 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    color: colors.muted,
-  },
-  feedbackCard: {
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    padding: 20,
-    gap: 16,
-  },
-  barRow: { gap: 6 },
-  barHead: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  barLabel: { fontSize: 14, color: colors.ink },
-  barNote: { fontSize: 14, fontWeight: "600", color: colors.ink, textAlign: "right", flex: 1 },
-  barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.divider, overflow: "hidden" },
-  barFill: { height: "100%", borderRadius: 3 },
-  flags: { fontSize: 12, lineHeight: 18, color: colors.danger },
-  disclaimer: {
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: colors.line,
-    flexShrink: 0,
-  },
-  disclaimerText: { fontSize: 13, lineHeight: 20, color: colors.muted },
-  footer: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    flexDirection: "row",
-    gap: 12,
-    backgroundColor: colors.paper,
-  },
-  secondary: {
-    flex: 1,
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: { fontWeight: "600", fontSize: 15, color: colors.ink },
-  primary: {
-    flex: 1,
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryDisabled: { opacity: 0.45 },
-  primaryText: { fontWeight: "600", fontSize: 16, color: colors.surface },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center" },
-});
+function makeStyles(theme: ThemeColors) {
+  const screenX = parseInt(space.screenX, 10);
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: screenX,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    backBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.line,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backMark: { fontSize: 28, color: theme.ink, marginTop: -2 },
+    headerTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
+    scroll: {
+      paddingHorizontal: screenX,
+      paddingTop: 16,
+      paddingBottom: 24,
+      gap: 24,
+    },
+    promptCard: {
+      borderRadius: 20,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.line,
+      padding: 24,
+      gap: 16,
+      flexShrink: 0,
+    },
+    promptMeta: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+    promptMetaText: { fontSize: 13, color: theme.muted, flexShrink: 1 },
+    promptText: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 24,
+      lineHeight: 30,
+      fontWeight: "600",
+      color: theme.ink,
+    },
+    progressTrack: {
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: theme.line,
+      overflow: "hidden",
+    },
+    progressFill: { height: "100%", backgroundColor: theme.jade },
+    answerBlock: { gap: 12, flexShrink: 0 },
+    hint: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    input: {
+      minHeight: 140,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: theme.line,
+      backgroundColor: theme.surface,
+      padding: 16,
+      fontSize: 15,
+      color: theme.ink,
+    },
+    feedbackBlock: { gap: 12, flexShrink: 0 },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+      color: theme.muted,
+    },
+    feedbackCard: {
+      borderRadius: 20,
+      backgroundColor: theme.surface,
+      padding: 20,
+      gap: 16,
+    },
+    barRow: { gap: 6 },
+    barHead: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+    barLabel: { fontSize: 14, color: theme.ink },
+    barNote: { fontSize: 14, fontWeight: "600", color: theme.ink, textAlign: "right", flex: 1 },
+    barTrack: { height: 6, borderRadius: 3, backgroundColor: theme.divider, overflow: "hidden" },
+    barFill: { height: "100%", borderRadius: 3 },
+    flags: { fontSize: 12, lineHeight: 18, color: theme.danger },
+    disclaimer: {
+      padding: 14,
+      borderRadius: 14,
+      backgroundColor: theme.line,
+      flexShrink: 0,
+    },
+    disclaimerText: { fontSize: 13, lineHeight: 20, color: theme.muted },
+    footer: {
+      paddingHorizontal: screenX,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: theme.divider,
+      flexDirection: "row",
+      gap: 12,
+      backgroundColor: theme.paper,
+    },
+    footerBtn: { flex: 1 },
+  });
+}

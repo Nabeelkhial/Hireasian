@@ -1,11 +1,13 @@
 import { EnterUp } from "@/components/job/EnterUp";
 import { FitBars } from "@/components/job/FitBars";
-import { MatchPill } from "@/components/ui/MatchPill";
+import { DataState } from "@/components/ui/DataState";
+import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
 import type { FitFactor } from "@/lib/jobs/fitPreview";
-import { previewFitFactors, previewSkills } from "@/lib/jobs/fitPreview";
+import { buildMatchPillars, resumeAnalysisFocusParams } from "@/lib/jobs/matchPillars";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -71,11 +73,14 @@ type MatchExplain = {
 };
 
 export default function JobDetailScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [job, setJob] = useState<JobDetail | null>(null);
   const [match, setMatch] = useState<MatchExplain | null>(null);
+  const [matchStatus, setMatchStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -83,6 +88,23 @@ export default function JobDetailScreen() {
   const accessToken = useSessionStore((s) => s.accessToken);
   const canPrepare = useSessionStore((s) => s.candidate?.can_prepare);
   const resumeReady = useSessionStore((s) => s.candidate?.resume_ready);
+
+  const loadMatch = useCallback(async () => {
+    if (!id || !accessToken) {
+      setMatch(null);
+      setMatchStatus("idle");
+      return;
+    }
+    setMatchStatus("loading");
+    try {
+      const m = await apiGet<{ data: MatchExplain }>(`/api/v1/jobs/${id}/match`);
+      setMatch(m.data);
+      setMatchStatus("ready");
+    } catch {
+      setMatch(null);
+      setMatchStatus("error");
+    }
+  }, [accessToken, id]);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -93,14 +115,7 @@ export default function JobDetailScreen() {
       const body = await apiGet<{ data: JobDetail }>(`/api/v1/jobs/${id}`);
       setJob(body.data);
       setStatus("ready");
-      if (accessToken) {
-        try {
-          const m = await apiGet<{ data: MatchExplain }>(`/api/v1/jobs/${id}/match`);
-          setMatch(m.data);
-        } catch {
-          setMatch(null);
-        }
-      }
+      void loadMatch();
     } catch (e) {
       if (e instanceof ApiError && (e.status === 410 || e.code === "job_closed")) {
         router.replace({
@@ -112,12 +127,13 @@ export default function JobDetailScreen() {
       setError(e instanceof Error ? e.message : "Network error");
       setStatus("error");
     }
-  }, [accessToken, id, router]);
+  }, [id, loadMatch, router]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  // Never invent factors or skills: only what the match payload / job record returned.
   const factors = useMemo((): FitFactor[] => {
     if (match?.dimensions?.length) {
       return match.dimensions.slice(0, 6).map((d) => {
@@ -131,31 +147,10 @@ export default function JobDetailScreen() {
       });
     }
     if (job?.fit_factors?.length) return job.fit_factors;
-    return previewFitFactors(job?.fit_score ?? null);
-  }, [job?.fit_factors, job?.fit_score, match?.dimensions]);
-  const skills = useMemo(() => {
-    if (match?.skills_matched?.length || match?.skills_missing?.length) {
-      const matched = new Set((match.skills_matched || []).map((s) => s.toLowerCase()));
-      const names = [
-        ...(match.skills_matched || []),
-        ...(match.skills_missing || []).slice(0, 8),
-      ];
-      const seen = new Set<string>();
-      return names
-        .filter((n) => {
-          const k = n.toLowerCase();
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        })
-        .slice(0, 12)
-        .map((name) => ({ name, matched: matched.has(name.toLowerCase()) }));
-    }
-    if (job?.skills?.length) {
-      return job.skills.slice(0, 12).map((name) => ({ name, matched: false }));
-    }
-    return previewSkills(job?.source ?? "");
-  }, [job?.skills, job?.source, match?.skills_matched, match?.skills_missing]);
+    return [];
+  }, [colors, job?.fit_factors, match?.dimensions]);
+  const pillars = useMemo(() => buildMatchPillars(match), [match]);
+  const postedSkills = useMemo(() => (job?.skills ?? []).slice(0, 12), [job?.skills]);
 
   const displayScore = match?.overall_score ?? job?.fit_score ?? null;
 
@@ -231,17 +226,6 @@ export default function JobDetailScreen() {
         <View style={styles.headerActions}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Save job"
-            accessibilityState={{ selected: saved, disabled: saving }}
-            onPress={() => void toggleSave()}
-            style={[styles.iconBtn, saved && styles.iconBtnSaved]}
-          >
-            <Text style={[styles.saveMark, saved && styles.saveMarkOn]}>
-              {saved ? "★" : "☆"}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
             accessibilityLabel="Report job"
             onPress={() =>
               router.push({ pathname: "/job/report", params: { id: id || "" } })
@@ -254,19 +238,19 @@ export default function JobDetailScreen() {
       </View>
 
       {status === "loading" ? (
-        <View style={styles.center}>
+        <View style={styles.center} accessibilityLabel="Loading job">
           <ActivityIndicator color={colors.jade} />
         </View>
       ) : null}
 
       {status === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t load job</Text>
-          <Text style={styles.stateBody}>{error}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load job"
+          body={error || "Check your connection and try again."}
+          actionLabel="Try again"
+          onAction={() => void load()}
+        />
       ) : null}
 
       {status === "ready" && job ? (
@@ -320,19 +304,40 @@ export default function JobDetailScreen() {
               </Text>
               <View style={styles.fitHead}>
                 <View style={styles.fitScoreRow}>
-                  <Text style={styles.fitScore}>
-                    {displayScore ?? "—"}
-                    <Text style={styles.fitDenom}>/100</Text>
-                  </Text>
                   {typeof displayScore === "number" ? (
-                    <MatchPill score={displayScore} />
-                  ) : null}
+                    <ScoreRing score={displayScore} caption="Fit" size={104} />
+                  ) : (
+                    <View style={styles.noScore}>
+                      <Text style={styles.noScoreText}>Not scored yet</Text>
+                    </View>
+                  )}
+                  <Text style={styles.fitDisclaimer}>
+                    Fit between your profile and this job. It is not a chance of getting hired, and
+                    it is separate from the resume analysis below.
+                  </Text>
                 </View>
-                <Text style={styles.fitDisclaimer}>
-                  Profile–job fit. Not a chance of getting hired. Separate from resume analysis below.
-                </Text>
               </View>
-              <FitBars factors={factors} />
+              {matchStatus === "loading" ? (
+                <Text style={styles.matchNote} accessibilityLiveRegion="polite">
+                  Loading your match explanation…
+                </Text>
+              ) : null}
+              {matchStatus === "error" ? (
+                <View style={styles.inlineError} accessibilityRole="alert">
+                  <Text style={styles.inlineErrorText}>
+                    We couldn’t load your match explanation, so the breakdown below may be missing.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry loading match explanation"
+                    onPress={() => void loadMatch()}
+                    style={styles.retry}
+                  >
+                    <Text style={styles.retryText}>Retry</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {factors.length > 0 ? <FitBars factors={factors} /> : null}
               {match?.salary_assessment ? (
                 <Text style={styles.matchNote}>{match.salary_assessment}</Text>
               ) : null}
@@ -393,34 +398,101 @@ export default function JobDetailScreen() {
             </EnterUp>
 
             <EnterUp delayMs={160} style={styles.section}>
-              <Text style={styles.sectionLabel}>Skills</Text>
-              <View style={styles.skills}>
-                {skills.map((s) => (
-                  <View
-                    key={s.name}
-                    style={[
-                      styles.skillChip,
-                      {
-                        backgroundColor: s.matched
-                          ? colors["tint-green"]
-                          : colors["tint-red"],
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: s.matched
-                          ? colors["on-tint-green"]
-                          : colors["on-tint-red"],
-                        fontSize: 13,
-                        fontWeight: "500",
-                      }}
-                    >
-                      {s.matched ? "✓" : "·"} {s.name}
-                    </Text>
+              <Text style={styles.sectionLabel}>Why it fits</Text>
+              {pillars.hasData ? (
+                <>
+                  <View style={styles.pillar}>
+                    <Text style={styles.pillarTitle}>Skills matched ({pillars.matched.length})</Text>
+                    {pillars.matched.length ? (
+                      <View style={styles.skills}>
+                        {pillars.matched.map((name) => (
+                          <View
+                            key={name}
+                            style={[styles.skillChip, { backgroundColor: colors["tint-green"] }]}
+                          >
+                            <Text style={[styles.skillText, { color: colors["on-tint-green"] }]}>
+                              ✓ {name}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <Text style={styles.matchNote}>No matched skills reported yet.</Text>
+                    )}
                   </View>
-                ))}
-              </View>
+                  <View style={styles.pillar}>
+                    <Text style={styles.pillarTitle}>Skills to evidence ({pillars.missing.length})</Text>
+                    {pillars.missing.length ? (
+                      <>
+                        <Text style={styles.matchNote}>
+                          Not found on your resume — that doesn’t mean you lack them. Tap one to
+                          review it.
+                        </Text>
+                        <View style={styles.skills}>
+                          {pillars.missing.map((name) => (
+                            <Pressable
+                              key={name}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Review ${name} in resume analysis`}
+                              onPress={() => {
+                                if (!accessToken) {
+                                  router.push("/welcome");
+                                  return;
+                                }
+                                router.push({
+                                  pathname: "/job/resume-analysis/[id]",
+                                  params: resumeAnalysisFocusParams(job.id, name),
+                                });
+                              }}
+                              style={[styles.skillChip, styles.skillChipTap, { backgroundColor: colors["tint-red"] }]}
+                            >
+                              <Text style={[styles.skillText, { color: colors["on-tint-red"] }]}>
+                                · {name} ›
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      </>
+                    ) : (
+                      <Text style={styles.matchNote}>No missing skills reported.</Text>
+                    )}
+                  </View>
+                  <View style={styles.pillar}>
+                    <Text style={styles.pillarTitle}>Logistics</Text>
+                    {pillars.logistics.length ? (
+                      pillars.logistics.map((d) => (
+                        <View key={d.key} style={styles.logRow}>
+                          <Text style={styles.logLabel}>{d.label}</Text>
+                          <Text style={styles.logNote}>
+                            {d.available ? d.note || "Compatible" : d.note || "Not enough data"}
+                          </Text>
+                        </View>
+                      ))
+                    ) : (
+                      <Text style={styles.matchNote}>No logistics detail reported.</Text>
+                    )}
+                  </View>
+                </>
+              ) : postedSkills.length ? (
+                <>
+                  <Text style={styles.matchNote}>
+                    Skills listed on the posting. Sign in and add your resume to see how they compare.
+                  </Text>
+                  <View style={styles.skills}>
+                    {postedSkills.map((name) => (
+                      <View key={name} style={[styles.skillChip, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }]}>
+                        <Text style={[styles.skillText, { color: colors.ink }]}>{name}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </>
+              ) : (
+                <Text style={styles.matchNote}>
+                  {matchStatus === "error"
+                    ? "Skill breakdown unavailable until the match explanation loads."
+                    : "No skill breakdown available for this job yet."}
+                </Text>
+              )}
             </EnterUp>
 
             <EnterUp delayMs={240} style={styles.section}>
@@ -482,15 +554,36 @@ export default function JobDetailScreen() {
           </ScrollView>
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+            <View style={styles.footerRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={saved ? "Remove from saved" : "Save job"}
+                accessibilityState={{ selected: saved, disabled: saving }}
+                disabled={saving}
+                onPress={() => void toggleSave()}
+                style={[styles.footerBtn, saved && styles.footerBtnOn]}
+              >
+                <Text style={[styles.footerBtnText, saved && styles.footerBtnTextOn]}>
+                  {saved ? "★ Saved" : "☆ Save"}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Tailor resume for this job"
+                onPress={() => {
+                  if (!accessToken) {
+                    router.push("/welcome");
+                    return;
+                  }
+                  router.push({ pathname: "/job/resume-tailor/[id]", params: { id: job.id } });
+                }}
+                style={styles.footerBtn}
+              >
+                <Text style={styles.footerBtnText}>Tailor Resume</Text>
+              </Pressable>
+            </View>
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Pass"
-              onPress={() => router.back()}
-              style={styles.passBtn}
-            >
-              <Text style={styles.passText}>Pass</Text>
-            </Pressable>
-            <Pressable
+              testID="job-prepare-application"
               accessibilityRole="button"
               accessibilityLabel="Prepare application"
               onPress={() => {
@@ -527,7 +620,8 @@ export default function JobDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     height: 56,
@@ -639,10 +733,10 @@ const styles = StyleSheet.create({
     fontWeight: "400",
   },
   fitDisclaimer: {
+    flex: 1,
     fontSize: 12,
+    lineHeight: 18,
     color: colors.muted,
-    textAlign: "right",
-    maxWidth: 140,
   },
   sectionLabel: {
     fontSize: 12,
@@ -673,13 +767,52 @@ const styles = StyleSheet.create({
   metaValue: { fontSize: 14, fontWeight: "600", color: colors.ink, marginTop: 4 },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: colors.divider,
-    flexDirection: "row",
-    gap: 12,
+    gap: 8,
     backgroundColor: colors.paper,
   },
+  footerRow: { flexDirection: "row", gap: 8 },
+  footerBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: parseInt(radius.button, 10),
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
+  footerBtnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  footerBtnText: { fontWeight: "600", fontSize: 15, color: colors.ink },
+  footerBtnTextOn: { color: colors.surface },
+  pillar: {
+    gap: 8,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    flexShrink: 0,
+  },
+  pillarTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  skillText: { fontSize: 13, fontWeight: "500" },
+  skillChipTap: { minHeight: 44, justifyContent: "center" },
+  logRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  logLabel: { fontSize: 14, color: colors.ink, flexShrink: 0 },
+  logNote: { fontSize: 13, color: colors.muted, flex: 1, textAlign: "right" },
+  noScore: { minHeight: 44, justifyContent: "center" },
+  noScoreText: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 18, color: colors.muted },
+  inlineError: {
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors["tint-amber"],
+    alignItems: "flex-start",
+  },
+  inlineErrorText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
   passBtn: {
     flex: 1,
     height: 56,
@@ -692,7 +825,6 @@ const styles = StyleSheet.create({
   },
   passText: { fontWeight: "600", fontSize: 15, color: colors.ink },
   applyBtn: {
-    flex: 1,
     height: 56,
     borderRadius: parseInt(radius.button, 10),
     backgroundColor: colors.jade,
@@ -709,8 +841,8 @@ const styles = StyleSheet.create({
   },
   stateBody: { fontSize: 14, color: colors.muted, textAlign: "center" },
   retry: {
-    marginTop: 8,
-    height: 44,
+    marginTop: 4,
+    minHeight: 44,
     paddingHorizontal: 16,
     borderRadius: 14,
     backgroundColor: colors.ink,

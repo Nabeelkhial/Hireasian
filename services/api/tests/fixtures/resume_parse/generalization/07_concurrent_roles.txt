@@ -1,0 +1,22 @@
+Jordan Lee
+Staff Engineer | Open to Remote
+jordan.lee@example.com | +1 415 555 0101
+
+EXPERIENCE
+Staff Backend Engineer — CloudNorth (Remote) Jan 2024 – Present
+Lead platform APIs for billing and entitlements across three product lines.
+Shipped rate-limit middleware used by 12 services.
+Staff Engineer (Fractional) — Harbor Advisory Jan 2024 – Present
+Advise two Series A teams on API design and on-call practices one day per week.
+Senior Software Engineer — CloudNorth Mar 2021 – Dec 2023
+Built Python FastAPI services and Postgres schemas for usage metering.
+
+EDUCATION
+M.S. Computer Science — Stanford University | 2021
+B.S. Computer Science — UC San Diego | 2019
+
+CERTIFICATIONS
+AWS Solutions Architect Associate | 2023
+
+SKILLS
+Python, FastAPI, SQL, Postgres, Redis, Kubernetes, APIs

@@ -1,0 +1,224 @@
+import { Button } from "@/components/ui/Button";
+import { describeEmailDelivery, requestPasswordReset } from "@/lib/auth/candidateAuth";
+import { isValidEmail } from "@/lib/onboarding/validation";
+import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function ForgotPasswordScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const theme = useThemeColors();
+  const styles = useThemedStyles(createStyles);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [deliveryNote, setDeliveryNote] = useState<string | null>(null);
+
+  const disabledLabel = useMemo(() => {
+    if (!isValidEmail(email)) return "Add a valid email to continue";
+    return null;
+  }, [email]);
+
+  const submit = async () => {
+    if (disabledLabel || busy) return;
+    setBusy(true);
+    setDeliveryNote(null);
+    try {
+      const res = await requestPasswordReset(email);
+      const note = describeEmailDelivery(res.email_delivery);
+      setDeliveryNote(`${res.message}\n\n${note}`);
+      if (res.email_delivery.status === "blocked") {
+        Alert.alert(
+          "Email may not arrive",
+          "Password reset was requested, but outbound email is blocked on this server. Use the token from your email when delivery is configured, or paste a token you received in dev.",
+          [
+            { text: "Enter token", onPress: () => router.push("/reset-password") },
+            { text: "OK", style: "cancel" },
+          ],
+        );
+      }
+    } catch (e) {
+      Alert.alert(
+        "Couldn’t request reset",
+        e instanceof Error ? e.message : "Try again in a moment.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top + 8, backgroundColor: theme.paper },
+      ]}
+    >
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={[
+            styles.backBtn,
+            { borderColor: theme.line, backgroundColor: theme.surface },
+          ]}
+        >
+          <Text style={[styles.backChevron, { color: theme.ink }]}>‹</Text>
+        </Pressable>
+        <Text style={[styles.headerTitle, { color: theme.ink }]}>Reset password</Text>
+        <View style={{ width: 44 }} />
+      </View>
+      <ScrollView
+        contentContainerStyle={[
+          styles.main,
+          { paddingBottom: insets.bottom + 24 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text accessibilityRole="header" style={styles.title}>
+          Forgot your password?
+        </Text>
+        <Text style={styles.sub}>
+          We never tell you whether an email is registered. If an account exists, we attempt to
+          send a one-time token.
+        </Text>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Email</Text>
+          <TextInput
+            accessibilityLabel="Email"
+            placeholder="you@example.com"
+            placeholderTextColor={theme.muted}
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+          />
+        </View>
+        {deliveryNote ? (
+          <View
+            style={[
+              styles.noteCard,
+              { backgroundColor: theme.surface, borderColor: theme.line },
+            ]}
+          >
+            <Text style={styles.noteText}>{deliveryNote}</Text>
+          </View>
+        ) : null}
+        <Button
+          label={busy ? "Sending…" : disabledLabel ?? "Send reset email"}
+          disabled={Boolean(disabledLabel) || busy}
+          onPress={() => void submit()}
+        />
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push("/reset-password")}
+          style={styles.tokenLink}
+        >
+          <Text style={[styles.tokenLinkText, { color: theme.jade }]}>
+            I already have a reset token
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </View>
+  );
+}
+
+function createStyles(c: ThemeColors) {
+  return StyleSheet.create({
+    screen: { flex: 1 },
+    header: {
+      height: 56,
+      paddingHorizontal: parseInt(space.screenX, 10),
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    backBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backChevron: { fontSize: 28, lineHeight: 32, marginTop: -2 },
+    headerTitle: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 16,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    main: {
+      paddingHorizontal: parseInt(space.screenX, 10),
+      paddingTop: 16,
+      gap: 16,
+    },
+    title: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 28,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    sub: {
+      fontFamily: "Inter_400Regular",
+      fontSize: 15,
+      lineHeight: 22,
+      color: c.muted,
+      marginTop: -8,
+    },
+    field: { gap: 8 },
+    fieldLabel: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 14,
+      fontWeight: "600",
+      color: c.ink,
+    },
+    input: {
+      height: 52,
+      paddingHorizontal: 14,
+      borderRadius: parseInt(radius.input, 10),
+      borderWidth: 1,
+      borderColor: c.line,
+      backgroundColor: c.surface,
+      fontFamily: "Inter_400Regular",
+      fontSize: 16,
+      color: c.ink,
+    },
+    noteCard: {
+      padding: 14,
+      borderRadius: 14,
+      borderWidth: 1,
+      gap: 6,
+    },
+    noteText: {
+      fontFamily: "Inter_400Regular",
+      fontSize: 13,
+      lineHeight: 19,
+      color: c.muted,
+    },
+    tokenLink: {
+      minHeight: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    tokenLinkText: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 14,
+      fontWeight: "600",
+    },
+  });
+}

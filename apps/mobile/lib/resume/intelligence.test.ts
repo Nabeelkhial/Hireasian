@@ -10,15 +10,18 @@ vi.mock("@/lib/api", () => {
   }
   return {
     ApiError,
+    apiDelete: vi.fn(),
     apiGet: vi.fn(),
     apiPost: vi.fn(),
   };
 });
 
-import { ApiError } from "@/lib/api";
+import { ApiError, apiDelete, apiPost } from "@/lib/api";
 import {
   formatScoreLabel,
   groupSkills,
+  muteItem,
+  unmuteItem,
   prioritisedRecommendations,
   scoreStatus,
   userFacingRiError,
@@ -173,6 +176,55 @@ describe("groupSkills", () => {
     );
     expect(g.needs_review.map((s) => s.skill_id)).not.toContain("ha_skill_apis");
     expect(g.claimed.map((s) => s.skill_id)).toContain("ha_skill_apis");
+  });
+});
+
+describe("groupSkills muted bucket", () => {
+  it("puts muted_items in the muted bucket, not needs_review", () => {
+    const base = sampleAnalysis();
+    const g = groupSkills({
+      ...base,
+      items_needing_review: [],
+      muted_items: [
+        { type: "skill", skill_id: "ha_skill_react", display_name: "React", bucket: "claimed" },
+        {
+          type: "transferable",
+          skill_id: "ha_skill_product_operations",
+          display_name: "Product operations",
+        },
+      ],
+    });
+    expect(g.muted.map((s) => s.skill_id).sort()).toEqual([
+      "ha_skill_product_operations",
+      "ha_skill_react",
+    ]);
+    expect(g.needs_review.map((s) => s.skill_id)).not.toContain("ha_skill_react");
+    expect(g.transferable).toEqual([]);
+  });
+
+  it("keeps rejected skills rejected even if muted", () => {
+    const g = groupSkills({
+      ...sampleAnalysis(),
+      muted_items: [{ skill_id: "ha_skill_rust", display_name: "Rust" }],
+    });
+    expect(g.rejected.map((s) => s.skill_id)).toContain("ha_skill_rust");
+    expect(g.muted.map((s) => s.skill_id)).not.toContain("ha_skill_rust");
+  });
+});
+
+describe("muteItem / unmuteItem", () => {
+  it("POST and DELETE the item mute path", async () => {
+    vi.mocked(apiPost).mockResolvedValueOnce({ data: { snapshot_id: "s1" } });
+    vi.mocked(apiDelete).mockResolvedValueOnce({ data: { snapshot_id: "s1" } });
+    await muteItem("ha skill/1");
+    await unmuteItem("ha skill/1");
+    expect(apiPost).toHaveBeenCalledWith(
+      "/api/v1/me/resume-intelligence/v2/items/ha%20skill%2F1/mute",
+      {},
+    );
+    expect(apiDelete).toHaveBeenCalledWith(
+      "/api/v1/me/resume-intelligence/v2/items/ha%20skill%2F1/mute",
+    );
   });
 });
 

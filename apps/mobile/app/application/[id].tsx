@@ -1,22 +1,19 @@
+import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
+import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { apiGet, apiPatch } from "@/lib/api";
 import {
-  TRACKER_STATUS_DOT,
   TRACKER_STATUS_LABEL,
+  trackerStatusDot,
   type TrackerStatus,
 } from "@/lib/applications/tracker";
-import { colors, radius, space } from "@hireasian/tokens";
+import { hapticSuccess } from "@/lib/haptics";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type PublicInterview = {
@@ -71,7 +68,11 @@ function fmt(iso?: string | null) {
   }
 }
 
+type Stage = { key: string; label: string; done: boolean };
+
 export default function ApplicationDetailScreen() {
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -79,6 +80,7 @@ export default function ApplicationDetailScreen() {
   const [interviews, setInterviews] = useState<PublicInterview[]>([]);
   const [interviewNote, setInterviewNote] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [confirming, setConfirming] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -136,21 +138,43 @@ export default function ApplicationDetailScreen() {
     return items;
   }, [data]);
 
+  /** Status pills — "Applied" only lights up once the status is really applied. */
+  const stages = useMemo<Stage[]>(() => {
+    if (!data) return [];
+    const submitted = data.status === "submitted_unconfirmed" || data.status === "applied";
+    return [
+      { key: "prepared", label: "Prepared", done: true },
+      {
+        key: "approved",
+        label: "Approved",
+        done: Boolean(data.approved_at) || data.status === "approved" || submitted,
+      },
+      { key: "submitted", label: "Submitted", done: submitted },
+      { key: "applied", label: "Applied", done: data.status === "applied" },
+    ];
+  }, [data]);
+
   const confirmApplied = async () => {
-    if (!data) return;
+    if (!data || confirming) return;
+    setConfirming(true);
     try {
       await apiPatch(`/api/v1/applications/${data.id}`, {
         status: "applied",
         confirmed: true,
       });
+      hapticSuccess();
       await load();
     } catch (e) {
       Alert.alert("Couldn’t update", e instanceof Error ? e.message : "Try again");
+    } finally {
+      setConfirming(false);
     }
   };
 
   const coverWords = (data?.package?.cover_letter || "").trim().split(/\s+/).filter(Boolean)
     .length;
+
+  const dot = data ? trackerStatusDot(data.status, theme) : theme.muted;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -163,23 +187,26 @@ export default function ApplicationDetailScreen() {
         >
           <Text style={styles.backMark}>‹</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>Application</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Application
+        </Text>
         <View style={{ width: 44 }} />
       </View>
 
       {status === "loading" ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.jade} />
-        </View>
+        <BrandLoader variant="screen" label="Loading application…" />
       ) : null}
 
       {status === "error" ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>Couldn’t load application</Text>
-          <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load application"
+          body="Check your connection and try again. Nothing was changed."
+          actionLabel="Retry"
+          onAction={() => void load()}
+          secondaryLabel="Back to applications"
+          onSecondary={() => router.back()}
+        />
       ) : null}
 
       {status === "ready" && data ? (
@@ -192,13 +219,8 @@ export default function ApplicationDetailScreen() {
                 {data.job.location ? ` · ${data.job.location}` : ""}
               </Text>
               <View style={styles.badgeRow}>
-                <View
-                  style={[
-                    styles.badge,
-                    { backgroundColor: TRACKER_STATUS_DOT[data.status] + "22" },
-                  ]}
-                >
-                  <Text style={[styles.badgeText, { color: TRACKER_STATUS_DOT[data.status] }]}>
+                <View style={[styles.badge, { backgroundColor: dot + "22" }]}>
+                  <Text style={[styles.badgeText, { color: dot }]}>
                     {TRACKER_STATUS_LABEL[data.status] || data.status}
                   </Text>
                 </View>
@@ -206,6 +228,34 @@ export default function ApplicationDetailScreen() {
                   <Text style={styles.confirmNote}>Confirmed by you or email</Text>
                 ) : null}
               </View>
+            </EnterUp>
+
+            <EnterUp delayMs={35} style={styles.section}>
+              <Text style={styles.sectionLabel}>Progress</Text>
+              <View
+                style={styles.pillRow}
+                accessibilityRole="list"
+                accessibilityLabel="Application progress"
+              >
+                {stages.map((s) => (
+                  <View
+                    key={s.key}
+                    accessibilityRole="text"
+                    accessibilityLabel={`${s.label}: ${s.done ? "done" : "not yet"}`}
+                    style={[styles.pill, s.done && styles.pillDone]}
+                  >
+                    <Text style={[styles.pillText, s.done && styles.pillTextDone]}>
+                      {s.done ? "✓ " : ""}
+                      {s.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {data.status === "submitted_unconfirmed" ? (
+                <Text style={styles.inviteNote}>
+                  Applied is only marked after you confirm or a confirmation email arrives.
+                </Text>
+              ) : null}
             </EnterUp>
 
             <EnterUp delayMs={70} style={styles.section}>
@@ -226,9 +276,9 @@ export default function ApplicationDetailScreen() {
               </View>
             </EnterUp>
 
-            {interviews.length > 0 ? (
-              <EnterUp delayMs={100} style={styles.section}>
-                <Text style={styles.sectionLabel}>Interviews</Text>
+            <EnterUp delayMs={100} style={styles.section}>
+              <Text style={styles.sectionLabel}>Interviews</Text>
+              {interviews.length > 0 ? (
                 <View style={styles.card}>
                   {interviews.map((row, i) => {
                     const label =
@@ -252,7 +302,7 @@ export default function ApplicationDetailScreen() {
                         <View
                           style={[
                             styles.tlDot,
-                            row.status === "cancelled" && { backgroundColor: colors.muted },
+                            row.status === "cancelled" && { backgroundColor: theme.muted },
                           ]}
                         />
                         <View style={{ flex: 1, gap: 2 }}>
@@ -263,11 +313,19 @@ export default function ApplicationDetailScreen() {
                     );
                   })}
                 </View>
-                {interviewNote ? (
-                  <Text style={styles.inviteNote}>{interviewNote}</Text>
-                ) : null}
-              </EnterUp>
-            ) : null}
+              ) : (
+                <View style={styles.emptyCard} accessibilityRole="summary">
+                  <Text style={styles.emptyTitle}>No interviews yet</Text>
+                  <Text style={styles.emptyBody}>
+                    If the employer schedules one through HireAsian, it shows up here. We
+                    don’t guess interview dates from your status.
+                  </Text>
+                </View>
+              )}
+              {interviewNote ? (
+                <Text style={styles.inviteNote}>{interviewNote}</Text>
+              ) : null}
+            </EnterUp>
 
             <EnterUp delayMs={120} style={styles.section}>
               <Text style={styles.sectionLabel}>Documents</Text>
@@ -308,164 +366,172 @@ export default function ApplicationDetailScreen() {
             </EnterUp>
           </ScrollView>
 
-          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-            {data.status === "awaiting_approval" ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  router.push({ pathname: "/apply/preview/[id]", params: { id: data.id } })
-                }
-                style={styles.primary}
-              >
-                <Text style={styles.primaryText}>Open preview</Text>
-              </Pressable>
-            ) : null}
-            {data.status === "approved" || data.status === "submitted_unconfirmed" ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  router.push({
-                    pathname: "/apply/assisted/[id]",
-                    params: { id: data.job_id, applicationId: data.id },
-                  })
-                }
-                style={styles.primary}
-              >
-                <Text style={styles.primaryText}>
-                  {data.status === "approved" ? "Submit on employer site" : "Reopen employer form"}
-                </Text>
-              </Pressable>
-            ) : null}
-            {data.status === "submitted_unconfirmed" ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void confirmApplied()}
-                style={styles.secondary}
-              >
-                <Text style={styles.secondaryText}>Yes, I applied</Text>
-              </Pressable>
-            ) : null}
-          </View>
+          {data.status === "awaiting_approval" ||
+          data.status === "approved" ||
+          data.status === "submitted_unconfirmed" ? (
+            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+              {data.status === "awaiting_approval" ? (
+                <Button
+                  label="Open preview"
+                  variant="jade"
+                  onPress={() =>
+                    router.push({ pathname: "/apply/preview/[id]", params: { id: data.id } })
+                  }
+                />
+              ) : null}
+              {data.status === "approved" || data.status === "submitted_unconfirmed" ? (
+                <Button
+                  label={
+                    data.status === "approved" ? "Submit on employer site" : "Reopen employer form"
+                  }
+                  variant="jade"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/apply/assisted/[id]",
+                      params: { id: data.job_id, applicationId: data.id },
+                    })
+                  }
+                />
+              ) : null}
+              {data.status === "submitted_unconfirmed" ? (
+                <Button
+                  label="Yes, I applied"
+                  variant="secondary"
+                  loading={confirming}
+                  onPress={() => void confirmApplied()}
+                />
+              ) : null}
+            </View>
+          ) : null}
         </>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    height: 56,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  scroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingBottom: 24,
-    gap: 24,
-  },
-  title: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 26,
-    lineHeight: 30,
-    color: colors.ink,
-  },
-  sub: { marginTop: 6, fontSize: 15, color: colors.muted },
-  badgeRow: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  badgeText: { fontSize: 12, fontWeight: "600" },
-  confirmNote: { fontSize: 12, color: colors.muted },
-  inviteNote: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  section: { gap: 12, flexShrink: 0 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.96,
-    textTransform: "uppercase",
-    color: colors.muted,
-  },
-  card: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden" },
-  tlRow: {
-    minHeight: 64,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: "row",
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-  },
-  tlRowLast: { borderBottomWidth: 0 },
-  tlDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.jade,
-    marginTop: 6,
-  },
-  tlTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  tlMeta: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  docRow: {
-    minHeight: 64,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-  },
-  docTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  docMeta: { marginTop: 2, fontSize: 13, color: colors.muted, lineHeight: 18 },
-  linkCard: {
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    padding: 16,
-    gap: 4,
-  },
-  footer: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    gap: 10,
-  },
-  primary: {
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
-  secondary: {
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: { color: colors.ink, fontWeight: "600", fontSize: 16 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
-  stateTitle: { fontSize: 16, color: colors.ink },
-  retry: {
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    backgroundColor: colors.ink,
-    justifyContent: "center",
-  },
-  retryText: { color: colors.surface, fontWeight: "600" },
-});
+function makeStyles(theme: ThemeColors) {
+  const screenX = parseInt(space.screenX, 10);
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: screenX,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    backBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.line,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backMark: { fontSize: 28, color: theme.ink, marginTop: -2 },
+    headerTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
+    scroll: {
+      paddingHorizontal: screenX,
+      paddingBottom: 24,
+      gap: 24,
+    },
+    title: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 26,
+      lineHeight: 30,
+      color: theme.ink,
+    },
+    sub: { marginTop: 6, fontSize: 15, color: theme.muted },
+    badgeRow: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 10 },
+    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+    badgeText: { fontSize: 12, fontWeight: "600" },
+    confirmNote: { fontSize: 12, color: theme.muted },
+    inviteNote: { fontSize: 13, color: theme.muted, lineHeight: 18 },
+    section: { gap: 12, flexShrink: 0 },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.96,
+      textTransform: "uppercase",
+      color: theme.muted,
+    },
+    pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    pill: {
+      minHeight: 32,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.line,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pillDone: {
+      backgroundColor: theme["tint-green"],
+      borderColor: theme["tint-green"],
+    },
+    pillText: { fontSize: 13, fontWeight: "600", color: theme.muted },
+    pillTextDone: { color: theme["on-tint-green"] },
+    card: { borderRadius: 20, backgroundColor: theme.surface, overflow: "hidden" },
+    emptyCard: {
+      borderRadius: 20,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.line,
+      padding: 16,
+      gap: 6,
+    },
+    emptyTitle: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 16,
+      fontWeight: "600",
+      color: theme.ink,
+    },
+    emptyBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    tlRow: {
+      minHeight: 64,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      flexDirection: "row",
+      gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.divider,
+    },
+    tlRowLast: { borderBottomWidth: 0 },
+    tlDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: theme.jade,
+      marginTop: 6,
+    },
+    tlTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+    tlMeta: { fontSize: 13, color: theme.muted, lineHeight: 18 },
+    docRow: {
+      minHeight: 64,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.divider,
+    },
+    docTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+    docMeta: { marginTop: 2, fontSize: 13, color: theme.muted, lineHeight: 18 },
+    linkCard: {
+      minHeight: 44,
+      borderRadius: 20,
+      backgroundColor: theme.surface,
+      padding: 16,
+      gap: 4,
+    },
+    footer: {
+      paddingHorizontal: screenX,
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: theme.line,
+      backgroundColor: theme.paper,
+      gap: 10,
+    },
+  });
+}

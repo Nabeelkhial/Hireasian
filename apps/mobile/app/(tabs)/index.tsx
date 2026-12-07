@@ -5,10 +5,13 @@ import { DataState } from "@/components/ui/DataState";
 import { MatchPill } from "@/components/ui/MatchPill";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { apiGet } from "@/lib/api";
+import { fetchResumeIntelligence, userFacingRiError, type RiAnalysis } from "@/lib/resume/intelligence";
+import { deriveNextAction } from "@/lib/today/nextAction";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -41,6 +44,8 @@ type MeLite = {
  * Not a widget dashboard.
  */
 export default function TodayScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -48,7 +53,9 @@ export default function TodayScreen() {
 
   const [me, setMe] = useState<MeLite | null>(null);
   const [recs, setRecs] = useState<RecJob[]>([]);
-  const [riScore, setRiScore] = useState<number | null>(null);
+  const [ri, setRi] = useState<RiAnalysis | null>(null);
+  const [riError, setRiError] = useState<string | null>(null);
+  const [recsError, setRecsError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,29 +64,34 @@ export default function TodayScreen() {
       setLoading(false);
       setMe(null);
       setRecs([]);
-      setRiScore(null);
+      setRi(null);
+      setRiError(null);
+      setRecsError(false);
       return;
     }
     setLoading(true);
     setError(null);
+    setRiError(null);
+    setRecsError(false);
     try {
-      const [meBody, recBody] = await Promise.all([
+      const [meBody, recRes, riRes] = await Promise.allSettled([
         apiGet<MeLite>("/api/v1/auth/me"),
-        apiGet<{ data: RecJob[] }>("/api/v1/recommendations?mode=best&limit=3").catch(
-          () => ({ data: [] as RecJob[] }),
-        ),
+        apiGet<{ data: RecJob[] }>("/api/v1/recommendations?mode=best&limit=3"),
+        fetchResumeIntelligence(),
       ]);
-      setMe(meBody);
-      setRecs(recBody.data ?? []);
-      try {
-        const ri = await apiGet<{
-          data?: { resume_quality?: { score?: number | null } };
-          resume_quality?: { score?: number | null };
-        }>("/api/v1/resume/intelligence");
-        const q = ri.data?.resume_quality ?? ri.resume_quality;
-        setRiScore(typeof q?.score === "number" ? q.score : null);
-      } catch {
-        setRiScore(null);
+      if (meBody.status === "rejected") throw meBody.reason;
+      setMe(meBody.value);
+      if (recRes.status === "fulfilled") {
+        setRecs(recRes.value.data ?? []);
+      } else {
+        setRecs([]);
+        setRecsError(true);
+      }
+      if (riRes.status === "fulfilled") {
+        setRi(riRes.value);
+      } else {
+        setRi(null);
+        setRiError(userFacingRiError(riRes.reason));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn’t load Today");
@@ -96,26 +108,13 @@ export default function TodayScreen() {
 
   const first = me?.first || candidate?.first || "there";
   const resumeReady = Boolean(me?.resume_ready ?? candidate?.resume_ready);
-  const nextAction = !accessToken
-    ? {
-        title: "Start your profile",
-        body: "A few preferences unlock Discover. Ranking never uses name, photo, or nationality.",
-        cta: "Continue",
-        href: "/welcome" as const,
-      }
-    : !resumeReady
-      ? {
-          title: "Add a resume",
-          body: "Resume Intelligence needs facts from your master resume before match explanations deepen.",
-          cta: "Open resume",
-          href: "/resume" as const,
-        }
-      : {
-          title: "Review today’s matches",
-          body: "Swipe with intent — Pass and Interested never submit an application.",
-          cta: "Open Discover",
-          href: "/(tabs)/discover" as const,
-        };
+  const riScore = typeof ri?.resume_quality?.score === "number" ? ri.resume_quality.score : null;
+  const nextAction = deriveNextAction({
+    signedIn: Boolean(accessToken),
+    resumeReady,
+    ri,
+    topRec: recs[0] ? { id: recs[0].id, title: recs[0].title, company_name: recs[0].company_name, reason: recs[0].reason } : null,
+  });
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
@@ -170,10 +169,22 @@ export default function TodayScreen() {
               onPress={() => router.push(nextAction.href)}
               style={styles.nextCard}
             >
-              <Text style={styles.nextEyebrow}>Next</Text>
-              <Text style={styles.nextTitle}>{nextAction.title}</Text>
-              <Text style={styles.nextBody}>{nextAction.body}</Text>
-              <Text style={styles.nextCta}>{nextAction.cta} →</Text>
+              <View style={styles.nextRow}>
+                <View style={styles.nextCopy}>
+                  <Text style={styles.nextEyebrow}>Next</Text>
+                  <Text style={styles.nextTitle}>{nextAction.title}</Text>
+                  <Text style={styles.nextBody}>{nextAction.body}</Text>
+                  <Text style={styles.nextCta}>{nextAction.cta} →</Text>
+                </View>
+                {nextAction.score != null ? (
+                  <ScoreRing
+                    score={nextAction.score}
+                    size={72}
+                    strokeWidth={6}
+                    caption={nextAction.kind === "ri" ? "Quality" : "Resume"}
+                  />
+                ) : null}
+              </View>
             </PressScale>
           </EnterUp>
         ) : null}
@@ -198,7 +209,9 @@ export default function TodayScreen() {
                 <Text style={styles.riMeta}>
                   {riScore != null
                     ? "Evidence-backed quality — not a hire chance"
-                    : "Open studio to review detected facts and suggestions"}
+                    : riError
+                      ? "Couldn’t load insights — tap to open and retry"
+                      : "Open studio to review detected facts and suggestions"}
                 </Text>
               </View>
               <Text style={styles.chevron}>›</Text>
@@ -224,6 +237,22 @@ export default function TodayScreen() {
               <Text style={styles.link}>Open tracker</Text>
             </Pressable>
           </EnterUp>
+        ) : null}
+
+        {accessToken && recsError && !loading ? (
+          <View style={styles.inlineError} accessibilityRole="alert">
+            <Text style={styles.inlineErrorText}>
+              We couldn’t load your matches right now.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading matches"
+              onPress={() => void load()}
+              style={styles.retryBtn}
+            >
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {recs.length > 0 ? (
@@ -272,8 +301,27 @@ export default function TodayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
+  nextRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  nextCopy: { flex: 1, gap: 4 },
+  inlineError: {
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors["tint-amber"],
+    alignItems: "flex-start",
+  },
+  inlineErrorText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+  retryBtn: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: colors.ink,
+    justifyContent: "center",
+  },
+  retryText: { color: colors.surface, fontWeight: "600" },
   header: {
     flexDirection: "row",
     alignItems: "center",

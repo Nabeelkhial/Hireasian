@@ -1,9 +1,10 @@
-import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { fetchCpiSnapshots, userFacingCpiError, type CpiAnalysis } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
-import { colors, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,6 +16,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CareerHistoryScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -29,6 +32,7 @@ export default function CareerHistoryScreen() {
       return;
     }
     setLoading(true);
+    setError(null);
     try {
       setRows(await fetchCpiSnapshots());
     } catch (e) {
@@ -58,16 +62,22 @@ export default function CareerHistoryScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}>
+        <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Loading history…">
           <ActivityIndicator color={colors.jade} />
+          <Text style={styles.muted}>Loading history…</Text>
         </View>
       ) : null}
 
       {!loading && error ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load history"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Go back"
+          onSecondary={() => router.back()}
+        />
       ) : null}
 
       {!loading && !error ? (
@@ -76,7 +86,15 @@ export default function CareerHistoryScreen() {
             Previous CPI snapshots for your account. Employer-invisible without your authorisation.
           </Text>
           {rows.length === 0 ? (
-            <Text style={styles.muted}>No snapshots yet.</Text>
+            <View style={styles.bleed}>
+              <DataState
+                kind="empty"
+                title="No snapshots yet"
+                body="Run a Career Potential analysis and each snapshot will be listed here."
+                actionLabel="Open Career Potential"
+                onAction={() => router.replace("/career-potential")}
+              />
+            </View>
           ) : (
             rows.map((r) => (
               <View key={r.snapshot_id} style={styles.panel}>
@@ -93,7 +111,8 @@ export default function CareerHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",
@@ -125,6 +144,7 @@ const styles = StyleSheet.create({
     gap: 4,
     flexShrink: 0,
   },
+  bleed: { marginHorizontal: -parseInt(space.screenX, 10) },
   panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
   muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },

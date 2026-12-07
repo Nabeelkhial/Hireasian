@@ -1,0 +1,171 @@
+{
+  "email": "nabeel.e2e.1796317466@example.com",
+  "password": "NabeelTest!2026",
+  "candidate_id": "0de53309-f07c-4219-a9f4-fefdc91f375b",
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwZGU1MzMwOS1mMDdjLTQyMTktYTlmNC1mZWZkYzkxZjM3NWIiLCJ0eXAiOiJjYW5kaWRhdGUiLCJjYW5kaWRhdGVfaWQiOiIwZGU1MzMwOS1mMDdjLTQyMTktYTlmNC1mZWZkYzkxZjM3NWIiLCJlbWFpbCI6Im5hYmVlbC5lMmUuMTc5NjMxNzQ2NkBleGFtcGxlLmNvbSIsImlhdCI6MTc5NjMxNzQ4OSwiZXhwIjoxNzk2NDAzODg5LCJpc3MiOiJoaXJlYXNpYW4ifQ.txSZh7YPQ2oHuJu5iUacoC1lo0_xFdHtnrKyTljDGDU",
+  "refresh_token": "VamuNE3h1BSEwbHsXFcsRcIrWpz8opAj5rsCHYO0NQFH6Q1mLHnKmsd5G2oyZEf9",
+  "job_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+  "results": [
+    {
+      "name": "API health",
+      "ok": true,
+      "detail": "{\"status\": \"ok\", \"service\": \"api\", \"version\": \"0.1.0\"}"
+    },
+    {
+      "name": "Register candidate",
+      "ok": true,
+      "detail": "{\"status\": 200, \"email\": \"nabeel.e2e.1796317466@example.com\", \"keys\": [\"access_token\", \"refresh_token\", \"token_type\", \"expires_in\", \"candidate\"]}"
+    },
+    {
+      "name": "Login rejects wrong password",
+      "ok": true,
+      "detail": "{\"status\": 401}"
+    },
+    {
+      "name": "Login with real password",
+      "ok": true,
+      "detail": "{\"status\": 200}"
+    },
+    {
+      "name": "GET /auth/me",
+      "ok": true,
+      "detail": "{\"first\": \"Nabeel\", \"resume_status\": \"missing\"}"
+    },
+    {
+      "name": "Upload resume PDF",
+      "ok": true,
+      "detail": "{\"status\": 200, \"preview\": {\"data\": {\"facts\": [{\"kind\": \"contact\", \"value\": \"nabeelkhayal0045@gmail.com\", \"source\": \"resume\", \"confirmed\": true, \"evidence\": \"regex:email\", \"section\": \"Contact\", \"text\": \"nabeelkhayal0045@gmail.com\"}, {\"kind\": \"contact\", \"value\": \"+92 317 964 2938\", \"source\": \"resume\", \"confirmed\": true, \"evidence\": \"regex:phone\", \"section\": \"Contact\", \"text\": \"+92 317 964 2938\"}, {"
+    },
+    {
+      "name": "GET /resumes/me after upload",
+      "ok": true,
+      "detail": "{\"status\": null, \"resume_status\": null, \"source\": null, \"file_name\": null, \"facts_count\": null, \"markdown_preview\": null}"
+    },
+    {
+      "name": "Resume status ready/parsed",
+      "ok": true,
+      "detail": "draft"
+    },
+    {
+      "name": "Resume text contains Nabeel / TPM signals",
+      "ok": true,
+      "detail": "Nabeel Khial\nTechnical Product Manager | Former Software Developer | PMP Certified\nIslamabad, Pakistan (Open to Global Remote)  |  +92 317 964 2938  |  nabeelkhayal0045@gmail.com  |  LinkedIn\nSUMMARY\n"
+    },
+    {
+      "name": "Authenticated resume preview HTML",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 498, \"snip\": \"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\"/>\\n<title>Nabeel Khial \\u2014 HireAsian resume</title>\\n<style>\\n \"}"
+    },
+    {
+      "name": "Resume Intelligence analyze",
+      "ok": false,
+      "detail": "{\"status\": 404, \"body\": \"{'detail': 'Not Found'}\"}"
+    },
+    {
+      "name": "Discover jobs feed",
+      "ok": true,
+      "detail": "{\"count\": 5}"
+    },
+    {
+      "name": "Job match score",
+      "ok": true,
+      "detail": "{\"status\": 200, \"body\": \"{'data': {'algorithm_version': 'match-1.0', 'overall_score': 42, 'dimensions': [{'key': 'preferred_skills', 'label': 'Skill keywords', 'score': 0.0, 'hard_fail': False, 'note': '0 keyword hits (job has no structured skills)', 'available': True}, {'key': 'seniority', 'label': 'Seniority', 'score': 0.\"}"
+    },
+    {
+      "name": "Save job (priority swipe)",
+      "ok": true,
+      "detail": "{\"status\": 200}"
+    },
+    {
+      "name": "Saved list populated",
+      "ok": true,
+      "detail": "{\"count\": 2}"
+    },
+    {
+      "name": "JSRI/Tailor endpoint",
+      "ok": false,
+      "detail": "no known route found (404s)"
+    },
+    {
+      "name": "Notifications inbox",
+      "ok": true,
+      "detail": "{\"status\": 200, \"snip\": \"{'data': [], 'meta': {'count': 0, 'total': 0, 'limit': 50, 'offset': 0}}\"}"
+    },
+    {
+      "name": "Applications list",
+      "ok": true,
+      "detail": "{\"count\": 0, \"submitted_unconfirmed_count\": 0, \"confirmation_nudges\": {\"nudged\": 0, \"older_than_days\": 7, \"kind\": \"application_confirm_nudge\"}}"
+    },
+    {
+      "name": "Token refresh",
+      "ok": true,
+      "detail": "{\"status\": 200}"
+    },
+    {
+      "name": "Data export",
+      "ok": true,
+      "detail": "{\"keys\": [\"exported_at\", \"candidate\", \"applications\"]}"
+    }
+  ],
+  "pass": 18,
+  "fail": 2,
+  "total": 20,
+  "job_title": "Growth Product Manager",
+  "extra_results": [
+    {
+      "name": "GET RI v1",
+      "ok": true,
+      "detail": "{'data': {'completeness': 45, 'missing_information': ['summary'], 'suggestions': [{'id': 'missing_summary', 'label': 'Add summary', 'detail': 'Confirm facts from your resume or enter them yourself \u2014 we will not invent them.'}, {'id': 'completeness', "
+    },
+    {
+      "name": "POST RI v2 analyze",
+      "ok": true,
+      "detail": "{\"score\": null, \"overall_score\": null, \"status\": null, \"data\": {\"snapshot_id\": \"530f2cf2-e3c4-49ab-8540-5ecc9559daeb\", \"candidate_id\": \"0de53309-f07c-4219-a9f4-fefdc91f375b\", \"status\": \"complete\", \"created_at\": \"2026-12-03T17:04:49.574411+00:00\", \"engine_version\": \"ri-v2.1.2\", \"ruleset_version\": \"rq-2.0.0\", \"evidence_version\": \"evidence-2.1.1\", \"chrono_version\": \"chrono-2.0.0\", \"taxonomy_pack_version\": \"tax-ha-native-2026.12.02.s4\", \"parser_compat\": \"parser-1.x-compatible\", \"parser_limitations\":"
+    },
+    {
+      "name": "RI v2 returned score",
+      "ok": false,
+      "detail": "{\"score\": null, \"keys\": [\"snapshot_id\", \"candidate_id\", \"status\", \"created_at\", \"engine_version\", \"ruleset_version\", \"evidence_version\", \"chrono_version\", \"taxonomy_pack_version\", \"parser_compat\", \"parser_limitations\", \"source_facts_revision\", \"resume_status\", \"taxonomy\", \"chronology\", \"skills\", \"resume_quality\", \"items_needing_review\", \"completeness_intel_1_0_note\", \"protected_keys_excluded\"]}"
+    },
+    {
+      "name": "Match for chosen job",
+      "ok": true,
+      "detail": "{'data': {'algorithm_version': 'match-1.0', 'overall_score': 60, 'dimensions': [{'key': 'preferred_skills', 'label': 'Skill keywords', 'score': 0.0, 'hard_fail': False, 'note': '0 keyword hits (job has no structured skills)', 'available': True}, {'key': 'seniority', 'label': 'Seniority', 'score': 0."
+    },
+    {
+      "name": "JSRI analyze",
+      "ok": true,
+      "detail": "{'data': {'snapshot_id': '4fa99b3d-ed9a-44d6-9316-cdf0f324241a', 'job_analysis_version': 'rj-2.0.0', 'engine_version': 'rj-2.0.0', 'requirement_extraction_version': 'req-extract-1.0.0', 'evidence_map_version': 'evidence-map-1.0.0', 'coverage_version': 'coverage-1.0.0', 'candidate_id': '0de53309-f07c"
+    },
+    {
+      "name": "Create tailor draft version",
+      "ok": true,
+      "detail": "{'data': {'version_id': 'b90a51b9-4480-49eb-b562-9ec1f0b213be', 'candidate_id': '0de53309-f07c-4219-a9f4-fefdc91f375b', 'job_id': 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'jsri_snapshot_id': '4fa99b3d-ed9a-44d6-9316-cdf0f324241a', 'status': 'draft', 'label': 'draft', 'tailoring_engine_version': 'tail"
+    },
+    {
+      "name": "Tailor suggestions present",
+      "ok": true,
+      "detail": "{\"count\": 1, \"version_id\": \"b90a51b9-4480-49eb-b562-9ec1f0b213be\"}"
+    },
+    {
+      "name": "Entitlements",
+      "ok": false,
+      "detail": "{'detail': 'Not Found'}"
+    },
+    {
+      "name": "Resume facts",
+      "ok": true,
+      "detail": "{\"count\": 4}"
+    },
+    {
+      "name": "Create application",
+      "ok": false,
+      "detail": "{\"status\": 422, \"body\": \"{'detail': 'Invalid mode'}\"}"
+    }
+  ],
+  "ri_score": null,
+  "match_score": 60,
+  "version_id": "b90a51b9-4480-49eb-b562-9ec1f0b213be",
+  "pass2": 7,
+  "fail2": 3
+}

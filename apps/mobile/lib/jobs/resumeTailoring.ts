@@ -2,13 +2,15 @@
  * Job-specific resume tailoring (tailor-1.0.0) — candidate-controlled versions.
  */
 
-import { ApiError, apiGet, apiPost, apiPut } from "@/lib/api";
+import { ApiError, apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import type { DiffToken } from "@/lib/jobs/diffTokens";
 
 export type TailorSuggestion = {
   suggestion_id: string;
   kind?: string;
   title?: string;
   path?: string;
+  requirement_id?: string;
   original_text?: string;
   proposed_text?: string;
   why?: string;
@@ -19,6 +21,10 @@ export type TailorSuggestion = {
   final_text?: string;
   edited_text?: string;
   jsri_grounded?: boolean;
+  diff_tokens?: DiffToken[];
+  final_diff_tokens?: DiffToken[];
+  /** Display-only hide; does not change the resume. */
+  muted?: boolean;
 };
 
 export type JobResumeVersion = {
@@ -34,7 +40,9 @@ export type JobResumeVersion = {
   markdown?: string | null;
   suggestions?: TailorSuggestion[];
   pending_suggestions?: TailorSuggestion[];
+  muted_suggestions?: TailorSuggestion[];
   decided_suggestions?: TailorSuggestion[];
+  counts?: { pending?: number; decided?: number; muted?: number };
   decisions?: Record<string, string>;
   change_history?: Array<Record<string, unknown>>;
   created_at?: string | null;
@@ -114,6 +122,34 @@ export async function decideTailorSuggestion(
   const res = await apiPost<Envelope<JobResumeVersion>>(
     `${base(jobId)}/${encodeURIComponent(versionId)}/suggestions/${encodeURIComponent(suggestionId)}/decision`,
     { decision, edited_text: editedText ?? null },
+  );
+  return res.data;
+}
+
+function suggestionMutePath(jobId: string, versionId: string, suggestionId: string) {
+  return `${base(jobId)}/${encodeURIComponent(versionId)}/suggestions/${encodeURIComponent(suggestionId)}/mute`;
+}
+
+/** Hide a pending suggestion from the list. Display-only — nothing is accepted or rejected. */
+export async function muteTailorSuggestion(
+  jobId: string,
+  versionId: string,
+  suggestionId: string,
+): Promise<JobResumeVersion> {
+  const res = await apiPost<Envelope<JobResumeVersion>>(
+    suggestionMutePath(jobId, versionId, suggestionId),
+    {},
+  );
+  return res.data;
+}
+
+export async function unmuteTailorSuggestion(
+  jobId: string,
+  versionId: string,
+  suggestionId: string,
+): Promise<JobResumeVersion> {
+  const res = await apiDelete<Envelope<JobResumeVersion>>(
+    suggestionMutePath(jobId, versionId, suggestionId),
   );
   return res.data;
 }

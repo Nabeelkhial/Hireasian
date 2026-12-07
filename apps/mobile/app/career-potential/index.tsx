@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import {
   analyzeCareerPotential,
   fetchCareerPotential,
@@ -10,9 +11,10 @@ import {
   type CpiPlan,
 } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -24,6 +26,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CareerPotentialOverviewScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -91,17 +95,22 @@ export default function CareerPotentialOverviewScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}>
+        <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Building your career profile…">
           <ActivityIndicator color={colors.jade} />
           <Text style={styles.muted}>Building your career profile…</Text>
         </View>
       ) : null}
 
       {!loading && error && !data ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load Career Potential"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Go back"
+          onSecondary={() => router.back()}
+        />
       ) : null}
 
       {!loading && data ? (
@@ -181,9 +190,15 @@ export default function CareerPotentialOverviewScreen() {
               matching alone.
             </Text>
             {pathways.length === 0 ? (
-              <Text style={styles.muted}>
-                No pathways matched yet. Add confirmed roles and skills on your resume.
-              </Text>
+              <View style={styles.bleed}>
+                <DataState
+                  kind="empty"
+                  title="No pathways yet"
+                  body="Add confirmed roles and skills on your resume, then refresh the analysis."
+                  actionLabel="Open resume"
+                  onAction={() => router.push("/resume")}
+                />
+              </View>
             ) : (
               pathways.map((p) => (
                 <Pressable
@@ -264,7 +279,8 @@ export default function CareerPotentialOverviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",
@@ -308,6 +324,7 @@ const styles = StyleSheet.create({
     gap: 6,
     flexShrink: 0,
   },
+  bleed: { marginHorizontal: -parseInt(space.screenX, 10) },
   panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
   eyebrow: { fontSize: 12, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
   body: { fontSize: 14, color: colors.ink, lineHeight: 20 },

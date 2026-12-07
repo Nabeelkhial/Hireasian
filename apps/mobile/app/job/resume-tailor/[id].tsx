@@ -1,18 +1,23 @@
+import { SuggestionCard } from "@/components/job/SuggestionCard";
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import {
   approveJobResumeVersion,
   createJobResumeDraft,
   decideTailorSuggestion,
   exportPath,
+  muteTailorSuggestion,
+  unmuteTailorSuggestion,
   userFacingTailorError,
   type JobResumeVersion,
   type TailorSuggestion,
 } from "@/lib/jobs/resumeTailoring";
 import { API_URL } from "@/lib/api";
 import { getAccessToken, useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -25,107 +30,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function SuggestionCard({
-  suggestion,
-  busy,
-  onDecide,
-}: {
-  suggestion: TailorSuggestion;
-  busy: boolean;
-  onDecide: (decision: "accept" | "reject" | "edit", edited?: string) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(
-    suggestion.proposed_text || suggestion.original_text || "",
-  );
-  const decided = suggestion.status && suggestion.status !== "pending";
-
-  return (
-    <View style={styles.panel}>
-      <Text style={styles.panelTitle}>{suggestion.title || "Suggestion"}</Text>
-      {suggestion.why ? <Text style={styles.muted}>{suggestion.why}</Text> : null}
-
-      <Text style={styles.compareLabel}>Original</Text>
-      <Text style={styles.compareBody}>
-        {suggestion.original_text?.trim() ? suggestion.original_text : "(empty)"}
-      </Text>
-      <Text style={styles.compareLabel}>Suggested</Text>
-      <Text style={styles.compareBody}>
-        {suggestion.requires_input
-          ? suggestion.input_prompt || "Write your own text from real experience."
-          : suggestion.proposed_text || "(needs your input)"}
-      </Text>
-
-      {decided ? (
-        <Text style={styles.info}>
-          Your decision: {suggestion.candidate_decision || suggestion.status}
-          {suggestion.final_text ? ` — “${suggestion.final_text.slice(0, 120)}”` : ""}
-        </Text>
-      ) : (
-        <>
-          {editing || suggestion.requires_input ? (
-            <TextInput
-              accessibilityLabel="Edit suggestion text"
-              value={draft}
-              onChangeText={setDraft}
-              multiline
-              style={styles.input}
-              placeholder={suggestion.input_prompt || "Your revised text"}
-              placeholderTextColor={colors.muted}
-            />
-          ) : null}
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Accept ${suggestion.title}`}
-              disabled={busy}
-              onPress={() => {
-                if (suggestion.requires_input || editing) {
-                  onDecide("edit", draft);
-                } else {
-                  onDecide("accept");
-                }
-              }}
-              style={[styles.actionBtn, styles.confirmBtn]}
-            >
-              {busy ? (
-                <ActivityIndicator color={colors.jade} />
-              ) : (
-                <Text style={styles.confirmLabel}>
-                  {suggestion.requires_input || editing ? "Save edit" : "Accept"}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Reject ${suggestion.title}`}
-              disabled={busy}
-              onPress={() => onDecide("reject")}
-              style={[styles.actionBtn, styles.rejectBtn]}
-            >
-              <Text style={styles.rejectLabel}>Reject</Text>
-            </Pressable>
-          </View>
-          {!suggestion.requires_input && !editing ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setDraft(suggestion.proposed_text || suggestion.original_text || "");
-                setEditing(true);
-              }}
-              style={styles.linkBtn}
-            >
-              <Text style={styles.link}>Edit before accepting</Text>
-            </Pressable>
-          ) : null}
-        </>
-      )}
-    </View>
-  );
-}
-
 export default function JobResumeTailorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { id, focus } = useLocalSearchParams<{ id: string; focus?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -135,6 +43,8 @@ export default function JobResumeTailorScreen() {
   const [info, setInfo] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [showMuted, setShowMuted] = useState(false);
   const inFlight = useRef(false);
 
   const load = useCallback(async () => {
@@ -168,6 +78,7 @@ export default function JobResumeTailorScreen() {
     inFlight.current = true;
     setBusyId(suggestionId);
     setError(null);
+    setSaveState("saving");
     try {
       const data = await decideTailorSuggestion(
         id,
@@ -177,12 +88,40 @@ export default function JobResumeTailorScreen() {
         edited,
       );
       setVersion(data);
+      setSaveState("saved");
       setInfo(
         decision === "reject"
           ? "Rejected — this version and your master resume stay unchanged for that suggestion."
           : "Saved on this job-specific version only. Master resume unchanged.",
       );
     } catch (e) {
+      setSaveState("failed");
+      setError(userFacingTailorError(e));
+    } finally {
+      setBusyId(null);
+      inFlight.current = false;
+    }
+  };
+
+  const onMute = async (suggestionId: string, mute: boolean) => {
+    if (!id || !version || inFlight.current) return;
+    inFlight.current = true;
+    setBusyId(suggestionId);
+    setError(null);
+    setSaveState("saving");
+    try {
+      const data = mute
+        ? await muteTailorSuggestion(id, version.version_id, suggestionId)
+        : await unmuteTailorSuggestion(id, version.version_id, suggestionId);
+      setVersion(data);
+      setSaveState("saved");
+      setInfo(
+        mute
+          ? "Muted — hidden from this list only. Nothing on your resume changed."
+          : "Showing that suggestion again.",
+      );
+    } catch (e) {
+      setSaveState("failed");
       setError(userFacingTailorError(e));
     } finally {
       setBusyId(null);
@@ -221,8 +160,23 @@ export default function JobResumeTailorScreen() {
     }
   };
 
-  const pending = (version?.suggestions || []).filter((s) => s.status === "pending");
-  const decided = (version?.suggestions || []).filter((s) => s.status !== "pending");
+  const allSuggestions: TailorSuggestion[] = version?.suggestions || [];
+  const focusKey = (focus ?? "").trim();
+  const pending = (
+    version?.pending_suggestions ??
+    allSuggestions.filter((s) => s.status === "pending" && !s.muted)
+  )
+    .slice()
+    .sort((a, b) => {
+      if (!focusKey) return 0;
+      const fa = a.requirement_id === focusKey ? 0 : 1;
+      const fb = b.requirement_id === focusKey ? 0 : 1;
+      return fa - fb;
+    });
+  const mutedList =
+    version?.muted_suggestions ??
+    allSuggestions.filter((s) => s.status === "pending" && s.muted);
+  const decided = allSuggestions.filter((s) => s.status !== "pending");
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
@@ -247,10 +201,13 @@ export default function JobResumeTailorScreen() {
       ) : null}
 
       {!loading && error && !version ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t build your tailored draft"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+        />
       ) : null}
 
       {!loading && version ? (
@@ -267,10 +224,27 @@ export default function JobResumeTailorScreen() {
               <Text style={styles.muted}>
                 Engine {version.tailoring_engine_version || "tailor-1.0.0"} ·{" "}
                 {pending.length} pending · {decided.length} decided
+                {mutedList.length ? ` · ${mutedList.length} muted` : ""}
               </Text>
+              {saveState !== "idle" ? (
+                <Text
+                  style={saveState === "failed" ? styles.error : styles.info}
+                  accessibilityLiveRegion="polite"
+                >
+                  {saveState === "saving"
+                    ? "Saving to this version…"
+                    : saveState === "saved"
+                      ? "Saved to this version"
+                      : "Couldn’t save — try again"}
+                </Text>
+              ) : null}
             </View>
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
             {info ? <Text style={styles.info}>{info}</Text> : null}
 
             <Text style={styles.sectionTitle}>Suggestions</Text>
@@ -285,8 +259,35 @@ export default function JobResumeTailorScreen() {
                 suggestion={s}
                 busy={busyId === s.suggestion_id}
                 onDecide={(d, edited) => void onDecide(s.suggestion_id, d, edited)}
+                onMute={() => void onMute(s.suggestion_id, true)}
               />
             ))}
+
+            {mutedList.length > 0 ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showMuted }}
+                  onPress={() => setShowMuted((v) => !v)}
+                  style={styles.linkBtn}
+                >
+                  <Text style={styles.link}>
+                    {showMuted ? "Hide" : "Show"} muted suggestions ({mutedList.length})
+                  </Text>
+                </Pressable>
+                {showMuted
+                  ? mutedList.map((s) => (
+                      <SuggestionCard
+                        key={s.suggestion_id}
+                        suggestion={s}
+                        busy={busyId === s.suggestion_id}
+                        onDecide={(d, edited) => void onDecide(s.suggestion_id, d, edited)}
+                        onUnmute={() => void onMute(s.suggestion_id, false)}
+                      />
+                    ))
+                  : null}
+              </>
+            ) : null}
 
             {decided.length > 0 ? (
               <>
@@ -352,7 +353,8 @@ export default function JobResumeTailorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",

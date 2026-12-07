@@ -2,6 +2,8 @@ import { create } from "zustand";
 
 export type ResumePath = "upload" | "template" | null;
 
+export type OnboardingAuthMode = "create" | "signin";
+
 type ChipField =
   | "roles"
   | "locations"
@@ -25,6 +27,8 @@ type OnboardingState = {
   first: string;
   last: string;
   email: string;
+  password: string;
+  authMode: OnboardingAuthMode;
   country: string;
   phone: string;
   consents: boolean;
@@ -50,6 +54,8 @@ type OnboardingState = {
   setFirst: (first: string) => void;
   setLast: (last: string) => void;
   setEmail: (email: string) => void;
+  setPassword: (password: string) => void;
+  setAuthMode: (authMode: OnboardingAuthMode) => void;
   setCountry: (country: string) => void;
   setPhone: (phone: string) => void;
   setConsents: (consents: boolean) => void;
@@ -68,6 +74,8 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
   first: "",
   last: "",
   email: "",
+  password: "",
+  authMode: "create",
   country: "",
   phone: "",
   consents: false,
@@ -93,6 +101,8 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
   setFirst: (first) => set({ first }),
   setLast: (last) => set({ last }),
   setEmail: (email) => set({ email }),
+  setPassword: (password) => set({ password }),
+  setAuthMode: (authMode) => set({ authMode }),
   setCountry: (country) => set({ country }),
   setPhone: (phone) => set({ phone }),
   setConsents: (consents) => set({ consents }),

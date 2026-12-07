@@ -1,8 +1,7 @@
 import type { FitFactor } from "@/lib/jobs/fitPreview";
 import { DURATION, easeStandard } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
-import { colors } from "@hireasian/tokens";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -10,6 +9,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 
 function FactorRow({
   factor,
@@ -20,6 +20,8 @@ function FactorRow({
   index: number;
   reduceMotion: boolean;
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const progress = useSharedValue(reduceMotion ? factor.pct / 100 : 0);
 
   useEffect(() => {
@@ -57,6 +59,8 @@ function FactorRow({
 }
 
 export function FitBars({ factors }: { factors: FitFactor[] }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const reduceMotion = useReducedMotion();
   return (
     <View style={styles.wrap}>
@@ -67,7 +71,8 @@ export function FitBars({ factors }: { factors: FitFactor[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   wrap: { gap: 16 },
   row: { gap: 6 },
   rowHead: { flexDirection: "row", justifyContent: "space-between" },

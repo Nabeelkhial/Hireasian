@@ -1,0 +1,627 @@
+{
+  "corpus_version": "parser-generalization-2026.12",
+  "cases": 11,
+  "passed": 11,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "macro_averages": {
+    "role_recall": 1.0,
+    "role_precision_proxy": 1.0,
+    "bullet_recall": 1.0,
+    "bullet_precision_proxy": 1.0,
+    "education_hit_rate": 1.0,
+    "cert_hit_rate": 1.0
+  },
+  "duplicate_roles_total": 0,
+  "fabrication_cases": [],
+  "failed_ids": [],
+  "results": [
+    {
+      "id": "01_graduate_sofia",
+      "persona": "graduate",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 3,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 7,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 59,
+        "achievement_specificity": 6.5,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Product Operations Intern \u2014 Island Cart (Manila) \u00b7 Jan 2024 \u2013 Jun 2024",
+        "Campus Ambassador \u2014 Local fintech meetup \u00b7 2023"
+      ],
+      "sample_bullets": [
+        "Supported catalog ops and merchant onboarding checklists",
+        "Built simple SQL queries for weekly ops metrics",
+        "Organized two student events (logistics only; no hiring decisions)"
+      ]
+    },
+    {
+      "id": "02_senior_mei_lin",
+      "persona": "senior_management",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 6,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 9,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 68,
+        "achievement_specificity": 15.0,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Senior Product Manager, Payments \u2014 Kopi Pay (Singapore) \u00b7 2019 \u2013 Present",
+        "Product Manager \u2014 Horizon Bank Digital (Singapore) \u00b7 2016 \u2013 2019"
+      ],
+      "sample_bullets": [
+        "Owned merchant checkout and payouts for Singapore and Malaysia",
+        "Shipped card + QR rails with an 8-engineer squad and one designer",
+        "Partnered with risk and compliance on KYC friction experiments"
+      ]
+    },
+    {
+      "id": "03_technical_arjun",
+      "persona": "technical",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 4,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 7,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 64,
+        "achievement_specificity": 11.5,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Software Engineer \u2014 Nimbus Ledger (Bengaluru) \u00b7 2021 \u2013 Present",
+        "Backend Engineer \u2014 Coral Analytics (Bengaluru) \u00b7 2019 \u2013 2021"
+      ],
+      "sample_bullets": [
+        "Built payment reconciliation APIs in Python",
+        "Reduced nightly batch failures with better idempotency keys",
+        "Maintained customer-facing REST services"
+      ]
+    },
+    {
+      "id": "04_designer_yuki",
+      "persona": "designer",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 3,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 5,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 62,
+        "achievement_specificity": 9.0,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Product Designer \u2014 Lumen Health (Tokyo) \u00b7 2022 \u2013 Present",
+        "UI Designer \u2014 Studio North (Tokyo) \u00b7 2020 \u2013 2022"
+      ],
+      "sample_bullets": [
+        "Designed clinician and patient mobile flows in Figma",
+        "Partnered with PMs on roadmap prioritization workshops",
+        "Shipped marketing and in-app design systems"
+      ]
+    },
+    {
+      "id": "05_marketing_aisha",
+      "persona": "marketing",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 3,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 7,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 62,
+        "achievement_specificity": 9.0,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Growth Marketing Lead \u2014 Palm Wallet (Dubai) \u00b7 2021 \u2013 Present",
+        "Marketing Manager \u2014 Crescent Bank (Karachi / Dubai) \u00b7 2018 \u2013 2021"
+      ],
+      "sample_bullets": [
+        "Ran acquisition and lifecycle campaigns for retail payments app",
+        "Owned A/B testing roadmap with product",
+        "Launched card campaigns in Pakistan and UAE corridors"
+      ]
+    },
+    {
+      "id": "06_dense_tpm_pdf_layout",
+      "persona": "dense_pdf_layout",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 5,
+        "bullets": 12,
+        "degrees": 1,
+        "certs": 1,
+        "skills": 15,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 68,
+        "achievement_specificity": 15.0,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 4
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Senior Product Manager \u2014 Example Secure (Islamabad) \u00b7 Dec 2025 \u2013 Present",
+        "Product Manager, Sonic AI Engine \u2014 Example AI (Pakistan) \u00b7 Sep 2024 \u2013 Dec 2025",
+        "Product Manager, Digital Products \u2014 Example Labs / Protocol (Pakistan) \u00b7 Jun 2022 \u2013 Dec 2025",
+        "Founder & Product Manager \u2014 Example Studio (Pakistan) \u00b7 Oct 2021 \u2013 Jun 2022",
+        "Software Developer \u2014 Independent \u00b7 Mar 2019 \u2013 Sep 2021"
+      ],
+      "sample_bullets": [
+        "Secure collaboration platform for governments and enterprises requiring strict access and signing co",
+        "Took an internal research security engine and shaped it into a production-ready product, winning the",
+        "Lead product delivery for a 15-person distributed team (including remote and external contributors),"
+      ]
+    },
+    {
+      "id": "07_concurrent_roles",
+      "persona": "concurrent_positions",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 3,
+        "bullets": 4,
+        "degrees": 2,
+        "certs": 1,
+        "skills": 7,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 58,
+        "achievement_specificity": 10.2,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Staff Backend Engineer \u2014 CloudNorth (Remote) \u00b7 Jan 2024 \u2013 Present",
+        "Staff Engineer (Fractional) \u2014 Harbor Advisory \u00b7 Jan 2024 \u2013 Present",
+        "Senior Software Engineer \u2014 CloudNorth \u00b7 Mar 2021 \u2013 Dec 2023"
+      ],
+      "sample_bullets": [
+        "Lead platform APIs for billing and entitlements across three product lines.",
+        "Shipped rate-limit middleware used by 12 services.",
+        "Advise two Series A teams on API design and on-call practices one day per week."
+      ]
+    },
+    {
+      "id": "08_two_column_markers",
+      "persona": "two_column_pdf",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 5,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 1,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 53,
+        "achievement_specificity": 10.2,
+        "date_chronology_consistency": 5.0,
+        "overlapping_employment_pairs": 0
+      },
+      "layout_limitations": [
+        "multi_column_or_table_markers_detected"
+      ],
+      "sample_roles": [
+        "Product Designer \u2014 Nova Health \u00b7 Jun 2022 \u2013 Present",
+        "UX Designer \u2014 Bright Clinic \u00b7 Aug 2019 \u2013 May 2022"
+      ],
+      "sample_bullets": [
+        "Designed clinician dashboard flows in Figma",
+        "Ran 12 user interviews for medication reminders",
+        "Partnered with engineers on component library tokens"
+      ]
+    },
+    {
+      "id": "09_docx_plain_paragraphs",
+      "persona": "docx_plain",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 3,
+        "degrees": 1,
+        "certs": 1,
+        "skills": 3,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 58,
+        "achievement_specificity": 9.0,
+        "date_chronology_consistency": 5.0,
+        "overlapping_employment_pairs": 0
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Technical Program Manager \u2014 Falcon Mobility Dubai \u00b7 Jan 2023 - Present",
+        "Product Operations Lead \u2014 Falcon Mobility Dubai \u00b7 Jun 2020 - Dec 2022"
+      ],
+      "sample_bullets": [
+        "Coordinated cross-team launches for rider growth experiments.",
+        "Owned program risk logs and weekly exec updates.",
+        "Built ops playbooks for city launches across GCC markets."
+      ]
+    },
+    {
+      "id": "10_missing_bullets",
+      "persona": "missing_bullets",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 0,
+        "degrees": 1,
+        "certs": 0,
+        "skills": 4,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 48,
+        "achievement_specificity": 0.0,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Engineering Manager \u2014 Sakura Soft (Tokyo) \u00b7 2018 \u2013 Present",
+        "Software Engineer \u2014 Sakura Soft (Tokyo) \u00b7 2015 \u2013 2018"
+      ],
+      "sample_bullets": []
+    },
+    {
+      "id": "11_unusual_section_names",
+      "persona": "unusual_sections",
+      "passed": true,
+      "checks": {
+        "role_recall_complete": true,
+        "bullet_recall_complete": true,
+        "degree_complete": true,
+        "cert_complete": true,
+        "bullet_count_ok": true,
+        "role_count_ok": true,
+        "no_fabrication": true,
+        "overlap_ok": true,
+        "layout_ok": true
+      },
+      "counts": {
+        "roles": 2,
+        "bullets": 3,
+        "degrees": 1,
+        "certs": 1,
+        "skills": 5,
+        "duplicate_roles": 0
+      },
+      "metrics": {
+        "role_recall": 1.0,
+        "role_precision_proxy": 1.0,
+        "bullet_recall": 1.0,
+        "bullet_precision_proxy": 1.0,
+        "education_hit_rate": 1.0,
+        "cert_hit_rate": 1.0
+      },
+      "misses": {
+        "roles": [],
+        "bullets": [],
+        "degrees": [],
+        "certs": [],
+        "fabricated": []
+      },
+      "quality": {
+        "score": 58,
+        "achievement_specificity": 5.2,
+        "date_chronology_consistency": 4.0,
+        "overlapping_employment_pairs": 1
+      },
+      "layout_limitations": [],
+      "sample_roles": [
+        "Growth Marketing Lead \u2014 PayWave Africa \u00b7 Mar 2022 \u2013 Present",
+        "Performance Marketer \u2014 BrightPay \u00b7 2019 \u2013 2022"
+      ],
+      "sample_bullets": [
+        "Grew monthly active payers with lifecycle email experiments",
+        "Skills used: Mixpanel, SQL, Copywriting",
+        "Managed paid acquisition budgets under $40K/month"
+      ]
+    }
+  ]
+}

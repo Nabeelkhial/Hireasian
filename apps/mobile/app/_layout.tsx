@@ -80,6 +80,9 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
+        <Stack.Screen name="reset-password" options={{ headerShown: false }} />
         <Stack.Screen name="employer-web" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding/[step]" options={{ headerShown: false }} />
         <Stack.Screen name="resume/index" options={{ headerShown: false }} />
@@ -107,6 +110,15 @@ export default function RootLayout() {
         />
         <Stack.Screen name="paywall" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="purchased" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen
+          name="payment-failed"
+          options={{ headerShown: false, presentation: "modal" }}
+        />
+        <Stack.Screen name="career/mock-interview" options={{ headerShown: false }} />
+        <Stack.Screen name="autonomous-apply/index" options={{ headerShown: false }} />
+        <Stack.Screen name="autonomous-apply/consent" options={{ headerShown: false }} />
+        <Stack.Screen name="autonomous-apply/queue" options={{ headerShown: false }} />
+        <Stack.Screen name="autonomous-apply/campaigns" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="session-expired" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />

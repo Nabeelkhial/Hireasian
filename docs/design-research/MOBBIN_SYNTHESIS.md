@@ -320,6 +320,70 @@
 
 ---
 
+
+
+---
+
+## Match / RI / Tailoring upgrade refresh (2026-12-03)
+
+**task_intent:** HireAsian match RI tailor upgrade beat Rezi with Mobbin patterns  
+**output_destination:** `doc`  
+**Mobbin MCP:** connected (`plugin-mobbin-mobbin` ready)
+
+### Catalog notes (honest)
+
+| Requested app | Result |
+| --- | --- |
+| Whoop | Name filter did not return WHOOP screens; used **Oura** + **Tempo** + **Fitbit** readiness score flows as factor-breakdown substitutes |
+| Grammarly | Name filter returned sports apps; used **Craft** block/drawer editing + **Dropbox/Nextdoor** action sheets as suggestion-card / edit-sheet substitutes |
+| Perplexity | Name filter missed; used **Target Q&A “Brand expert”** badge + Oura contributor rows as cited-evidence / verified-label patterns |
+| Notion | Name filter missed; used **Craft** mobile block selection + formatting drawer |
+| Linear | **Hit** — Linear Mobile dark issue detail |
+| Revolut | Prior synthesis already has Revolut; this pass used additional dark action sheets (Letterboxd / Character AI / Unfold) |
+
+No fabricated Mobbin URLs — links below are MCP returns.
+
+### A — Match & score breakdown
+
+| Source | Link | Craft takeaway for HireAsian |
+| --- | --- | --- |
+| Oura — Readiness flow | [flow](https://mobbin.com/flows/cd0b2e3e-e462-4d9d-ba87-f0c214fe47ca) | Large score + qualitative label (OPTIMAL/FAIR) + **contributor rows** with progress bars + chevron drill-down |
+| Oura — contributor screen | [screen](https://mobbin.com/screens/121db3f0-43f9-4642-830e-d82d26190ba9) | Factor list is the product; each factor tappable |
+| Tempo — Readiness 100 | [flow](https://mobbin.com/flows/a9efa80d-2426-4edb-adf2-68f9b5e01500) | Hero ring/circle score + short narrative + evidence card below |
+| Fitbit — Daily readiness empty | [flow](https://mobbin.com/flows/2878d7b3-a811-4d1b-89c8-c8f121241ad9) | Calm empty: “No score” + how to unlock + About section (maps to match retry / honesty caption) |
+
+**HireAsian lock:** ScoreRing + caption *“Role alignment score — not a hiring guarantee”*; 3-pillar cards (matched / missing / alignment); missing skills tappable → JSRI.
+
+### B — Inline editing & diffs
+
+| Source | Link | Craft takeaway |
+| --- | --- | --- |
+| Craft — block format drawer | [screen](https://mobbin.com/screens/249eac50-7565-4c6a-81d8-4c9cabf20e68) | Select block → bottom drawer for actions; never overwrite without selection |
+| Dropbox — comment action sheet | [screen](https://mobbin.com/screens/6e634f22-a53f-4071-ae37-b7f5fcc00487) | Edit / Copy / Delete hierarchy; Cancel separate |
+| Nextdoor — Edit sheet with subcopy | [screen](https://mobbin.com/screens/4c338342-1ca9-4357-8a4a-290fa1b8e1ce) | Primary label + grey sub-caption per action (Accept / Mute Rule / Edit) |
+| Bumble — prompt picker | [screen](https://mobbin.com/screens/5d8fb2ee-78ca-4be4-9274-a8910a8b2feb) | Grounded metric chips as selectable cards before rewrite |
+
+**HireAsian lock:** Diff cards (strikethrough delete + emerald insert); Accept / Edit / Mute with 44pt targets; metric prompt chip before fabricating impact.
+
+### C — Dark-mode detail sheets
+
+| Source | Link | Craft takeaway |
+| --- | --- | --- |
+| Linear Mobile — issue detail dark | [screen](https://mobbin.com/screens/b64a923b-dad7-457f-aaa6-0fb31dc826c9) | Near-black paper; grey comment cards; pill metadata; sticky comment bar |
+| Jira Cloud — issue sheet dark | [screen](https://mobbin.com/screens/daaeadf5-1df8-4724-a96f-1a10d374600a) | Nested Details card; muted empty values; sticky comment field |
+| Letterboxd — dark action sheet | [screen](https://mobbin.com/screens/37087a18-579f-4cd2-a59d-ba047d1bcc81) | Grouped actions + separate Done |
+| Character AI — dark message sheet | [screen](https://mobbin.com/screens/89a11d18-6026-4f4c-bc77-f307e530b6b4) | Grabber + icon rows + Close |
+
+**HireAsian lock:** All upgraded routes use `useThemeColors()`; sheets/surfaces use `theme.surface` / `theme.paper`, never hard-coded `#fff`.
+
+### Evidence citation pattern (Perplexity substitute)
+
+| Source | Link | Takeaway |
+| --- | --- | --- |
+| Target Q&A Brand expert | [screen](https://mobbin.com/screens/ab9ac914-bc7d-4f5d-8a03-1164fb04b624) | Verified badge on authoritative answers — map to “Verified resume fact” vs amber “Unverified / missing” |
+
+---
+
 ## Phase progression
 
 | Phase | Status |
@@ -341,3 +405,43 @@
 - Some named-app queries returned adjacent apps; this doc **labels substitutions** instead of inventing Wellfound/Ashby URLs.
 - No codebase implementation started until this Mobbin gate passed (per prompt).
 - Employer Mobbin patterns apply to **web employer** only for Expo scope.
+
+---
+
+## Addendum — Dark mode / motion / edge UX (2026-12-03)
+
+**task_intent:** HireAsian candidate dark mode motion edge UX completion with Mobbin patterns  
+**output_destination:** `code`  
+**Mobbin MCP:** connected
+
+### A — Notification inbox density & preferences
+
+| Source | Link | Craft takeaway |
+| --- | --- | --- |
+| Linear Mobile — inbox / settings cluster | [screen](https://mobbin.com/screens/0248e978-f201-4ecc-b2aa-19ff8c38e2e5) | Dense list rows; unread affordance without clutter; calm empty |
+| Slack — Updating notifications setting | [flow](https://mobbin.com/flows/a2cfe663-2e1d-471d-93f5-5ae5487f33a4) | Toggle rows + caption that in-app alerts work while OS push is separate |
+| Slack — Notifications prefs | [flow](https://mobbin.com/flows/0374b54d-c76e-498e-840b-39d18ed770e0) | Grouped toggles; “Show in-app notifications” + footer honesty |
+
+**HireAsian lock:** Themed inbox + `DataState` empty/error; prefs screen honest that remote push may still be rolling out; no fake OS permission if `expo-notifications` absent.
+
+### B — Paywall plan toggle, restore & payment-failed recovery
+
+| Source | Link | Craft takeaway |
+| --- | --- | --- |
+| Duolingo — Super / plan screens | [screen](https://mobbin.com/screens/39723f6b-997d-43c4-a0af-55fa1fddd6b6) | Plan cards with clear selected state; monthly/annual toggle |
+| Revolut — blocked / failed subscription | [screen](https://mobbin.com/screens/198e044e-1ad1-4675-9f6e-178ca87fc7ea) | Calm failure copy + primary retry + secondary cancel/exit |
+| Stripe Dashboard — payment link / plan review | [screen](https://mobbin.com/screens/ff2cd176-01dc-4ab7-8852-5972293d3d04) | Clear review card + sticky CTA; toggles with honest subcopy |
+| Revolut — inactive + Get help | [screen](https://mobbin.com/screens/e16d5ce6-e005-45e0-8a89-64339fe2f1e3) | Status card + support link; never invent store success |
+
+**HireAsian lock:** `payment-failed` route with Retry → paywall + Continue free → tabs; Restore/Cancel/Expire copy gated by `storeBillingEnabled()`; purchased uses animated check + capability summary.
+
+### C — Saved lists & application pipeline trackers
+
+| Source | Link | Craft takeaway |
+| --- | --- | --- |
+| Airbnb — Wishlists / saved | [screen](https://mobbin.com/screens/f9336244-41b4-46c3-80bc-a3749c31aa4f) | Empty CTA to explore; filter chips; remove with undo affordance |
+| Linear — Issues pipeline / view options | [screen](https://mobbin.com/screens/fea8a7b6-2b61-4b0b-a13d-2d2b7a610d63) | Segmented Overview/Updates/Issues + status columns; sliding indicator |
+| Linear — status pills on issue | [screen](https://mobbin.com/screens/ed788cb0-3715-4383-9cbd-783d2a55bdf8) | Timeline pills + activity empty without inventing events |
+
+**HireAsian lock:** Applications List↔Pipeline segmented switcher (`SPRING_SNAP`); Saved Interested/Priority filters + Undo toast; application detail interview empty + status pills + haptic on confirm.
+

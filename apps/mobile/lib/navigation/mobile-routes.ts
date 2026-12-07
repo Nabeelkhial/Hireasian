@@ -5,6 +5,9 @@
 export const CANDIDATE_MOBILE_ROUTES = [
   "index",
   "welcome",
+  "sign-in",
+  "forgot-password",
+  "reset-password",
   "onboarding/[step]",
   "(tabs)",
   "(tabs)/index",
@@ -39,6 +42,8 @@ export const CANDIDATE_MOBILE_ROUTES = [
   "autonomous-apply/queue",
   "autonomous-apply/campaigns",
   "paywall",
+  "purchased",
+  "payment-failed",
   "settings",
   "session-expired",
   "notifications",

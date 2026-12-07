@@ -1,0 +1,25 @@
+# Riley Okonkwo
+Lagos · riley.okonkwo@example.com · +234 800 000 0000
+
+## About me
+Growth-minded marketer who has run paid and lifecycle programs for African fintech apps.
+
+## Work History
+Growth Marketing Lead — PayWave Africa
+Mar 2022 – Present
+- Grew monthly active payers with lifecycle email experiments
+- Skills used: Mixpanel, SQL, Copywriting
+
+Performance Marketer — BrightPay
+2019 – 2022
+- Managed paid acquisition budgets under $40K/month
+
+## What I've Built
+Side project: open budgeting Notion template used by 200+ students (personal project, not employment).
+
+## Credentials
+B.Sc. Mass Communication — University of Lagos · 2019
+Google Analytics Certification · 2021
+
+## Toolkit
+Mixpanel · SQL · Notion · Figma (basic)

@@ -10,8 +10,20 @@
 | Need | Backend | UI note |
 | --- | --- | --- |
 | Candidate login / me / delete / export | `auth.py` | Mobile + web candidates |
+| Password reset request / confirm | `POST /auth/password-reset/*` | Mobile `forgot-password` + `reset-password`; token only in email when delivery works |
 | Employer JWT | `employer.py` + JWT `typ` gate | **Web only** — Expo never stores employer JWT; `/employer-web` opens browser |
 | Ops auth | `admin_ops` / ops deps | Web `/ops` |
+
+### Transactional email (password reset & verification)
+
+HireAsian sends security mail through **Resend** (`app.modules.email.service`). Without configuration, APIs still succeed but `email_delivery.status` is **`blocked`** — the mobile UI must not promise inbox delivery.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Yes for live send | Resend API key; empty → blocked delivery |
+| `RESEND_FROM` | No | From address; default `HireAsian <noreply@hireasian.app>` |
+
+See also [EMAIL_INTEGRATION.md](./EMAIL_INTEGRATION.md). Legacy SMTP env vars are **not** used by the API; use Resend for reset and verification email.
 
 ---
 

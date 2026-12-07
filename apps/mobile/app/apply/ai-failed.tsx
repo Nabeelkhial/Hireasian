@@ -1,9 +1,13 @@
-import { colors, radius, space } from "@hireasian/tokens";
+import { useMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AiFailedScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -35,7 +39,8 @@ export default function AiFailedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.paper,

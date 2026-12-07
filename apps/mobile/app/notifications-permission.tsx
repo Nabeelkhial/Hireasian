@@ -1,83 +1,250 @@
+import { BrandLoader } from "@/components/brand/BrandLoader";
+import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { capture } from "@/lib/analytics";
-import { colors, radius, space } from "@hireasian/tokens";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { apiGet, apiPut } from "@/lib/api";
+import {
+  inAppAlertsCopy,
+  normalizePrefs,
+  pushStatusLabel,
+  type NotificationPrefKey,
+  type NotificationPrefs,
+} from "@/lib/notifications/permissionHonesty";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const PREF_KEY = "hireasian.notif.allowed.v1";
-
+/**
+ * Notification Preferences & In-App Alerts Setup.
+ * Honest by design: in-app alerts are live; remote (OS) push is not wired in this build,
+ * so this screen never asks for or claims OS notification permission.
+ */
 export default function NotificationsPermissionScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const copy = inAppAlertsCopy();
+
+  const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState<NotificationPrefKey | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setSaveError(null);
+    try {
+      const res = await apiGet<{ data: Partial<NotificationPrefs> }>(
+        "/api/v1/notifications/preferences",
+      );
+      setPrefs(normalizePrefs(res.data));
+    } catch (e) {
+      setPrefs(null);
+      setError(e instanceof Error ? e.message : "Could not load your preferences");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const toggle = async (key: NotificationPrefKey, next: boolean) => {
+    if (!prefs || saving) return;
+    const previous = prefs;
+    const body = { ...prefs, [key]: next };
+    setPrefs(body);
+    setSaving(key);
+    setSaveError(null);
+    try {
+      await apiPut("/api/v1/notifications/preferences", body);
+      capture("notification_pref_updated", { key, enabled: next });
+    } catch (e) {
+      setPrefs(previous);
+      setSaveError(e instanceof Error ? e.message : "Couldn’t save that preference. Try again.");
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const rows: Array<{ key: NotificationPrefKey; title: string; body: string }> = [
+    {
+      key: "in_app_enabled",
+      title: "In-app alerts",
+      body: "Matches, replies and reminders in your HireAsian inbox. Active in this build.",
+    },
+    {
+      key: "email_enabled",
+      title: "Email updates",
+      body: copy.emailNote,
+    },
+    {
+      key: "push_enabled",
+      title: "Push notifications",
+      body: `${copy.pushNote} ${pushStatusLabel(prefs)}.`,
+    },
+  ];
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
-      <Text style={styles.title}>Stay on top of matches</Text>
-      <Text style={styles.body}>
-        We’ll ask the OS for notification permission only after you allow it here. Matches, replies,
-        and application reminders — never spam. Expo Push tokens wire before store launch.
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          void (async () => {
-            await AsyncStorage.setItem(PREF_KEY, "1");
-            capture("notif_permission_accepted", {});
-            router.replace("/notifications");
-          })();
-        }}
-        style={styles.primary}
-      >
-        <Text style={styles.primaryText}>Allow notifications</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          void (async () => {
-            await AsyncStorage.setItem(PREF_KEY, "0");
-            capture("notif_permission_declined", {});
-            router.replace("/notifications");
-          })();
-        }}
-        style={styles.secondary}
-      >
-        <Text style={styles.secondaryText}>Not now</Text>
-      </Pressable>
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          style={styles.backBtn}
+        >
+          <Text style={styles.backMark}>‹</Text>
+        </Pressable>
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Notification preferences
+        </Text>
+        <View style={{ width: 44 }} />
+      </View>
+
+      {loading ? (
+        <BrandLoader variant="inline" label="Loading preferences…" style={{ marginTop: 16 }} />
+      ) : null}
+
+      {!loading && error ? (
+        <DataState
+          kind="error"
+          title="Couldn’t load preferences"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Back to inbox"
+          onSecondary={() => router.replace("/notifications")}
+        />
+      ) : null}
+
+      {!loading && !error && prefs ? (
+        <ScrollView
+          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.title}>Set up in-app alerts</Text>
+          <Text style={styles.lead}>{copy.body}</Text>
+
+          <View style={styles.notice} accessibilityRole="summary">
+            <Text style={styles.noticeTitle}>Remote push is rolling out</Text>
+            <Text style={styles.noticeBody}>
+              This build does not ask your phone for notification permission, and we won’t say push
+              is on until it is. Your choices below are saved to your account.
+            </Text>
+          </View>
+
+          {saveError ? (
+            <Text style={styles.saveError} accessibilityRole="alert">
+              {saveError}
+            </Text>
+          ) : null}
+
+          <View style={styles.card}>
+            {rows.map((r, i) => (
+              <View
+                key={r.key}
+                style={[styles.prefRow, i === rows.length - 1 && styles.prefRowLast]}
+              >
+                <View style={styles.prefText}>
+                  <Text style={styles.rowTitle}>{r.title}</Text>
+                  <Text style={styles.rowBody}>{r.body}</Text>
+                </View>
+                <Switch
+                  accessibilityLabel={r.title}
+                  value={prefs[r.key]}
+                  disabled={saving !== null}
+                  onValueChange={(v) => void toggle(r.key, v)}
+                  trackColor={{ false: colors.line, true: colors.jade }}
+                />
+              </View>
+            ))}
+          </View>
+
+          <Button label="Open inbox" onPress={() => router.replace("/notifications")} />
+        </ScrollView>
+      ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.paper,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 28,
-    color: colors.ink,
-  },
-  body: { fontSize: 15, lineHeight: 23, color: colors.muted, marginBottom: 12 },
-  primary: {
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
-  secondary: {
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: { color: colors.ink, fontWeight: "600", fontSize: 16 },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: parseInt(space.screenX, 10),
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    backBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+    headerTitle: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.ink,
+    },
+    scroll: { paddingHorizontal: parseInt(space.screenX, 10), gap: 16 },
+    title: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 28,
+      color: colors.ink,
+      letterSpacing: -0.5,
+    },
+    lead: { fontFamily: "Inter_400Regular", fontSize: 15, lineHeight: 23, color: colors.muted },
+    notice: {
+      borderRadius: 16,
+      padding: 16,
+      gap: 4,
+      backgroundColor: colors["tint-amber"],
+      flexShrink: 0,
+    },
+    noticeTitle: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors["on-tint-amber"],
+    },
+    noticeBody: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+    saveError: { fontSize: 13, color: colors.danger },
+    card: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden", flexShrink: 0 },
+    prefRow: {
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      minHeight: 64,
+      flexDirection: "row",
+      gap: 12,
+      alignItems: "center",
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    prefRowLast: { borderBottomWidth: 0 },
+    prefText: { flex: 1, gap: 2 },
+    rowTitle: {
+      fontFamily: "Inter_600SemiBold",
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.ink,
+    },
+    rowBody: { fontFamily: "Inter_400Regular", fontSize: 13, color: colors.muted, lineHeight: 18 },
+  });

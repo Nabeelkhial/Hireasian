@@ -2,17 +2,21 @@ import { BrandLoader } from "@/components/brand/BrandLoader";
 import { JobListRow } from "@/components/list/JobListRow";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
+import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { apiGet, apiPatch } from "@/lib/api";
 import {
   TRACKER_ACTIVE,
   TRACKER_GROUP_ORDER,
-  TRACKER_STATUS_DOT,
   TRACKER_STATUS_LABEL,
   TRACKER_STATUS_NOTE,
+  trackerStatusDot,
   type TrackerStatus,
 } from "@/lib/applications/tracker";
-import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { hapticLight, hapticSuccess } from "@/lib/haptics";
+import { DURATION } from "@/lib/motion/easing";
+import { useSessionGate } from "@/lib/session/hydration";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -40,10 +44,23 @@ type ApplicationListResponse = {
 
 type ViewMode = "list" | "pipeline";
 
+const VIEW_OPTIONS: readonly SegmentOption<ViewMode>[] = [
+  { key: "list", label: "List", accessibilityLabel: "List view" },
+  { key: "pipeline", label: "Pipeline", accessibilityLabel: "Pipeline view" },
+];
+
+/** Stagger index capped so long lists don't feel slow (35ms steps). */
+function stagger(i: number): number {
+  return Math.min(i, 8) * DURATION.stagger;
+}
+
 export default function ApplicationsScreen() {
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const accessToken = useSessionStore((s) => s.accessToken);
+  const gate = useSessionGate();
+  const accessToken = gate.phase === "ready" ? gate.accessToken : null;
   const [items, setItems] = useState<ApplicationItem[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error" | "signed_out">(
     "loading",
@@ -51,8 +68,13 @@ export default function ApplicationsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("list");
 
+  const gatePhase = gate.phase;
   const load = useCallback(async () => {
-    if (!accessToken) {
+    if (gatePhase === "hydrating") {
+      setStatus("loading");
+      return;
+    }
+    if (gatePhase === "signed_out" || gatePhase !== "ready") {
       setStatus("signed_out");
       setItems([]);
       return;
@@ -72,7 +94,7 @@ export default function ApplicationsScreen() {
       setError(message);
       setStatus("error");
     }
-  }, [accessToken]);
+  }, [gatePhase]);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,10 +116,10 @@ export default function ApplicationsScreen() {
     return TRACKER_GROUP_ORDER.map((st) => ({
       status: st,
       label: TRACKER_STATUS_LABEL[st],
-      dot: TRACKER_STATUS_DOT[st],
+      dot: trackerStatusDot(st, theme),
       items: items.filter((a) => a.status === st),
     })).filter((g) => g.items.length > 0);
-  }, [items]);
+  }, [items, theme]);
 
   const onRowPress = (app: ApplicationItem) => {
     if (app.status === "awaiting_approval") {
@@ -150,6 +172,7 @@ export default function ApplicationsScreen() {
         status: "applied",
         confirmed: true,
       });
+      hapticSuccess();
       await load();
     } catch (e) {
       Alert.alert(
@@ -164,6 +187,7 @@ export default function ApplicationsScreen() {
       await apiPatch(`/api/v1/applications/${applicationId}`, {
         status: "not_applied",
       });
+      hapticLight();
       await load();
     } catch (e) {
       Alert.alert(
@@ -209,84 +233,82 @@ export default function ApplicationsScreen() {
         <DataState
           kind="empty"
           title="No applications yet"
-          body="When you apply, every step shows up here with proof. Autonomous submits need explicit consent first."
+          body="When you apply, every step shows up here with proof. Autonomous submits need explicit consent first. Nothing is marked Applied until you confirm."
           actionLabel="Find jobs"
           onAction={() => router.push("/(tabs)/discover")}
+          secondaryLabel="Autonomous apply audit"
+          onSecondary={() => router.push("/autonomous-apply")}
         />
       ) : null}
 
       {status === "ready" ? (
         <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open autonomous apply consent and audit"
-            onPress={() => router.push("/autonomous-apply")}
-            style={styles.auditBanner}
-          >
-            <Text style={styles.auditTitle}>Autonomous apply audit</Text>
-            <Text style={styles.auditBody}>
-              Consent, work authorisation you stated, pause/revoke — never inferred.
-            </Text>
-          </Pressable>
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statNum}>{activeCount}</Text>
-              <Text style={styles.statLabel}>Active</Text>
+          <EnterUp>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open autonomous apply consent and audit"
+              onPress={() => router.push("/autonomous-apply")}
+              style={styles.auditBanner}
+            >
+              <Text style={styles.auditTitle}>Autonomous apply audit</Text>
+              <Text style={styles.auditBody}>
+                Consent, work authorisation you stated, pause/revoke — never inferred.
+              </Text>
+            </Pressable>
+          </EnterUp>
+          <EnterUp delayMs={stagger(1)}>
+            <View style={styles.statsRow}>
+              <View style={styles.statCard}>
+                <Text style={styles.statNum}>{activeCount}</Text>
+                <Text style={styles.statLabel}>Active</Text>
+              </View>
             </View>
-          </View>
+          </EnterUp>
 
           {unconfirmed.length > 0 ? (
-            <View style={styles.nudgeBanner} accessibilityRole="summary">
-              <Text style={styles.nudgeTitle}>
-                {unconfirmed.length === 1
-                  ? "1 application needs confirmation"
-                  : `${unconfirmed.length} applications need confirmation`}
-              </Text>
-              <Text style={styles.nudgeBody}>
-                We only mark Applied after you confirm or a confirmation email arrives — never
-                automatically. Tap a row to confirm or mark not applied.
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Confirm first unconfirmed application"
-                onPress={() => onRowPress(unconfirmed[0])}
-                style={styles.nudgeCta}
-              >
-                <Text style={styles.nudgeCtaText}>Review now</Text>
-              </Pressable>
-            </View>
+            <EnterUp delayMs={stagger(2)}>
+              <View style={styles.nudgeBanner} accessibilityRole="summary">
+                <Text style={styles.nudgeTitle}>
+                  {unconfirmed.length === 1
+                    ? "1 application needs confirmation"
+                    : `${unconfirmed.length} applications need confirmation`}
+                </Text>
+                <Text style={styles.nudgeBody}>
+                  We only mark Applied after you confirm or a confirmation email arrives — never
+                  automatically. Tap a row to confirm or mark not applied.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Confirm first unconfirmed application"
+                  onPress={() => onRowPress(unconfirmed[0])}
+                  style={styles.nudgeCta}
+                >
+                  <Text style={styles.nudgeCtaText}>Review now</Text>
+                </Pressable>
+              </View>
+            </EnterUp>
           ) : null}
 
-          <View
-            style={styles.viewToggle}
-            accessibilityRole="radiogroup"
-            accessibilityLabel="View"
-          >
-            {(["list", "pipeline"] as const).map((mode) => (
-              <Pressable
-                key={mode}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: view === mode }}
-                onPress={() => setView(mode)}
-                style={[styles.viewBtn, view === mode && styles.viewBtnOn]}
-              >
-                <Text style={styles.viewBtnText}>
-                  {mode === "list" ? "List" : "Pipeline"}
-                </Text>
-              </Pressable>
-            ))}
+          <View style={styles.viewToggle}>
+            <SegmentedControl
+              options={VIEW_OPTIONS}
+              value={view}
+              onChange={setView}
+              accessibilityLabel="View"
+            />
           </View>
 
           {view === "list" ? (
             <ScrollView
+              key="list"
               contentContainerStyle={[
                 styles.scroll,
                 { paddingBottom: insets.bottom + 24 },
               ]}
               showsVerticalScrollIndicator={false}
             >
-              {groups.map((g) => (
-                <EnterUp key={g.status} style={styles.group}>
+              {groups.map((g, gi) => (
+                <EnterUp key={g.status} delayMs={stagger(gi)} style={styles.group}>
                   <View style={styles.groupHead}>
                     <View style={[styles.dot, { backgroundColor: g.dot }]} />
                     <Text style={styles.groupTitle}>
@@ -310,6 +332,7 @@ export default function ApplicationsScreen() {
             </ScrollView>
           ) : (
             <ScrollView
+              key="pipeline"
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={[
@@ -317,8 +340,8 @@ export default function ApplicationsScreen() {
                 { paddingBottom: insets.bottom + 24 },
               ]}
             >
-              {groups.map((g) => (
-                <View key={g.status} style={styles.pipeCol}>
+              {groups.map((g, gi) => (
+                <EnterUp key={g.status} delayMs={stagger(gi)} style={styles.pipeCol}>
                   <View style={styles.pipeHead}>
                     <View style={[styles.dot, { backgroundColor: g.dot }]} />
                     <Text style={styles.pipeTitle}>{g.label}</Text>
@@ -328,6 +351,7 @@ export default function ApplicationsScreen() {
                     <Pressable
                       key={app.id}
                       accessibilityRole="button"
+                      accessibilityLabel={`${app.job.title} at ${app.job.company_name}, ${TRACKER_STATUS_NOTE[app.status]}`}
                       onPress={() => onRowPress(app)}
                       style={styles.pipeCard}
                     >
@@ -338,7 +362,7 @@ export default function ApplicationsScreen() {
                       </Text>
                     </Pressable>
                   ))}
-                </View>
+                </EnterUp>
               ))}
             </ScrollView>
           )}
@@ -348,213 +372,141 @@ export default function ApplicationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    height: 56,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    justifyContent: "center",
-  },
-  title: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: -0.72,
-    color: colors.ink,
-  },
-  nudgeBanner: {
-    marginTop: 12,
-    marginHorizontal: parseInt(space.screenX, 10),
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    gap: 8,
-    flexShrink: 0,
-  },
-  nudgeTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  nudgeBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  nudgeCta: {
-    marginTop: 4,
-    minHeight: 44,
-    borderRadius: 12,
-    backgroundColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  nudgeCtaText: { color: colors.surface, fontWeight: "600", fontSize: 14 },
-  auditBanner: {
-    marginHorizontal: parseInt(space.screenX, 10),
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: parseInt(radius.input, 10),
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    gap: 4,
-    flexShrink: 0,
-  },
-  auditTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  auditBody: { fontSize: 13, lineHeight: 18, color: colors.muted },
-  statsRow: {
-    flexDirection: "row",
-    paddingHorizontal: parseInt(space.screenX, 10),
-    gap: 12,
-  },
-  statCard: {
-    flex: 1,
-    maxWidth: 120,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-  },
-  statNum: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 28,
-    fontWeight: "700",
-    color: colors.ink,
-  },
-  statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  viewToggle: {
-    marginTop: 16,
-    marginHorizontal: parseInt(space.screenX, 10),
-    flexDirection: "row",
-    padding: 4,
-    borderRadius: 14,
-    backgroundColor: colors.line,
-    gap: 4,
-  },
-  viewBtn: {
-    flex: 1,
-    height: 40,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  viewBtnOn: {
-    backgroundColor: colors.surface,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
-  viewBtnText: { fontSize: 13, fontWeight: "600", color: colors.ink },
-  scroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    gap: 24,
-  },
-  group: { gap: 8, flexShrink: 0 },
-  groupHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  groupTitle: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.96,
-    textTransform: "uppercase",
-    color: colors.muted,
-  },
-  card: {
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    overflow: "hidden",
-    flexShrink: 0,
-  },
-  pipeScroll: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    gap: 12,
-  },
-  pipeCol: {
-    width: 220,
-    padding: 12,
-    borderRadius: 16,
-    backgroundColor: colors.line,
-    gap: 8,
-    flexShrink: 0,
-  },
-  pipeHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 4,
-    paddingHorizontal: 4,
-  },
-  pipeTitle: { fontSize: 13, fontWeight: "600", color: colors.ink, flex: 1 },
-  pipeCount: { fontSize: 13, color: colors.muted },
-  pipeCard: {
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    gap: 4,
-    flexShrink: 0,
-  },
-  pipeRole: { fontSize: 14, fontWeight: "600", color: colors.ink },
-  pipeCo: { fontSize: 12, color: colors.muted },
-  pipeNote: { fontSize: 12, fontWeight: "600", color: colors["jade-dark"] },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
-  stateTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center" },
-  retry: {
-    marginTop: 8,
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    backgroundColor: colors.ink,
-    justifyContent: "center",
-  },
-  retryText: { color: colors.surface, fontWeight: "600" },
-  emptyWrap: {
-    flex: 1,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-    paddingBottom: 48,
-  },
-  emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyIconMark: { fontSize: 28, color: colors.muted },
-  emptyTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 26,
-    fontWeight: "600",
-    color: colors.ink,
-    textAlign: "center",
-  },
-  emptyBody: {
-    fontSize: parseInt(fontSize.body, 10),
-    lineHeight: 23,
-    color: colors.muted,
-    textAlign: "center",
-    maxWidth: 300,
-  },
-  cta: {
-    marginTop: 16,
-    width: "100%",
-    height: 56,
-    borderRadius: parseInt(radius.button, 10),
-    backgroundColor: colors.jade,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ctaText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
-});
+function makeStyles(theme: ThemeColors) {
+  const screenX = parseInt(space.screenX, 10);
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.paper },
+    header: {
+      height: 56,
+      paddingHorizontal: screenX,
+      justifyContent: "center",
+    },
+    title: {
+      fontFamily: "SpaceGrotesk_700Bold",
+      fontSize: 24,
+      fontWeight: "700",
+      letterSpacing: -0.72,
+      color: theme.ink,
+    },
+    nudgeBanner: {
+      marginTop: 12,
+      marginHorizontal: screenX,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.danger,
+      gap: 8,
+      flexShrink: 0,
+    },
+    nudgeTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
+    nudgeBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    nudgeCta: {
+      marginTop: 4,
+      minHeight: 44,
+      borderRadius: 12,
+      backgroundColor: theme.jade,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    nudgeCtaText: { color: theme.paper, fontWeight: "600", fontSize: 14 },
+    auditBanner: {
+      marginHorizontal: screenX,
+      marginBottom: 12,
+      padding: 14,
+      minHeight: 44,
+      borderRadius: parseInt(radius.input, 10),
+      borderWidth: 1,
+      borderColor: theme.line,
+      backgroundColor: theme.surface,
+      gap: 4,
+      flexShrink: 0,
+    },
+    auditTitle: {
+      fontFamily: "SpaceGrotesk_600SemiBold",
+      fontSize: 15,
+      fontWeight: "600",
+      color: theme.ink,
+    },
+    auditBody: { fontSize: 13, lineHeight: 18, color: theme.muted },
+    statsRow: {
+      flexDirection: "row",
+      paddingHorizontal: screenX,
+      gap: 12,
+    },
+    statCard: {
+      flex: 1,
+      maxWidth: 120,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: theme.surface,
+    },
+    statNum: {
+      fontFamily: "SpaceGrotesk_700Bold",
+      fontSize: 28,
+      fontWeight: "700",
+      color: theme.ink,
+    },
+    statLabel: { fontSize: 12, color: theme.muted, marginTop: 2 },
+    viewToggle: {
+      marginTop: 16,
+      marginHorizontal: screenX,
+      flexShrink: 0,
+    },
+    scroll: {
+      paddingHorizontal: screenX,
+      paddingTop: 16,
+      gap: 24,
+    },
+    group: { gap: 8, flexShrink: 0 },
+    groupHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    dot: { width: 8, height: 8, borderRadius: 4 },
+    groupTitle: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.96,
+      textTransform: "uppercase",
+      color: theme.muted,
+    },
+    card: {
+      borderRadius: 16,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+      flexShrink: 0,
+    },
+    pipeScroll: {
+      paddingHorizontal: screenX,
+      paddingTop: 16,
+      gap: 12,
+    },
+    pipeCol: {
+      width: 220,
+      padding: 12,
+      borderRadius: 16,
+      backgroundColor: theme.line,
+      gap: 8,
+      flexShrink: 0,
+      alignSelf: "flex-start",
+    },
+    pipeHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 4,
+      paddingHorizontal: 4,
+    },
+    pipeTitle: { fontSize: 13, fontWeight: "600", color: theme.ink, flex: 1 },
+    pipeCount: { fontSize: 13, color: theme.muted },
+    pipeCard: {
+      padding: 12,
+      minHeight: 44,
+      borderRadius: 12,
+      backgroundColor: theme.surface,
+      gap: 4,
+      flexShrink: 0,
+    },
+    pipeRole: { fontSize: 14, fontWeight: "600", color: theme.ink },
+    pipeCo: { fontSize: 12, color: theme.muted },
+    pipeNote: { fontSize: 12, fontWeight: "600", color: theme.jade },
+  });
+}

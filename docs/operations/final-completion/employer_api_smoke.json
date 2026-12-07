@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "name": "employer_register",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "org_id": "17a742b5-d22a-43f0-9f1d-44442dc80e47"
+      }
+    },
+    {
+      "name": "employer_login",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "employer_me",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "employer_dashboard",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "employer_jobs_list",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "employer_job_create",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "job_id": "b4dc9a9d-7020-40e4-8f44-99e2fb4f4613"
+      }
+    },
+    {
+      "name": "employer_idor_blocked",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "employer_cannot_self_verify",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    }
+  ],
+  "passed": true
+}

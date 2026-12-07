@@ -1,8 +1,9 @@
 import { LogoMark } from "@/components/brand/LogoMark";
 import { easeOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
-import { colors, fontSize } from "@hireasian/tokens";
-import { useEffect } from "react";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize } from "@hireasian/tokens";
+import { useEffect, useMemo } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   Easing,
@@ -35,6 +36,8 @@ export function BrandLoader({
   style,
 }: Props) {
   const reduceMotion = useReducedMotion();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const isSplash = variant === "splash";
   const isInline = variant === "inline";
 
@@ -189,7 +192,8 @@ export function BrandLoader({
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   splashPad: {
     flex: 1,
     backgroundColor: colors.paper,
@@ -289,3 +293,4 @@ const styles = StyleSheet.create({
     marginTop: -4,
   },
 });
+}

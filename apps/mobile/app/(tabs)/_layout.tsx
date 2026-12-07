@@ -38,6 +38,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Today",
+          tabBarButtonTestID: "tab-today",
           tabBarAccessibilityLabel: "Today",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
@@ -48,6 +49,7 @@ export default function TabLayout() {
         name="discover"
         options={{
           title: "Discover",
+          tabBarButtonTestID: "tab-discover",
           tabBarAccessibilityLabel: "Discover",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
@@ -58,6 +60,7 @@ export default function TabLayout() {
         name="applications"
         options={{
           title: "Applications",
+          tabBarButtonTestID: "tab-applications",
           tabBarAccessibilityLabel: "Applications",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
@@ -68,6 +71,7 @@ export default function TabLayout() {
         name="saved"
         options={{
           title: "Saved",
+          tabBarButtonTestID: "tab-saved",
           tabBarAccessibilityLabel: "Saved",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
@@ -78,6 +82,7 @@ export default function TabLayout() {
         name="career"
         options={{
           title: "AI Career",
+          tabBarButtonTestID: "tab-career",
           tabBarAccessibilityLabel: "AI Career",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
@@ -88,6 +93,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: "Profile",
+          tabBarButtonTestID: "tab-profile",
           tabBarAccessibilityLabel: "Profile",
           tabBarIcon: ({ focused }) => (
             <TabMark focused={focused} active={theme.jade} idle={theme.divider} />

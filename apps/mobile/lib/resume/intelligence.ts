@@ -3,7 +3,7 @@
  * Uses authenticated /api/v1/me/resume-intelligence/v2* endpoints only.
  */
 
-import { ApiError, apiGet, apiPost } from "@/lib/api";
+import { ApiError, apiDelete, apiGet, apiPost } from "@/lib/api";
 
 export type RiEvidence = {
   evidence_id?: string;
@@ -93,6 +93,8 @@ export type RiAnalysis = {
     version?: string;
   };
   items_needing_review?: RiReviewItem[];
+  /** Review items the candidate hid (display-only). */
+  muted_items?: RiReviewItem[];
   skill_reviews?: Record<string, string>;
   parser_limitations?: string[];
   completeness_intel_1_0_note?: string;
@@ -146,6 +148,21 @@ export async function reviewResumeSkill(
   return res.data;
 }
 
+function itemMutePath(skillId: string) {
+  return `${BASE}/items/${encodeURIComponent(skillId)}/mute`;
+}
+
+/** Hide a review item. Display-only — facts on your resume are untouched. */
+export async function muteItem(skillId: string): Promise<RiAnalysis> {
+  const res = await apiPost<Envelope<RiAnalysis>>(itemMutePath(skillId), {});
+  return res.data;
+}
+
+export async function unmuteItem(skillId: string): Promise<RiAnalysis> {
+  const res = await apiDelete<Envelope<RiAnalysis>>(itemMutePath(skillId));
+  return res.data;
+}
+
 export type SkillGroupKey =
   | "demonstrated_employment"
   | "demonstrated_project"
@@ -153,7 +170,8 @@ export type SkillGroupKey =
   | "supported"
   | "transferable"
   | "needs_review"
-  | "rejected";
+  | "rejected"
+  | "muted";
 
 export const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {
   demonstrated_employment: "Demonstrated in employment",
@@ -163,6 +181,7 @@ export const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {
   transferable: "Transferable (inferred — not proven)",
   needs_review: "Needs your review",
   rejected: "Rejected by you",
+  muted: "Hidden by you",
 };
 
 export function groupSkills(analysis: RiAnalysis | null): Record<SkillGroupKey, RiSkill[]> {
@@ -174,6 +193,7 @@ export function groupSkills(analysis: RiAnalysis | null): Record<SkillGroupKey, 
     transferable: [],
     needs_review: [],
     rejected: [],
+    muted: [],
   };
   if (!analysis) return empty;
 
@@ -184,7 +204,13 @@ export function groupSkills(analysis: RiAnalysis | null): Record<SkillGroupKey, 
       .map((i) => i.skill_id),
   );
 
+  const mutedIds = new Set((analysis.muted_items ?? []).map((i) => i.skill_id));
+
   for (const s of skills) {
+    if (mutedIds.has(s.skill_id) && s.bucket !== "rejected_by_candidate" && s.candidate_review !== "rejected") {
+      empty.muted.push(s);
+      continue;
+    }
     if (s.bucket === "rejected_by_candidate" || s.candidate_review === "rejected") {
       empty.rejected.push(s);
       continue;
@@ -219,6 +245,16 @@ export function groupSkills(analysis: RiAnalysis | null): Record<SkillGroupKey, 
   }
 
   for (const inf of analysis.skills?.inferred_transferable ?? []) {
+    if (mutedIds.has(inf.skill_id)) {
+      empty.muted.push({
+        skill_id: inf.skill_id,
+        display_name: inf.display_name,
+        bucket: "transferable_inferred",
+        note: inf.note,
+        evidence: [],
+      });
+      continue;
+    }
     empty.transferable.push({
       skill_id: inf.skill_id,
       display_name: inf.display_name,

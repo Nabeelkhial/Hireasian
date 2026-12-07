@@ -1,0 +1,39 @@
+{
+  "sprint": "candidate-release-hardening-2026-12-04",
+  "head": "0ed8cbe033576fbf3c81785471d82c4232dff455",
+  "audit": "docs/operations/CANDIDATE_RELEASE_HARDENING_AUDIT.md",
+  "tests": {
+    "api_hardening_subset": {
+      "passed": 22,
+      "command": "uv run pytest tests/test_resume_parse_binaries.py tests/test_job_skill_seed_provenance.py tests/test_suggestion_mute_diff.py tests/test_matching_eval_scale.py tests/test_resume_parse_pdf_layout.py -q"
+    },
+    "parser_generalization_eval": {
+      "passed": 11,
+      "cases": 11,
+      "pass_rate": 1.0
+    },
+    "mobile_vitest": {
+      "files": 26,
+      "passed": 124
+    },
+    "maestro": {
+      "executed": false,
+      "blocker": "maestro CLI missing; Xcode/simctl missing; adb missing"
+    }
+  },
+  "fixtures_added": [
+    "services/api/tests/fixtures/resume_parse/generalization/binaries/12_docx_priya_ops.docx",
+    "services/api/tests/fixtures/resume_parse/generalization/binaries/13_multipage_kenji_eng.pdf"
+  ],
+  "code_changes": [
+    "services/api/app/modules/jobs/seed_skills.py",
+    "services/api/docker/entrypoint.sh",
+    "services/api/tests/test_suggestion_mute_diff.py (analyze muted_items)",
+    "services/api/tests/test_resume_parse_binaries.py",
+    "services/api/tests/test_job_skill_seed_provenance.py",
+    "scripts/generate_resume_binary_fixtures.py"
+  ],
+  "match_weights_unchanged": true,
+  "production_deploy": false,
+  "recorded_at": "2026-12-03T21:39:20.104034+00:00"
+}

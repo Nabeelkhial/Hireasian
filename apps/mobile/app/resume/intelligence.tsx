@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
 import {
@@ -12,19 +13,25 @@ import {
   analyzeResumeIntelligence,
   fetchResumeIntelligence,
   groupSkills,
+  muteItem,
   prioritisedRecommendations,
   reviewResumeSkill,
+  unmuteItem,
   userFacingRiError,
   type RiAnalysis,
 } from "@/lib/resume/intelligence";
+import { hapticSuccess } from "@/lib/haptics";
 import { useSessionStore } from "@/stores/session";
-import { colors, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ResumeIntelligenceScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -73,6 +80,11 @@ export default function ResumeIntelligenceScreen() {
     try {
       const data = await analyzeResumeIntelligence();
       setAnalysis(data);
+      const prevScore = previous?.resume_quality?.score ?? null;
+      const nextScore = data.resume_quality?.score ?? null;
+      if (nextScore != null && nextScore >= 85 && (prevScore == null || prevScore < 85)) {
+        hapticSuccess();
+      }
       if (previous?.snapshot_id && previous.snapshot_id === data.snapshot_id) {
         setInfo("Your resume facts haven’t changed — showing the latest matching analysis.");
       } else {
@@ -103,6 +115,21 @@ export default function ResumeIntelligenceScreen() {
     }
   };
 
+  const onMute = async (skillId: string, mute: boolean) => {
+    if (inFlight.current) return;
+    setReviewBusy(skillId);
+    setError(null);
+    try {
+      const data = mute ? await muteItem(skillId) : await unmuteItem(skillId);
+      setAnalysis(data);
+      setInfo(mute ? "Hidden from your review list. Your resume facts are unchanged." : "Showing it again.");
+    } catch (e) {
+      setError(userFacingRiError(e));
+    } finally {
+      setReviewBusy(null);
+    }
+  };
+
   const groups = groupSkills(analysis);
   const recs = prioritisedRecommendations(analysis);
 
@@ -126,13 +153,15 @@ export default function ResumeIntelligenceScreen() {
       ) : null}
 
       {!loading && error && !analysis ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-          <Pressable accessibilityRole="button" onPress={() => router.push("/resume/review")}>
-            <Text style={styles.link}>Review resume facts</Text>
-          </Pressable>
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load resume insights"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Review resume facts"
+          onSecondary={() => router.push("/resume/review")}
+        />
       ) : null}
 
       {!loading && analysis ? (
@@ -153,7 +182,11 @@ export default function ResumeIntelligenceScreen() {
               <QualityHero analysis={analysis} analyzing={analyzing} />
             </EnterUp>
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
             {info ? <Text style={styles.info}>{info}</Text> : null}
 
             {(analysis.parser_limitations?.length ?? 0) > 0 ? (
@@ -183,13 +216,15 @@ export default function ResumeIntelligenceScreen() {
             <EnterUp delayMs={160}>
               <Text style={styles.sectionTitle}>Skill intelligence</Text>
               <Text style={styles.muted}>
-                Confirm or reject inferred skills. Rejected items leave your profile.
+                Confirm or reject inferred skills. Rejecting only removes a skill from this analysis — it never deletes facts from your resume. Mute hides an item without deciding.
               </Text>
               <SkillGroups
                 groups={groups}
                 busyId={reviewBusy}
                 onConfirm={(id) => void onReview(id, "confirm")}
                 onReject={(id) => void onReview(id, "reject")}
+                onMute={(id) => void onMute(id, true)}
+                onUnmute={(id) => void onMute(id, false)}
               />
             </EnterUp>
 
@@ -215,20 +250,22 @@ export default function ResumeIntelligenceScreen() {
       ) : null}
 
       {!loading && !error && !analysis ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>No insights yet</Text>
-          <Text style={styles.muted}>
-            Confirm resume facts first, then run analysis. We only score what’s on your profile.
-          </Text>
-          <Button label="Review resume facts" onPress={() => router.push("/resume/review")} />
-          <Button label="Run analysis" variant="secondary" onPress={() => void runAnalyze()} />
-        </View>
+        <DataState
+          kind="empty"
+          title="No insights yet"
+          body="Confirm resume facts first, then run analysis. We only score what’s on your profile."
+          actionLabel="Review resume facts"
+          onAction={() => router.push("/resume/review")}
+          secondaryLabel="Run analysis"
+          onSecondary={() => void runAnalyze()}
+        />
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     height: 56,

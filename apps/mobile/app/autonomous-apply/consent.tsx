@@ -1,8 +1,10 @@
+import { DataState } from "@/components/ui/DataState";
 import { putConsent } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -15,7 +17,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const SECTION = parseInt(space.section, 10);
+const SCREEN_X = parseInt(space.screenX, 10);
+const CARD = parseInt(space.card, 10);
+
 export default function AutonomousConsentScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -65,18 +73,34 @@ export default function AutonomousConsentScreen() {
     }
   };
 
+  if (!accessToken) {
+    return (
+      <View style={[styles.root, { paddingTop: insets.top + SECTION }]}>
+        <DataState
+          kind="empty"
+          title="Sign in to continue"
+          body="Autonomous apply consent is tied to your account. Assisted apply stays the default."
+          actionLabel="Sign in"
+          onAction={() => router.push("/welcome")}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       style={styles.root}
       contentContainerStyle={{
-        paddingTop: insets.top + space.section,
-        paddingBottom: insets.bottom + space.section,
-        paddingHorizontal: space.screenX,
-        gap: space.section,
+        paddingTop: insets.top + SECTION,
+        paddingBottom: insets.bottom + SECTION,
+        paddingHorizontal: SCREEN_X,
+        gap: SECTION,
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <Pressable onPress={() => router.back()}>
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.backHit}>
         <Text style={styles.back}>Back</Text>
       </Pressable>
       <Text style={styles.title}>Confirm autonomous apply</Text>
@@ -111,15 +135,30 @@ export default function AutonomousConsentScreen() {
 
       <View style={styles.row}>
         <Text style={styles.rowLabel}>Allow answer preparation from confirmed facts</Text>
-        <Switch value={answerGen} onValueChange={setAnswerGen} />
+        <Switch
+          accessibilityLabel="Allow answer preparation from confirmed facts"
+          value={answerGen}
+          onValueChange={setAnswerGen}
+          trackColor={{ false: colors.line, true: colors.jade }}
+        />
       </View>
       <View style={styles.row}>
         <Text style={styles.rowLabel}>Allow browser automation if ever supported</Text>
-        <Switch value={browserAuto} onValueChange={setBrowserAuto} />
+        <Switch
+          accessibilityLabel="Allow browser automation if ever supported"
+          value={browserAuto}
+          onValueChange={setBrowserAuto}
+          trackColor={{ false: colors.line, true: colors.jade }}
+        />
       </View>
       <View style={styles.row}>
         <Text style={styles.rowLabel}>I understand and want to enable autonomous apply</Text>
-        <Switch value={affirm} onValueChange={setAffirm} />
+        <Switch
+          accessibilityLabel="I understand and want to enable autonomous apply"
+          value={affirm}
+          onValueChange={setAffirm}
+          trackColor={{ false: colors.line, true: colors.jade }}
+        />
       </View>
 
       <Pressable
@@ -136,8 +175,10 @@ export default function AutonomousConsentScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  backHit: { minHeight: 44, justifyContent: "center" },
   back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",

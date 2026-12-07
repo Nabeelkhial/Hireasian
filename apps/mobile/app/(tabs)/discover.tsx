@@ -13,7 +13,9 @@ import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
 import type { Decision } from "@/lib/discover/deck";
 import { isBrowserOffline, isLikelyOfflineError } from "@/lib/network";
+import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors } from "@/lib/theme/colors";
+import { useSessionStore } from "@/stores/session";
 import { fontSize, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -29,6 +31,14 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const theme = useThemeColors();
+  const gate = useSessionGate();
+  const candidate = useSessionStore((s) => s.candidate);
+  const resumeReady = Boolean(
+    candidate?.resume_ready || candidate?.resume_status === "ready",
+  );
+  // Logistics prefs are not yet mirrored on the session store — treat as incomplete
+  // so Discover does not claim fuller location/work-mode reasons than we have.
+  const prefsComplete = false;
   const [jobs, setJobs] = useState<SwipeCardJob[]>([]);
   const [filters, setFilters] = useState<DiscoverFilterState>(EMPTY_FILTERS);
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error" | "offline">(
@@ -38,6 +48,11 @@ export default function DiscoverScreen() {
   const activeFilters = countActiveFilters(filters);
 
   const load = useCallback(async () => {
+    // Never fire while session is still restoring — show skeleton, not error.
+    if (gate.phase === "hydrating") {
+      setStatus("loading");
+      return;
+    }
     setStatus("loading");
     setError(null);
     if (isBrowserOffline()) {
@@ -62,7 +77,7 @@ export default function DiscoverScreen() {
       setError(e instanceof Error ? e.message : "Network error");
       setStatus("error");
     }
-  }, [filters]);
+  }, [filters, gate.phase]);
 
   useEffect(() => {
     void load();
@@ -92,6 +107,7 @@ export default function DiscoverScreen() {
 
   return (
     <View
+      testID="discover-screen"
       style={[styles.screen, { paddingTop: insets.top + 8, backgroundColor: theme.paper }]}
     >
       <View style={styles.header}>
@@ -169,6 +185,8 @@ export default function DiscoverScreen() {
           jobs={jobs}
           onDecision={onDecision}
           onUndo={onUndo}
+          resumeReady={resumeReady}
+          prefsComplete={prefsComplete}
           emptyTitle="You’re caught up"
           emptyBody="New matches arrive each morning. Start over to review this deck, or edit preferences to widen your feed."
           emptyPrimaryLabel="Start over"

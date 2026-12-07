@@ -125,10 +125,15 @@ def analyze_chronology(facts: list[dict[str, Any]]) -> dict[str, Any]:
     for i, f in enumerate(facts):
         kind = str(f.get("kind") or "").lower()
         value = str(f.get("value") or f.get("text") or "")
+        # Only employment/project-shaped facts — never summary/cert/skill blobs
+        # that happen to contain a year (e.g. "PMP (2026)").
         if kind not in ("role", "experience", "project", "employment"):
-            # Still try date on role-like strings
-            if kind not in ("role",) and "20" not in value:
-                continue
+            continue
+        source = str(f.get("source") or "").lower()
+        if kind == "role" and (
+            source == "ai_guessed" or f.get("confirmed") is False
+        ):
+            continue
         interval_kind = "project" if kind == "project" else "employment"
         if kind == "experience" and not _RANGE_RE.search(value):
             continue  # bullets without dates

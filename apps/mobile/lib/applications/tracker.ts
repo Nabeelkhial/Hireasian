@@ -89,6 +89,45 @@ export const TRACKER_STATUS_DOT: Record<TrackerStatus, string> = {
   submission_unknown: colors.danger,
 };
 
+const DOT_ROLE: Record<TrackerStatus, "amber" | "jade" | "danger" | "ink" | "muted"> = {
+  preparing: "amber",
+  awaiting_approval: "jade",
+  approved: "jade",
+  ready: "jade",
+  submitted_unconfirmed: "danger",
+  applied: "ink",
+  not_applied: "muted",
+  withdrawn: "muted",
+  expired: "muted",
+  queued: "amber",
+  submitting: "amber",
+  needs_candidate_review: "danger",
+  requires_human: "danger",
+  blocked_by_provider: "danger",
+  duplicate_prevented: "muted",
+  failed_retryable: "danger",
+  failed_permanent: "danger",
+  cancelled: "muted",
+  revoked: "muted",
+  submission_unknown: "danger",
+};
+
+/** Theme-aware status dot color (light + dark). Prefer over TRACKER_STATUS_DOT in UI. */
+export function trackerStatusDot(
+  status: TrackerStatus,
+  theme: {
+    ink: string;
+    muted: string;
+    jade: string;
+    danger: string;
+    "on-tint-amber": string;
+  },
+): string {
+  const role = DOT_ROLE[status];
+  if (role === "amber") return theme["on-tint-amber"];
+  return theme[role];
+}
+
 export const TRACKER_STATUS_NOTE: Record<TrackerStatus, string> = {
   preparing: "Finish your draft",
   awaiting_approval: "Preview then submit",

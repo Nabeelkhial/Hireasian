@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { API_URL, apiGet } from "@/lib/api";
 import { useSessionStore } from "@/stores/session";
-import { colors, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import * as WebBrowser from "expo-web-browser";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -28,6 +29,8 @@ type MeResume = {
 };
 
 export default function ResumeManagerScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -205,7 +208,8 @@ export default function ResumeManagerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     height: 56,

@@ -53,3 +53,11 @@ describe("mobile route inventory", () => {
     expect(forbidden).toEqual([]);
   });
 });
+
+describe("candidate route registration", () => {
+  it("registers payment-failed and no Emp* routes", () => {
+    const routes = CANDIDATE_MOBILE_ROUTES as readonly string[];
+    expect(routes).toContain("payment-failed");
+    expect(routes.some((r) => /Emp[A-Z]\w*/.test(r))).toBe(false);
+  });
+});

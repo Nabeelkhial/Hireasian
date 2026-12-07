@@ -1,0 +1,85 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 665 >>
+stream
+BT /F1 11 Tf 50 720 Td
+(Kenji Watanabe) Tj
+0 -16 Td
+(Senior Engineering Manager) Tj
+0 -16 Td
+(kenji.watanabe@example.com) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(PROFESSIONAL EXPERIENCE) Tj
+0 -16 Td
+(Senior Engineering Manager - Redwood Systems Tokyo Jan 2020 - Present) Tj
+0 -16 Td
+(Led platform squads delivering APIs used by 40+ internal teams.) Tj
+0 -16 Td
+(Hired and coached 8 engineers across backend and reliability tracks.) Tj
+0 -16 Td
+(Staff Software Engineer - Redwood Systems Tokyo Mar 2016 - Dec 2019) Tj
+0 -16 Td
+(Designed Python services with SQL stores and Redis caching layers.) Tj
+0 -16 Td
+(Reduced p95 latency 35 percent on checkout-critical endpoints.) Tj
+ET
+endstream
+endobj
+3 0 obj
+<< /Length 359 >>
+stream
+BT /F1 11 Tf 50 720 Td
+(EDUCATION) Tj
+0 -16 Td
+(M.S. Computer Science - University of Tokyo 2016) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(CERTIFICATIONS) Tj
+0 -16 Td
+(AWS Solutions Architect Associate 2019) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(SKILLS) Tj
+0 -16 Td
+(Python SQL Redis FastAPI Leadership) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Page 2 of 2 - multi-page regression fixture) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Contents 2 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Contents 3 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Pages /Kids [4 0 R 5 0 R] /Count 2 >>
+endobj
+7 0 obj
+<< /Type /Catalog /Pages 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000795 00000 n 
+0000001205 00000 n 
+0000001331 00000 n 
+0000001457 00000 n 
+0000001520 00000 n 
+trailer
+<< /Size 8 /Root 7 0 R >>
+startxref
+1569
+%%EOF

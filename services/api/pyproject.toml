@@ -30,6 +30,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
+# bootstrap_path.py also inserts ../ingestion at runtime for uvicorn without PYTHONPATH.
 pythonpath = [".", "../ingestion"]
 testpaths = ["tests"]
 markers = [

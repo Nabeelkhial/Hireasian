@@ -1,0 +1,257 @@
+{
+  "email": "sprint2c.1796319195@example.com",
+  "resume_status": "ready",
+  "resume_ready": true,
+  "confirmed_facts": 22,
+  "extracted_facts": 22,
+  "quality": 93,
+  "achievement_specificity": 15.0,
+  "mute": {
+    "status": 200,
+    "skill_id": "ha_skill_figma",
+    "still_muted_after_reanalyze": true,
+    "muted_items": []
+  },
+  "review": {
+    "status": 200,
+    "body_keys": [
+      "data",
+      "note"
+    ],
+    "reviews": {
+      "ha_skill_figma": "reject"
+    }
+  },
+  "match_versions": [
+    "match-1.0"
+  ],
+  "matches": [
+    {
+      "title": "Staff Backend Engineer",
+      "score": 39,
+      "version": "match-1.0",
+      "skill_dim": {
+        "key": "required_skills",
+        "label": "Required skills",
+        "score": 0.2,
+        "hard_fail": false,
+        "note": "1/5 structured skills overlap",
+        "available": true
+      },
+      "skills_matched": [
+        "SQL"
+      ],
+      "tailor_status": 200,
+      "tailor_count": 6,
+      "tailor_kinds": [
+        "highlight_existing_skill",
+        "improve_summary",
+        "request_input"
+      ],
+      "tailor_titles": [
+        "Highlight job-relevant skills you already listed",
+        "Mention demonstrated skills already on your resume in the summary",
+        "Do you have real experience with Python?",
+        "Do you have real experience with FastAPI?",
+        "Do you have real experience with Redis?",
+        "Do you have real experience with APIs?"
+      ],
+      "request_input_present": true,
+      "invented_flag": false
+    },
+    {
+      "title": "Growth Product Manager",
+      "score": 75,
+      "version": "match-1.0",
+      "skill_dim": {
+        "key": "required_skills",
+        "label": "Required skills",
+        "score": 0.7142857142857143,
+        "hard_fail": false,
+        "note": "5/7 structured skills overlap",
+        "available": true
+      },
+      "skills_matched": [
+        "Roadmaps",
+        "A/B testing",
+        "SQL",
+        "Figma",
+        "Stakeholder"
+      ],
+      "tailor_status": 200,
+      "tailor_count": 5,
+      "tailor_kinds": [
+        "highlight_existing_skill",
+        "improve_summary",
+        "request_input"
+      ],
+      "tailor_titles": [
+        "Highlight job-relevant skills you already listed",
+        "Mention demonstrated skills already on your resume in the summary",
+        "Do you have real experience with Product metrics?",
+        "Do you have real experience with Figma?",
+        "Do you have real experience with Notion?"
+      ],
+      "request_input_present": true,
+      "invented_flag": false
+    },
+    {
+      "title": "Senior Product Manager, Payments",
+      "score": 71,
+      "version": "match-1.0",
+      "skill_dim": {
+        "key": "preferred_skills",
+        "label": "Skill keywords",
+        "score": 0.5,
+        "hard_fail": false,
+        "note": "3 keyword hits (job has no structured skills)",
+        "available": true
+      },
+      "skills_matched": [
+        "payments",
+        "roadmaps",
+        "sql"
+      ],
+      "tailor_status": 200,
+      "tailor_count": 0,
+      "tailor_kinds": [],
+      "tailor_titles": [],
+      "request_input_present": false,
+      "invented_flag": false
+    },
+    {
+      "title": "Platform Engineer",
+      "score": 44,
+      "version": "match-1.0",
+      "skill_dim": {
+        "key": "preferred_skills",
+        "label": "Skill keywords",
+        "score": 0.0,
+        "hard_fail": false,
+        "note": "0 keyword hits (job has no structured skills)",
+        "available": true
+      },
+      "skills_matched": [],
+      "tailor_status": 200,
+      "tailor_count": 0,
+      "tailor_kinds": [],
+      "tailor_titles": [],
+      "request_input_present": false,
+      "invented_flag": false
+    },
+    {
+      "title": "Product Designer",
+      "score": 54,
+      "version": "match-1.0",
+      "skill_dim": {
+        "key": "preferred_skills",
+        "label": "Skill keywords",
+        "score": 0.16666666666666666,
+        "hard_fail": false,
+        "note": "1 keyword hits (job has no structured skills)",
+        "available": true
+      },
+      "skills_matched": [
+        "figma"
+      ],
+      "tailor_status": 200,
+      "tailor_count": 0,
+      "tailor_kinds": [],
+      "tailor_titles": [],
+      "request_input_present": false,
+      "invented_flag": false
+    }
+  ],
+  "matches_after_skill_backfill": [
+    {
+      "title": "Staff Backend Engineer",
+      "score": 39,
+      "version": "match-1.0",
+      "skill": "1/5 structured skills overlap",
+      "matched": [
+        "SQL"
+      ]
+    },
+    {
+      "title": "Growth Product Manager",
+      "score": 75,
+      "version": "match-1.0",
+      "skill": "5/7 structured skills overlap",
+      "matched": [
+        "Roadmaps",
+        "A/B testing",
+        "SQL",
+        "Figma",
+        "Stakeholder"
+      ]
+    },
+    {
+      "title": "Senior Product Manager, Payments",
+      "score": 69,
+      "version": "match-1.0",
+      "skill": "3/5 structured skills overlap",
+      "matched": [
+        "Payments",
+        "SQL",
+        "Roadmaps"
+      ]
+    },
+    {
+      "title": "Platform Engineer",
+      "score": 22,
+      "version": "match-1.0",
+      "skill": "0/4 structured skills overlap",
+      "matched": []
+    },
+    {
+      "title": "Product Designer",
+      "score": 48,
+      "version": "match-1.0",
+      "skill": "1/3 structured skills overlap",
+      "matched": [
+        "Figma"
+      ]
+    }
+  ],
+  "mobile_api_regression": {
+    "me": {
+      "status": 200,
+      "ok": true
+    },
+    "entitlements": {
+      "status": 200,
+      "ok": true
+    },
+    "jobs": {
+      "status": 200,
+      "ok": true
+    },
+    "saved": {
+      "status": 200,
+      "ok": true
+    },
+    "applications": {
+      "status": 200,
+      "ok": true
+    },
+    "quality": {
+      "status": 200,
+      "ok": true
+    },
+    "bad_login": {
+      "status": 401,
+      "ok": true
+    },
+    "apply_create": {
+      "status": 402,
+      "ok": true,
+      "detail": "Subscribe to prepare applications",
+      "note": "402 acceptable when QA entitlements not active on account"
+    },
+    "price_honesty": {
+      "ok": true,
+      "localized_price": "Price from App Store",
+      "plan": ""
+    }
+  }
+}

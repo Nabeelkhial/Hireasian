@@ -1,0 +1,16 @@
+# Alex Chen
+Tokyo · alex.chen@example.com
+
+## Professional Experience
+
+### Engineering Manager — Sakura Soft (Tokyo)
+2018 – Present
+
+### Software Engineer — Sakura Soft (Tokyo)
+2015 – 2018
+
+## Education
+B.Eng. Information Systems — Waseda University · 2015
+
+## Skills
+Java · Kotlin · Mentoring · Agile

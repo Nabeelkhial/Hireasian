@@ -18,8 +18,10 @@ describe("basicsContinueLabel", () => {
     first: "Ada",
     last: "Wong",
     email: "ada@example.com",
+    password: "password1",
     country: "Singapore",
     consents: true,
+    authMode: "create" as const,
   };
 
   it("returns null when ready", () => {

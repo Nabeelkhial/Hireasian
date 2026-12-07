@@ -1,3 +1,4 @@
+import { DataState } from "@/components/ui/DataState";
 import {
   fetchCapabilities,
   fetchConsent,
@@ -8,9 +9,10 @@ import {
   type ConsentState,
 } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +24,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const SECTION = parseInt(space.section, 10);
+const SCREEN_X = parseInt(space.screenX, 10);
+const CARD = parseInt(space.card, 10);
+
 export default function AutonomousApplyHome() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -126,9 +134,16 @@ export default function AutonomousApplyHome() {
 
   if (!accessToken) {
     return (
-      <View style={[styles.root, { paddingTop: insets.top + space.section }]}>
-        <Text style={styles.title}>Autonomous apply</Text>
-        <Text style={styles.body}>Sign in to manage application automation.</Text>
+      <View style={[styles.root, { paddingTop: insets.top + SECTION }]}>
+        <DataState
+          kind="empty"
+          title="Autonomous apply"
+          body="Sign in to manage application automation. Assisted apply stays the default."
+          actionLabel="Sign in"
+          onAction={() => router.push("/welcome")}
+          secondaryLabel="Back"
+          onSecondary={() => router.back()}
+        />
       </View>
     );
   }
@@ -137,13 +152,13 @@ export default function AutonomousApplyHome() {
     <ScrollView
       style={styles.root}
       contentContainerStyle={{
-        paddingTop: insets.top + space.section,
-        paddingBottom: insets.bottom + space.section,
-        paddingHorizontal: space.screenX,
-        gap: space.section,
+        paddingTop: insets.top + SECTION,
+        paddingBottom: insets.bottom + SECTION,
+        paddingHorizontal: SCREEN_X,
+        gap: SECTION,
       }}
     >
-      <Pressable onPress={() => router.back()} accessibilityRole="button">
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.backHit}>
         <Text style={styles.back}>Back</Text>
       </Pressable>
       <Text style={styles.title}>Autonomous apply</Text>
@@ -152,13 +167,22 @@ export default function AutonomousApplyHome() {
         jobs and channels HireAsian is authorised to submit to.
       </Text>
 
-      {loading ? <ActivityIndicator color={colors.jade} /> : null}
-      {error ? (
-        <View style={styles.card}>
-          <Text style={styles.error}>{error}</Text>
-          <Pressable style={styles.btnSecondary} onPress={() => void load()}>
-            <Text style={styles.btnSecondaryText}>Retry</Text>
-          </Pressable>
+      {loading ? (
+        <ActivityIndicator
+          color={colors.jade}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading autonomous apply"
+        />
+      ) : null}
+      {!loading && error ? (
+        <View style={styles.bleed}>
+          <DataState
+            kind="error"
+            title="Couldn’t load autonomous apply"
+            body={error}
+            actionLabel="Retry"
+            onAction={() => void load()}
+          />
         </View>
       ) : null}
 
@@ -187,7 +211,7 @@ export default function AutonomousApplyHome() {
               For eligible HireAsian employer jobs (and other channels you explicitly authorise), we
               may prepare and submit using your approved resume snapshot and stated preferences.
             </Text>
-            <Text style={[styles.body, { marginTop: space.card }]}>What it does not do</Text>
+            <Text style={[styles.body, { marginTop: CARD }]}>What it does not do</Text>
             <Text style={styles.body}>
               No CAPTCHA bypass, no invented work authorisation or experience, no silent success, and
               no submission to Greenhouse/Lever/etc. without employer credentials.
@@ -254,8 +278,10 @@ export default function AutonomousApplyHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  backHit: { minHeight: 44, justifyContent: "center" },
   back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
@@ -276,6 +302,7 @@ const styles = StyleSheet.create({
   value: { fontSize: parseInt(fontSize.lead, 10), color: colors.ink, fontWeight: "700" },
   meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
   error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
+  bleed: { marginHorizontal: -SCREEN_X },
   btnPrimary: {
     backgroundColor: colors.ink,
     borderRadius: parseInt(radius.button, 10),

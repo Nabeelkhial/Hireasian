@@ -1,9 +1,11 @@
 import { LogoMark } from "@/components/brand/LogoMark";
 import { Button } from "@/components/ui/Button";
 import { employerWebLoginUrl } from "@/lib/auth/employer-gate";
-import { colors, fontSize, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function EmployerWebGateScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
 
   const openWeb = async () => {
     await WebBrowser.openBrowserAsync(employerWebLoginUrl());
@@ -44,8 +48,14 @@ export default function EmployerWebGateScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Button label="Open employer web app" variant="primary" onPress={() => void openWeb()} />
         <Button
+          testID="employer-web-open"
+          label="Open employer web app"
+          variant="primary"
+          onPress={() => void openWeb()}
+        />
+        <Button
+          testID="employer-web-candidate"
           label="Continue as a candidate"
           variant="secondary"
           onPress={() => router.replace("/welcome")}
@@ -55,10 +65,11 @@ export default function EmployerWebGateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.paper,
+    backgroundColor: theme.paper,
     paddingHorizontal: parseInt(space.screenX, 10),
   },
   brandRow: {
@@ -69,7 +80,7 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: "SpaceGrotesk_700Bold",
     fontSize: 20,
-    color: colors.ink,
+    color: theme.ink,
   },
   body: {
     flex: 1,
@@ -79,23 +90,23 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontFamily: "Inter_500Medium",
     fontSize: parseInt(fontSize.label, 10) || 12,
-    color: colors.jade,
+    color: theme.jade,
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
     fontSize: parseInt(fontSize.title, 10) || 28,
-    color: colors.ink,
+    color: theme.ink,
     lineHeight: 34,
   },
   copy: {
     fontFamily: "Inter_400Regular",
     fontSize: parseInt(fontSize.body, 10) || 16,
-    color: colors.muted,
+    color: theme.muted,
     lineHeight: 24,
   },
   actions: {
     gap: 12,
   },
-});
+  });

@@ -1,12 +1,15 @@
 import { Button } from "@/components/ui/Button";
 import { RESUME_TEMPLATES, type ResumeTemplateId } from "@/lib/resume/templates";
-import { colors, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ResumeTemplatesScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [selected, setSelected] = useState<ResumeTemplateId | null>(null);
@@ -60,7 +63,8 @@ export default function ResumeTemplatesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
     fontSize: 12,

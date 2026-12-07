@@ -1,9 +1,10 @@
-import { colors } from "@hireasian/tokens";
+import { useThemeColors } from "@/lib/theme/colors";
 import { StyleSheet, View } from "react-native";
 
 /** App mark: H stems + jade head, matching design geometry at small size. */
 export function LogoMark({ size = 30 }: { size?: number }) {
   const s = size / 64;
+  const colors = useThemeColors();
   return (
     <View
       accessibilityLabel="HireAsian"

@@ -3,7 +3,8 @@ import { apiPost } from "@/lib/api";
 import { RESUME_TEMPLATES, type ResumeTemplateId } from "@/lib/resume/templates";
 import { useOnboardingStore } from "@/stores/onboarding";
 import { useSessionStore } from "@/stores/session";
-import { colors, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -19,6 +20,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 type Exp = { title: string; company: string; dates: string; bullets: string };
 
 export default function ResumeBuilderScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { templateId } = useLocalSearchParams<{ templateId: string }>();
   const tplId = (templateId || "classic") as ResumeTemplateId;
   const tpl = RESUME_TEMPLATES.find((t) => t.id === tplId) ?? RESUME_TEMPLATES[0];
@@ -255,6 +258,8 @@ function Field({
   multiline?: boolean;
   autoCapitalize?: "none" | "sentences";
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -271,7 +276,8 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
     fontSize: 12,

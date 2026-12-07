@@ -2,10 +2,11 @@ import { Button } from "@/components/ui/Button";
 import { ApiError, apiGet, apiPut, apiUpload } from "@/lib/api";
 import { capture } from "@/lib/analytics";
 import { useSessionStore } from "@/stores/session";
-import { colors, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { space } from "@hireasian/tokens";
 import * as DocumentPicker from "expo-document-picker";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -28,6 +29,8 @@ type Fact = {
 };
 
 export default function ResumeReviewScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -200,7 +203,8 @@ export default function ResumeReviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
     fontSize: 12,

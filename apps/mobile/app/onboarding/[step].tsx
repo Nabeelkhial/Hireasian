@@ -1,10 +1,14 @@
 import { PressScale } from "@/components/motion/PressScale";
 import { CountryPicker } from "@/components/onboarding/CountryPicker";
 import { OnboardingProgress } from "@/components/onboarding/OnboardingProgress";
+import { PasswordField } from "@/components/auth/PasswordField";
 import { Button } from "@/components/ui/Button";
-import { apiPatch, apiPost, ApiError } from "@/lib/api";
-import { credentialsBelongToEmployer } from "@/lib/auth/employer-gate";
-import { isEmployerAccessToken } from "@/lib/auth/jwt-payload";
+import { apiPatch } from "@/lib/api";
+import {
+  candidateFromAuth,
+  loginCandidate,
+  registerCandidate,
+} from "@/lib/auth/candidateAuth";
 import {
   LOCATION_OPTIONS,
   MOMENTUM_TOTAL,
@@ -17,7 +21,7 @@ import {
 import { basicsContinueLabel } from "@/lib/onboarding/validation";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
 import { useOnboardingStore } from "@/stores/onboarding";
-import { useSessionStore, type SessionCandidate } from "@/stores/session";
+import { useSessionStore } from "@/stores/session";
 import { fontSize, radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -33,15 +37,6 @@ import {
   type TextInputProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-type AuthResponse = {
-  access_token: string;
-  refresh_token?: string;
-  candidate: SessionCandidate & {
-    resume_status?: string;
-    resume_ready?: boolean;
-  } & Record<string, unknown>;
-};
 
 const SECTIONS = ["Account", "Resume", "Preferences", "Activate"] as const;
 
@@ -73,10 +68,20 @@ export default function OnboardingStepScreen() {
         first: store.first,
         last: store.last,
         email: store.email,
+        password: store.password,
         country: store.country,
         consents: store.consents,
+        authMode: store.authMode,
       }),
-    [store.first, store.last, store.email, store.country, store.consents],
+    [
+      store.first,
+      store.last,
+      store.email,
+      store.password,
+      store.country,
+      store.consents,
+      store.authMode,
+    ],
   );
 
   const goBack = () => {
@@ -88,51 +93,38 @@ export default function OnboardingStepScreen() {
     if (finishing) return;
     setFinishing(true);
     try {
-      const password = "hireasian-dev-pass";
       const email = store.email.trim().toLowerCase();
-      let auth: AuthResponse;
-      try {
-        auth = await apiPost<AuthResponse>("/api/v1/auth/register", {
-          email,
-          password,
-          first: store.first.trim(),
-          last: store.last.trim(),
-        });
-      } catch (registerErr) {
-        try {
-          auth = await apiPost<AuthResponse>("/api/v1/auth/login", {
-            email,
-            password,
-          });
-        } catch (loginErr) {
-          // Employer accounts must not be converted into candidate sessions.
-          if (await credentialsBelongToEmployer(email, password)) {
-            router.replace("/employer-web");
-            return;
-          }
-          throw loginErr instanceof ApiError ? loginErr : registerErr;
-        }
-      }
-      if (isEmployerAccessToken(auth.access_token)) {
+      const password = store.password;
+      const authInput = {
+        email,
+        password,
+        first: store.first.trim(),
+        last: store.last.trim(),
+      };
+      const result =
+        store.authMode === "create"
+          ? await registerCandidate(authInput)
+          : await loginCandidate(authInput);
+      if (result.kind === "employer") {
         router.replace("/employer-web");
         return;
       }
-      await setSession(
-        auth.access_token,
-        {
-          id: String(auth.candidate.id),
-          email: String(auth.candidate.email),
-          first: String(auth.candidate.first ?? store.first),
-          last: String(auth.candidate.last ?? store.last),
-          plan: String(auth.candidate.plan ?? ""),
-          can_prepare: Boolean(auth.candidate.can_prepare),
-          applications_daily_cap: Number(auth.candidate.applications_daily_cap ?? 0),
-          applications_count_day: Number(auth.candidate.applications_count_day ?? 0),
-          resume_status: String(auth.candidate.resume_status ?? "missing"),
-          resume_ready: Boolean(auth.candidate.resume_ready),
-        },
-        auth.refresh_token,
-      );
+      if (result.kind === "error") {
+        if (store.authMode === "create" && result.status === 409) {
+          Alert.alert(
+            "Email already registered",
+            "This email already has an account. Switch to Sign in on step 1 or log in from the welcome screen.",
+          );
+          return;
+        }
+        throw new Error(result.message);
+      }
+      const auth = result.auth;
+      const sessionCandidate = candidateFromAuth(auth, {
+        first: store.first.trim(),
+        last: store.last.trim(),
+      });
+      await setSession(auth.access_token, sessionCandidate, auth.refresh_token);
       await apiPatch("/api/v1/auth/me", {
         first: store.first.trim(),
         last: store.last.trim(),
@@ -167,7 +159,7 @@ export default function OnboardingStepScreen() {
         return;
       }
       Alert.alert(
-        "Couldn’t create account",
+        store.authMode === "create" ? "Couldn’t create account" : "Couldn’t sign in",
         e instanceof Error ? e.message : "Check the API is running, then try again.",
       );
     } finally {
@@ -267,6 +259,55 @@ export default function OnboardingStepScreen() {
                   : undefined
               }
             />
+            <Text style={styles.fieldLabel}>Account</Text>
+            <View style={styles.chipWrap}>
+              {(
+                [
+                  ["create", "Create account"],
+                  ["signin", "Sign in"],
+                ] as const
+              ).map(([mode, label]) => {
+                const active = store.authMode === mode;
+                return (
+                  <Pressable
+                    key={mode}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => store.setAuthMode(mode)}
+                    style={[styles.optionChip, active && styles.optionChipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionChipText,
+                        active && styles.optionChipTextActive,
+                      ]}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <PasswordField
+              label="Password"
+              value={store.password}
+              onChangeText={store.setPassword}
+              showStrength={store.authMode === "create"}
+              placeholder={
+                store.authMode === "create" ? "At least 8 characters" : "Your password"
+              }
+            />
+            {store.authMode === "signin" ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push("/forgot-password")}
+                style={styles.forgotInline}
+              >
+                <Text style={[styles.forgotInlineText, { color: theme.jade }]}>
+                  Forgot password?
+                </Text>
+              </Pressable>
+            ) : null}
             <Text style={styles.fieldLabel}>Country you live in</Text>
             <Text style={styles.hint}>
               Global list — search any country worldwide.
@@ -497,6 +538,7 @@ export default function OnboardingStepScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Button
+          testID="onboarding-continue"
           label={
             stepNo === 1
               ? continueLabel ?? "Continue"
@@ -541,6 +583,7 @@ function Field({
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={theme.muted}
         style={[styles.input, error ? styles.inputError : null]}
         {...input}
@@ -806,6 +849,17 @@ function createOnboardingStyles(c: ThemeColors) {
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 8,
+  },
+  forgotInline: {
+    alignSelf: "flex-start",
+    minHeight: 44,
+    justifyContent: "center",
+    marginTop: -8,
+  },
+  forgotInlineText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    fontWeight: "600",
   },
 });
 }

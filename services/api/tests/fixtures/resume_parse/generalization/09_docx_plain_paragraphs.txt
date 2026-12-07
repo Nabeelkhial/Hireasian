@@ -1,0 +1,18 @@
+Samir Haddad
+Technical Program Manager
+dubai@example.com
++971 50 000 0000
+
+Work History
+Technical Program Manager — Falcon Mobility Dubai Jan 2023 - Present
+Coordinated cross-team launches for rider growth experiments.
+Owned program risk logs and weekly exec updates.
+Product Operations Lead — Falcon Mobility Dubai Jun 2020 - Dec 2022
+Built ops playbooks for city launches across GCC markets.
+
+Credentials
+MBA — INSEAD 2020
+PMP Certification PMI 2022
+
+Tools
+Jira Notion SQL Mixpanel

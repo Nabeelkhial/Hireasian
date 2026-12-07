@@ -1,0 +1,46 @@
+Nabeel Example
+Technical Product Manager | Former Software Developer | PMP Certified
+Islamabad, Pakistan (Open to Global Remote)  |  +92 300 000 0000  |  nabeel.example@example.com  |  LinkedIn
+SUMMARY
+Technical Product Manager with 5 years of experience taking complex software—across security, AI, and
+high-traffic digital platforms—from early concept to production launch. Started my career as a software
+developer building Python, SQL, and REST API solutions.
+CORE SKILLS
+Product & Lifecycle: End-to-end product ownership, discovery, roadmaps, technical requirements, user stories,
+acceptance criteria
+Technical & AI: REST APIs, third-party integrations, generative AI product design, Python, SQL
+Tools: GitHub, SQL, Mixpanel, Notion, Figma, Miro
+EXPERIENCE
+Senior Product Manager — Example Secure (Islamabad) Dec 2025 – Present
+Secure collaboration platform for governments and enterprises requiring strict access and signing controls.
+Took an internal research security engine and shaped it into a production-ready product, winning the
+Georgian government as a client by translating their security requirements into a clear delivery plan.
+Lead product delivery for a 15-person distributed team (including remote and external contributors), owning
+the roadmap, milestones, acceptance criteria, and release cadence.
+Designed a 3-month partner onboarding package worth $10K in services and credits to accelerate adoption.
+Product Manager, Sonic AI Engine — Example AI (Pakistan) Sep 2024 – Dec 2025
+Generative AI chatbot and game-creation engine turning natural-language prompts into playable games.
+Owned the end-to-end product design of the chatbot flow, prompt structure, and generation logic behind each
+reply so non-technical creators could build playable games.
+Shipped the platform to 500+ creators and 20 on-chain games, improved creator retention through
+gamification, and contributed to a $2.6M funding raise.
+Product Manager, Digital Products — Example Labs /
+Protocol (Pakistan)
+Jun 2022 – Dec 2025
+Multi-product blockchain and DeFi ecosystem reaching millions of users at peak.
+Managed an 8-product portfolio on an $800K budget, coordinating 20 engineers and 5 consultants across
+sprints, releases, and weekly leadership reporting.
+Closed a 40% adoption gap in 60 days by analyzing funnel drop-off and simplifying user onboarding from 7
+steps down to 3.
+Founder & Product Manager — Example Studio (Pakistan) Oct 2021 – Jun 2022
+Built and delivered 50+ client projects, including FPS games that passed 100,000+ downloads; acquired by
+Example AI within 8 months.
+Software Developer — Independent Mar 2019 – Sep 2021
+Built and shipped 30+ custom client applications using Python, SQL, and REST APIs before transitioning
+into Product Management.
+EDUCATION, CERTIFICATION & RECOGNITION
+Education & Certification: BS, Air University Islamabad  |  Project Management Professional (PMP), PMI (2026
+— Above Target in all domains)
+Awards: Example Youth Excellence Award (2026)  |  DevCon Hackathon, 1st Place (2024)
+Languages: English (Professional), Urdu (Native)
+Nabeel Example — Resume Page 2 of 2

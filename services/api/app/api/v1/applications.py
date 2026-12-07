@@ -379,6 +379,7 @@ def associate_application_resume_version(
 ) -> dict[str, Any]:
     """Associate a job-specific resume version with an application. Does not submit."""
     from app.modules.job_resume_tailoring.service import get_version_for_candidate, version_public
+    from app.modules.suggestion_mutes.service import muted_keys
 
     owner = candidate.auth_sub
     row = session.scalar(
@@ -422,7 +423,10 @@ def associate_application_resume_version(
     session.refresh(row)
     return {
         "data": _to_out(row),
-        "resume_version": version_public(ver),
+        "resume_version": version_public(
+            ver,
+            muted_keys(session, candidate, "tailor_suggestion", ver.job_id),
+        ),
         "note": "Associated for preview/export only — application not submitted.",
     }
 

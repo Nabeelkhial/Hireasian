@@ -1,3 +1,4 @@
+import { DataState } from "@/components/ui/DataState";
 import {
   cancelApplication,
   fetchQueue,
@@ -9,9 +10,10 @@ import {
   type TrackerStatus,
 } from "@/lib/applications/tracker";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -31,7 +33,13 @@ function noteFor(status: string): string {
   return TRACKER_STATUS_NOTE[status as TrackerStatus] || "";
 }
 
+const SECTION = parseInt(space.section, 10);
+const SCREEN_X = parseInt(space.screenX, 10);
+const CARD = parseInt(space.card, 10);
+
 export default function AutonomousQueueScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
@@ -91,13 +99,13 @@ export default function AutonomousQueueScreen() {
     <ScrollView
       style={styles.root}
       contentContainerStyle={{
-        paddingTop: insets.top + space.section,
-        paddingBottom: insets.bottom + space.section,
-        paddingHorizontal: space.screenX,
-        gap: space.card,
+        paddingTop: insets.top + SECTION,
+        paddingBottom: insets.bottom + SECTION,
+        paddingHorizontal: SCREEN_X,
+        gap: CARD,
       }}
     >
-      <Pressable onPress={() => router.back()}>
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.backHit}>
         <Text style={styles.back}>Back</Text>
       </Pressable>
       <Text style={styles.title}>Application queue</Text>
@@ -107,23 +115,34 @@ export default function AutonomousQueueScreen() {
           : "Live statuses from the server. Evidence appears only when it exists."}
       </Text>
 
-      {loading ? <ActivityIndicator color={colors.jade} /> : null}
-      {error ? (
-        <View style={styles.card}>
-          <Text style={styles.error}>{error}</Text>
-          <Pressable onPress={() => void load()}>
-            <Text style={styles.link}>Retry</Text>
-          </Pressable>
+      {loading ? (
+        <ActivityIndicator
+          color={colors.jade}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading application queue"
+        />
+      ) : null}
+      {!loading && error ? (
+        <View style={styles.bleed}>
+          <DataState
+            kind="error"
+            title="Couldn’t load queue"
+            body={error}
+            actionLabel="Retry"
+            onAction={() => void load()}
+          />
         </View>
       ) : null}
 
       {!loading && !error && items.length === 0 ? (
-        <View style={styles.card}>
-          <Text style={styles.value}>No autonomous applications yet</Text>
-          <Text style={styles.meta}>
-            When autonomous mode is on, swiping interested/priority on an eligible HireAsian
-            employer job will appear here.
-          </Text>
+        <View style={styles.bleed}>
+          <DataState
+            kind="empty"
+            title="No autonomous applications yet"
+            body="When autonomous mode is on, swiping interested/priority on an eligible HireAsian employer job will appear here."
+            actionLabel="Autonomous apply settings"
+            onAction={() => router.replace("/autonomous-apply")}
+          />
         </View>
       ) : null}
 
@@ -186,8 +205,10 @@ export default function AutonomousQueueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  backHit: { minHeight: 44, justifyContent: "center" },
   back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
@@ -208,6 +229,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
   error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
   link: { color: colors.jade, fontWeight: "600", marginTop: 8 },
+  bleed: { marginHorizontal: -SCREEN_X },
   cancelBtn: {
     marginTop: 8,
     minHeight: 44,

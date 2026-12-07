@@ -1,0 +1,143 @@
+{
+  "api": "http://127.0.0.1:8000",
+  "email": "final.cand.1796334585@example.com",
+  "steps": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "bad_login_401",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "resume_upload",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "confirm_facts",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 13
+      }
+    },
+    {
+      "name": "resumes_me_ready",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ready": true
+      }
+    },
+    {
+      "name": "ri_analyze",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "has_muted_items": true,
+        "snapshot_id": "9c161ecc-4a80-4f5f-8a7f-e78d097308b8"
+      }
+    },
+    {
+      "name": "jobs_list",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 5
+      }
+    },
+    {
+      "name": "job_detail",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "match",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "version": "match-1.0",
+        "score": null
+      }
+    },
+    {
+      "name": "swipe_interested_save",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "job_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+          "decision": "interested",
+          "autonomous_apply": null
+        }
+      }
+    },
+    {
+      "name": "saved_list",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 1
+      }
+    },
+    {
+      "name": "tailor_draft",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "data",
+          "note"
+        ]
+      }
+    },
+    {
+      "name": "apply_create_meter",
+      "ok": true,
+      "detail": {
+        "status": 402,
+        "detail": "Subscribe to prepare applications"
+      }
+    },
+    {
+      "name": "entitlements_price_honesty",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "price": "Price from App Store"
+      }
+    }
+  ],
+  "passed": true,
+  "failed": []
+}

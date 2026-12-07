@@ -1,19 +1,30 @@
+import { NarratedAnalyzeStepper } from "@/components/job/NarratedAnalyzeStepper";
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import {
   analyzeJobResume,
+  bucketByPriority,
   classificationLabel,
+  currentKeywordCoverage,
   decideImprovement,
   fetchJobResumeAnalysis,
   formatCoverageFraction,
   groupRequirements,
+  isMissingRequirement,
+  muteImprovement,
+  PRIORITY_BUCKET_LABELS,
+  projectedKeywordCoverage,
+  unmuteImprovement,
   userFacingJsriError,
   type JsriAnalysis,
   type JsriRequirement,
+  type PriorityBucketKey,
 } from "@/lib/jobs/resumeAnalysis";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { colors, fontSize, radius, space } from "@hireasian/tokens";
+import { fontSize, radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -27,6 +38,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 function CoverageCard({
   title,
   block,
+  projectedExtra,
 }: {
   title: string;
   block?: {
@@ -35,7 +47,11 @@ function CoverageCard({
     claimed_fraction?: number | null;
     counts?: Record<string, number>;
   };
+  /** Items the candidate marked "I have this" — drives the projected line. */
+  projectedExtra?: number;
 }) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const denom = block?.denominator ?? 0;
   if (!block || denom === 0) {
     return (
@@ -45,28 +61,62 @@ function CoverageCard({
       </View>
     );
   }
+  const current = currentKeywordCoverage(block);
+  const projected = projectedExtra != null ? projectedKeywordCoverage(block, projectedExtra) : null;
   return (
     <View style={styles.panel}>
       <Text style={styles.panelTitle}>{title}</Text>
       <Text style={styles.scoreLine}>
-        Demonstrated {formatCoverageFraction(block.demonstrated_fraction, denom)}
+        Current keyword coverage {formatCoverageFraction(current, denom)}
       </Text>
       <Text style={styles.muted}>
-        Claimed {formatCoverageFraction(block.claimed_fraction, denom)} · {denom} requirements
+        Demonstrated {formatCoverageFraction(block.demonstrated_fraction, denom)} · Claimed{" "}
+        {formatCoverageFraction(block.claimed_fraction, denom)} · {denom} requirements
       </Text>
+      {projected != null && projectedExtra ? (
+        <Text style={styles.body}>
+          Projected keyword coverage {formatCoverageFraction(projected, denom)} — only if you add
+          real evidence for the {projectedExtra} item{projectedExtra === 1 ? "" : "s"} you marked
+          “I have this”.
+        </Text>
+      ) : null}
       <Text style={styles.limit}>
-        Missing evidence is not proof you lack a skill. This is not a hiring prediction.
+        Keyword coverage of this posting’s requirements — not a chance of being hired. Missing
+        evidence is not proof you lack a skill.
       </Text>
     </View>
   );
 }
 
-function ReqCard({ req }: { req: JsriRequirement }) {
+type MissingDecision = "have" | "skip" | null;
+
+function ReqCard({
+  req,
+  highlight,
+  decision,
+  busy,
+  onHave,
+  onSkip,
+  onOpenTailor,
+}: {
+  req: JsriRequirement;
+  highlight?: boolean;
+  /** Present only for missing requirements. */
+  decision?: MissingDecision;
+  busy?: boolean;
+  onHave?: () => void;
+  onSkip?: () => void;
+  onOpenTailor?: () => void;
+}) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [open, setOpen] = useState(false);
   const evidence = req.mapping?.candidate_evidence || [];
+  const name = req.display_name || req.display_text || "requirement";
+  const missing = isMissingRequirement(req);
   return (
-    <View style={styles.panel}>
-      <Text style={styles.panelTitle}>{req.display_name || req.display_text}</Text>
+    <View style={[styles.panel, highlight && styles.panelHighlight]}>
+      <Text style={styles.panelTitle}>{name}</Text>
       <Text style={styles.badge}>{classificationLabel(req.mapping?.classification)}</Text>
       {req.priority ? (
         <Text style={styles.muted}>
@@ -83,7 +133,7 @@ function ReqCard({ req }: { req: JsriRequirement }) {
       {evidence.length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${open ? "Hide" : "Show"} evidence for ${req.display_name || "requirement"}`}
+          accessibilityLabel={`${open ? "Hide" : "Show"} evidence for ${name}`}
           onPress={() => setOpen((v) => !v)}
           style={styles.linkBtn}
         >
@@ -97,14 +147,60 @@ function ReqCard({ req }: { req: JsriRequirement }) {
             </Text>
           ))
         : null}
+      {missing && onHave && onSkip ? (
+        decision === "have" ? (
+          <>
+            <Text style={styles.info}>
+              Marked “I have this”. Nothing is added until you write it yourself in Tailor.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open tailor to add ${name}`}
+              onPress={onOpenTailor}
+              style={styles.linkBtn}
+            >
+              <Text style={styles.link}>Open in Tailor</Text>
+            </Pressable>
+          </>
+        ) : decision === "skip" ? (
+          <Text style={styles.muted}>Skipped — you don’t have this, and that’s fine.</Text>
+        ) : (
+          <View style={styles.missingActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`I have ${name} — add to draft`}
+              disabled={busy}
+              onPress={onHave}
+              style={[styles.missingBtn, styles.confirmBtn]}
+            >
+              {busy ? (
+                <ActivityIndicator color={colors.jade} />
+              ) : (
+                <Text style={styles.confirmLabel}>I have this — add to draft</Text>
+              )}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`I don’t have ${name} — skip`}
+              disabled={busy}
+              onPress={onSkip}
+              style={[styles.missingBtn, styles.rejectBtn]}
+            >
+              <Text style={styles.rejectLabel}>Don’t have this — skip</Text>
+            </Pressable>
+          </View>
+        )
+      ) : null}
     </View>
   );
 }
 
 export default function JobResumeAnalysisScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, focus } = useLocalSearchParams<{ id: string; focus?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const accessToken = useSessionStore((s) => s.accessToken);
   const [analysis, setAnalysis] = useState<JsriAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,6 +208,8 @@ export default function JobResumeAnalysisScreen() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [localDecisions, setLocalDecisions] = useState<Record<string, "have" | "skip">>({});
+  const [showMuted, setShowMuted] = useState(false);
   const inFlight = useRef(false);
 
   const load = useCallback(async () => {
@@ -141,55 +239,154 @@ export default function JobResumeAnalysisScreen() {
     inFlight.current = true;
     setAnalyzing(true);
     setError(null);
-    const previous = analysis;
+    setInfo(null);
     try {
       const data = await analyzeJobResume(id);
       setAnalysis(data);
       setInfo("Analysis updated from your current resume facts and this job posting.");
     } catch (e) {
+      // Keep the previous analysis on screen, but never fail silently.
       setError(userFacingJsriError(e));
-      if (previous) setAnalysis(previous);
     } finally {
       setAnalyzing(false);
       inFlight.current = false;
     }
   };
 
-  const onDecision = async (
+  const decideOne = async (
     improvementId: string,
     decision: "accept" | "reject" | "edit",
-  ) => {
-    if (!id || inFlight.current) return;
+  ): Promise<boolean> => {
+    if (!id || inFlight.current) return false;
+    inFlight.current = true;
     setBusyId(improvementId);
     setError(null);
     try {
       const data = await decideImprovement(id, improvementId, decision);
       setAnalysis(data);
-      if (decision === "edit") {
-        setInfo("Marked for edit — open Job tailor to change facts yourself. We never auto-write.");
-        router.push(`/job/resume-tailor/${id}`);
-        return;
-      }
-      setInfo(
-        decision === "accept"
-          ? "Noted — we did not change your resume facts. Edit facts separately if you want this on your profile."
-          : "Suggestion dismissed.",
-      );
+      return true;
+    } catch (e) {
+      setError(userFacingJsriError(e));
+      return false;
+    } finally {
+      setBusyId(null);
+      inFlight.current = false;
+    }
+  };
+
+  const onDecision = async (improvementId: string, decision: "accept" | "reject" | "edit") => {
+    const ok = await decideOne(improvementId, decision);
+    if (!ok) return;
+    if (decision === "edit") {
+      setInfo("Marked for edit — open Job tailor to change facts yourself. We never auto-write.");
+      router.push(`/job/resume-tailor/${id}`);
+      return;
+    }
+    setInfo(
+      decision === "accept"
+        ? "Noted — we did not change your resume facts. Edit facts separately if you want this on your profile."
+        : "Suggestion dismissed.",
+    );
+  };
+
+  const onMute = async (improvementId: string, mute: boolean) => {
+    if (!id || inFlight.current) return;
+    inFlight.current = true;
+    setBusyId(improvementId);
+    setError(null);
+    try {
+      const data = mute ? await muteImprovement(id, improvementId) : await unmuteImprovement(id, improvementId);
+      setAnalysis(data);
+      setInfo(mute ? "Hidden — your resume isn’t changed. You can show it again below." : "Showing this suggestion again.");
     } catch (e) {
       setError(userFacingJsriError(e));
     } finally {
       setBusyId(null);
+      inFlight.current = false;
     }
   };
 
+  const gapImprovementFor = (req: JsriRequirement) =>
+    (analysis?.improvements || []).find(
+      (i) => i.requirement_id === req.requirement_id && i.kind === "add_existing_evidence",
+    );
+
+  const decisionFor = (req: JsriRequirement): MissingDecision => {
+    const imp = gapImprovementFor(req);
+    if (imp?.candidate_decision === "edit") return "have";
+    if (imp?.candidate_decision === "reject") return "skip";
+    return localDecisions[req.requirement_id] ?? null;
+  };
+
+  const onHave = async (req: JsriRequirement) => {
+    const imp = gapImprovementFor(req);
+    if (imp && !imp.candidate_decision) {
+      const ok = await decideOne(imp.improvement_id, "edit");
+      if (!ok) return;
+    }
+    setLocalDecisions((d) => ({ ...d, [req.requirement_id]: "have" }));
+    router.push({
+      pathname: "/job/resume-tailor/[id]",
+      params: { id: id!, focus: req.requirement_id },
+    });
+  };
+
+  const onSkip = async (req: JsriRequirement) => {
+    const imp = gapImprovementFor(req);
+    if (imp && !imp.candidate_decision) {
+      const ok = await decideOne(imp.improvement_id, "reject");
+      if (!ok) return;
+    }
+    setLocalDecisions((d) => ({ ...d, [req.requirement_id]: "skip" }));
+  };
+
   const groups = groupRequirements(analysis?.requirements);
+  const missing = groups.not_evidenced.filter(isMissingRequirement);
+  const missingBuckets = bucketByPriority(missing);
+  const bucketOrder: PriorityBucketKey[] = ["critical", "bonus", "nice"];
+  const focusKey = (focus ?? "").trim().toLowerCase();
+  const isFocus = (r: JsriRequirement) =>
+    Boolean(focusKey) &&
+    (r.requirement_id.toLowerCase() === focusKey ||
+      (r.display_name ?? "").trim().toLowerCase() === focusKey);
+  const focusReq = (analysis?.requirements || []).find(isFocus);
+
   const groupOrder: Array<{ key: keyof typeof groups; title: string }> = [
     { key: "demonstrated", title: "Demonstrated evidence" },
     { key: "claimed", title: "Claimed only" },
     { key: "partial", title: "Partial or supported" },
     { key: "transferable", title: "Transferable evidence" },
-    { key: "not_evidenced", title: "No supporting evidence yet" },
   ];
+
+  const mandatoryHave = missing.filter(
+    (r) => r.priority === "mandatory" && r.kind === "skill" && decisionFor(r) === "have",
+  ).length;
+
+  const handledGapIds = new Set(missing.map((r) => r.requirement_id));
+  const visibleImprovements = (analysis?.improvements || []).filter(
+    (i) =>
+      !i.muted &&
+      !(i.kind === "add_existing_evidence" && i.requirement_id && handledGapIds.has(i.requirement_id)),
+  );
+  const mutedImprovements = (analysis?.improvements || []).filter((i) => i.muted);
+
+  const renderMissing = (r: JsriRequirement) => (
+    <ReqCard
+      key={r.requirement_id}
+      req={r}
+      highlight={isFocus(r)}
+      decision={decisionFor(r)}
+      busy={busyId === gapImprovementFor(r)?.improvement_id}
+      onHave={() => void onHave(r)}
+      onSkip={() => void onSkip(r)}
+      onOpenTailor={() =>
+        router.push({
+          pathname: "/job/resume-tailor/[id]",
+          params: { id: id!, focus: r.requirement_id },
+        })
+      }
+    />
+  );
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
@@ -207,17 +404,19 @@ export default function JobResumeAnalysisScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.jade} />
-          <Text style={styles.muted}>Analysing evidence for this job…</Text>
+        <View style={styles.centerTop}>
+          <NarratedAnalyzeStepper />
         </View>
       ) : null}
 
       {!loading && error && !analysis ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t analyse your resume"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+        />
       ) : null}
 
       {!loading && analysis ? (
@@ -228,6 +427,16 @@ export default function JobResumeAnalysisScreen() {
               above — not a chance of being hired.
             </Text>
 
+            {analyzing ? <NarratedAnalyzeStepper /> : null}
+
+            {error ? (
+              <View style={styles.panel} accessibilityRole="alert">
+                <Text style={styles.error}>{error}</Text>
+                <Button label="Try again" onPress={() => void runAnalyze()} disabled={analyzing} />
+              </View>
+            ) : null}
+            {info ? <Text style={styles.info}>{info}</Text> : null}
+
             <View style={styles.panel}>
               <Text style={styles.eyebrow}>EXISTING MATCH (match-1.0)</Text>
               <Text style={styles.scoreLine}>
@@ -236,21 +445,23 @@ export default function JobResumeAnalysisScreen() {
                   : "Not scored yet"}
               </Text>
               <Text style={styles.muted}>
-                Marketplace compatibility. Kept separate from requirement coverage below.
+                Marketplace compatibility, not a chance of being hired. Kept separate from keyword
+                coverage below.
               </Text>
               {(analysis.match_1_0?.data_limitations?.length ?? 0) > 0 ? (
                 <Text style={styles.limit}>{analysis.match_1_0!.data_limitations!.join(" · ")}</Text>
               ) : null}
             </View>
 
-            <Text style={styles.sectionTitle}>Requirement coverage</Text>
+            <Text style={styles.sectionTitle}>Keyword coverage</Text>
             <Text style={styles.muted}>
               {analysis.requirement_coverage?.disclaimer ||
-                "Demonstrated and claimed coverage are shown separately. No single JSRI hireability score."}
+                "Demonstrated and claimed coverage are shown separately. Not a hireability score."}
             </Text>
             <CoverageCard
               title="Mandatory skills"
               block={analysis.requirement_coverage?.mandatory_skills}
+              projectedExtra={mandatoryHave > 0 ? mandatoryHave : undefined}
             />
             <CoverageCard
               title="Preferred skills"
@@ -263,14 +474,44 @@ export default function JobResumeAnalysisScreen() {
                 <Text style={styles.body}>
                   {(analysis.application_readiness.state || "unknown").replace(/_/g, " ")}
                 </Text>
-                <Text style={styles.limit}>{analysis.application_readiness.note}</Text>
+                {analysis.application_readiness.note ? (
+                  <Text style={styles.limit}>{analysis.application_readiness.note}</Text>
+                ) : null}
               </View>
             ) : null}
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            {info ? <Text style={styles.info}>{info}</Text> : null}
+            {focusReq && !missing.includes(focusReq) ? (
+              <>
+                <Text style={styles.sectionTitle}>You asked about</Text>
+                <ReqCard req={focusReq} highlight />
+              </>
+            ) : null}
+
+            {missing.length > 0 ? (
+              <>
+                <Text style={styles.sectionTitle}>Not evidenced yet</Text>
+                <Text style={styles.muted}>
+                  Only say “I have this” if it’s true — we won’t add anything you haven’t written.
+                </Text>
+                {bucketOrder.map((key) => {
+                  const list = missingBuckets[key];
+                  if (!list.length) return null;
+                  return (
+                    <View key={key} style={styles.group}>
+                      <Text style={styles.groupTitle}>
+                        {PRIORITY_BUCKET_LABELS[key]} ({list.length})
+                      </Text>
+                      {list.map(renderMissing)}
+                    </View>
+                  );
+                })}
+              </>
+            ) : null}
 
             <Text style={styles.sectionTitle}>Requirements & evidence</Text>
+            {groupOrder.every(({ key }) => groups[key].length === 0) ? (
+              <Text style={styles.muted}>No evidenced requirements to show yet.</Text>
+            ) : null}
             {groupOrder.map(({ key, title }) => {
               const list = groups[key];
               if (!list.length) return null;
@@ -278,7 +519,7 @@ export default function JobResumeAnalysisScreen() {
                 <View key={key} style={styles.group}>
                   <Text style={styles.groupTitle}>{title}</Text>
                   {list.map((r) => (
-                    <ReqCard key={r.requirement_id} req={r} />
+                    <ReqCard key={r.requirement_id} req={r} highlight={isFocus(r)} />
                   ))}
                 </View>
               );
@@ -288,55 +529,102 @@ export default function JobResumeAnalysisScreen() {
             <Text style={styles.muted}>
               Optional. Accepting only records your decision — we never change resume facts here.
             </Text>
-            {(analysis.improvements || []).length === 0 ? (
-              <Text style={styles.muted}>No improvement suggestions for this analysis.</Text>
+            {visibleImprovements.length === 0 ? (
+              <Text style={styles.muted}>No other improvement suggestions for this analysis.</Text>
             ) : (
-              (analysis.improvements || []).map((imp) => (
-                <View key={imp.improvement_id} style={styles.panel}>
-                  <Text style={styles.panelTitle}>{imp.title}</Text>
-                  <Text style={styles.body}>{imp.action}</Text>
-                  {imp.why ? <Text style={styles.muted}>{imp.why}</Text> : null}
-                  {imp.candidate_decision ? (
-                    <Text style={styles.info}>Your decision: {imp.candidate_decision}</Text>
-                  ) : (
-                    <View style={styles.actions}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Accept suggestion ${imp.title}`}
-                        disabled={busyId === imp.improvement_id}
-                        onPress={() => void onDecision(imp.improvement_id, "accept")}
-                        style={[styles.actionBtn, styles.confirmBtn]}
-                      >
-                        {busyId === imp.improvement_id ? (
-                          <ActivityIndicator color={colors.jade} />
-                        ) : (
-                          <Text style={styles.confirmLabel}>Accept</Text>
-                        )}
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Edit suggestion ${imp.title} in tailor`}
-                        disabled={busyId === imp.improvement_id}
-                        onPress={() => void onDecision(imp.improvement_id, "edit")}
-                        style={[styles.actionBtn, styles.rejectBtn]}
-                      >
-                        <Text style={styles.rejectLabel}>Edit</Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Dismiss suggestion ${imp.title}`}
-                        disabled={busyId === imp.improvement_id}
-                        onPress={() => void onDecision(imp.improvement_id, "reject")}
-                        style={[styles.actionBtn, styles.rejectBtn]}
-                      >
-                        <Text style={styles.rejectLabel}>Dismiss</Text>
-                      </Pressable>
-                    </View>
-                  )}
-                  {imp.note ? <Text style={styles.limit}>{imp.note}</Text> : null}
-                </View>
-              ))
+              visibleImprovements.map((imp) => {
+                const busy = busyId === imp.improvement_id;
+                return (
+                  <View key={imp.improvement_id} style={styles.panel}>
+                    <Text style={styles.panelTitle}>{imp.title}</Text>
+                    <Text style={styles.body}>{imp.action}</Text>
+                    {imp.why ? <Text style={styles.muted}>{imp.why}</Text> : null}
+                    {imp.candidate_decision ? (
+                      <Text style={styles.info}>Your decision: {imp.candidate_decision}</Text>
+                    ) : (
+                      <>
+                        <View style={styles.actions}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Accept suggestion ${imp.title}`}
+                            disabled={busy}
+                            onPress={() => void onDecision(imp.improvement_id, "accept")}
+                            style={[styles.actionBtn, styles.confirmBtn]}
+                          >
+                            {busy ? (
+                              <ActivityIndicator color={colors.jade} />
+                            ) : (
+                              <Text style={styles.confirmLabel}>Accept</Text>
+                            )}
+                          </Pressable>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Edit suggestion ${imp.title} in tailor`}
+                            disabled={busy}
+                            onPress={() => void onDecision(imp.improvement_id, "edit")}
+                            style={[styles.actionBtn, styles.rejectBtn]}
+                          >
+                            <Text style={styles.rejectLabel}>Edit</Text>
+                          </Pressable>
+                        </View>
+                        <View style={styles.actions}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Dismiss suggestion ${imp.title}`}
+                            disabled={busy}
+                            onPress={() => void onDecision(imp.improvement_id, "reject")}
+                            style={[styles.actionBtn, styles.rejectBtn]}
+                          >
+                            <Text style={styles.rejectLabel}>Dismiss</Text>
+                          </Pressable>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Mute ${imp.title} — hides it, does not change your resume`}
+                            disabled={busy}
+                            onPress={() => void onMute(imp.improvement_id, true)}
+                            style={[styles.actionBtn, styles.rejectBtn]}
+                          >
+                            <Text style={styles.rejectLabel}>Mute</Text>
+                          </Pressable>
+                        </View>
+                      </>
+                    )}
+                    {imp.note ? <Text style={styles.limit}>{imp.note}</Text> : null}
+                  </View>
+                );
+              })
             )}
+
+            {mutedImprovements.length > 0 ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showMuted }}
+                  onPress={() => setShowMuted((v) => !v)}
+                  style={styles.linkBtn}
+                >
+                  <Text style={styles.link}>
+                    {showMuted ? "Hide" : "Show"} muted suggestions ({mutedImprovements.length})
+                  </Text>
+                </Pressable>
+                {showMuted
+                  ? mutedImprovements.map((imp) => (
+                      <View key={imp.improvement_id} style={styles.panel}>
+                        <Text style={styles.panelTitle}>{imp.title}</Text>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Show ${imp.title} again`}
+                          disabled={busyId === imp.improvement_id}
+                          onPress={() => void onMute(imp.improvement_id, false)}
+                          style={[styles.actionBtn, styles.rejectBtn]}
+                        >
+                          <Text style={styles.rejectLabel}>Show again</Text>
+                        </Pressable>
+                      </View>
+                    ))
+                  : null}
+              </>
+            ) : null}
 
             <Pressable
               accessibilityRole="button"
@@ -376,7 +664,8 @@ export default function JobResumeAnalysisScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",
@@ -467,8 +756,18 @@ const styles = StyleSheet.create({
   },
   linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  centerTop: { paddingHorizontal: parseInt(space.screenX, 10), paddingTop: 8 },
+  panelHighlight: { borderWidth: 2, borderColor: colors.jade },
+  missingActions: { gap: 8, marginTop: 4 },
+  missingBtn: {
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
   error: { fontSize: 13, color: colors.danger },
   info: { fontSize: 13, color: colors.jade },
 });

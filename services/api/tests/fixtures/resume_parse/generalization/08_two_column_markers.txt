@@ -1,0 +1,22 @@
+Priya Shah					San Jose, CA
+priya.shah@example.com				+1 408 555 0199
+
+SUMMARY					SKILLS
+Product designer focused on			Figma | Prototyping | Design systems
+B2B dashboards and research.			User interviews | Accessibility
+
+WORK HISTORY
+Product Designer — Nova Health | Jun 2022 – Present
+- Designed clinician dashboard flows in Figma
+- Ran 12 user interviews for medication reminders
+- Partnered with engineers on component library tokens
+
+UX Designer — Bright Clinic | Aug 2019 – May 2022
+- Shipped patient intake redesign
+- Documented accessibility checklist for web
+
+EDUCATION
+BFA Interaction Design — California College of the Arts | 2019
+
+| Portfolio | Dribbble | Behance |
+| https://example.com/priya | https://example.com/d | https://example.com/b |

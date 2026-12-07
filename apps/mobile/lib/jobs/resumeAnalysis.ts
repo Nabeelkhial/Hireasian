@@ -3,7 +3,7 @@
  * Separate from match-1.0 fit scores.
  */
 
-import { ApiError, apiGet, apiPost } from "@/lib/api";
+import { ApiError, apiDelete, apiGet, apiPost } from "@/lib/api";
 
 export type JsriMapping = {
   classification?: string;
@@ -80,13 +80,17 @@ export type JsriAnalysis = {
   };
   improvements?: Array<{
     improvement_id: string;
+    requirement_id?: string;
     kind?: string;
     title?: string;
     action?: string;
     why?: string;
     candidate_decision?: string;
+    /** Display-only hide; does not change the resume. */
+    muted?: boolean;
     note?: string;
   }>;
+  improvement_muted_ids?: string[];
   application_readiness?: {
     state?: string;
     reasons?: string[];
@@ -152,6 +156,20 @@ export async function decideImprovement(
   return res.data;
 }
 
+function improvementMutePath(jobId: string, improvementId: string) {
+  return `${base(jobId)}/improvements/${encodeURIComponent(improvementId)}/mute`;
+}
+
+export async function muteImprovement(jobId: string, improvementId: string): Promise<JsriAnalysis> {
+  const res = await apiPost<Envelope<JsriAnalysis>>(improvementMutePath(jobId, improvementId), {});
+  return res.data;
+}
+
+export async function unmuteImprovement(jobId: string, improvementId: string): Promise<JsriAnalysis> {
+  const res = await apiDelete<Envelope<JsriAnalysis>>(improvementMutePath(jobId, improvementId));
+  return res.data;
+}
+
 export function formatCoverageFraction(value: number | null | undefined, denom?: number): string {
   if (value == null || denom === 0) {
     return "Not enough structured requirements";
@@ -214,4 +232,55 @@ export function groupRequirements(reqs: JsriRequirement[] | undefined): Record<s
     }
   }
   return groups;
+}
+
+export type PriorityBucketKey = "critical" | "bonus" | "nice";
+
+export const PRIORITY_BUCKET_LABELS: Record<PriorityBucketKey, string> = {
+  critical: "Critical",
+  bonus: "Bonus",
+  nice: "Nice to have",
+};
+
+const MISSING_CLASSES = new Set(["no_evidence_found", "ambiguous_or_conflicting"]);
+
+export function isMissingRequirement(r: JsriRequirement): boolean {
+  const cls = r.mapping?.classification;
+  return Boolean(cls && MISSING_CLASSES.has(cls));
+}
+
+/**
+ * Bucket requirements by the posting's own priority:
+ * mandatory → Critical, preferred → Bonus, anything else (responsibility, unknown) → Nice.
+ */
+export function bucketByPriority(
+  reqs: JsriRequirement[] | undefined,
+): Record<PriorityBucketKey, JsriRequirement[]> {
+  const out: Record<PriorityBucketKey, JsriRequirement[]> = { critical: [], bonus: [], nice: [] };
+  for (const r of reqs ?? []) {
+    if (r.priority === "mandatory") out.critical.push(r);
+    else if (r.priority === "preferred") out.bonus.push(r);
+    else out.nice.push(r);
+  }
+  return out;
+}
+
+/** Keyword coverage = demonstrated + claimed share of the requirement set. Not a hire chance. */
+export function currentKeywordCoverage(block: JsriCoverageBlock | undefined): number | null {
+  if (!block || !block.denominator) return null;
+  if (block.demonstrated_fraction == null && block.claimed_fraction == null) return null;
+  return Math.min(1, (block.demonstrated_fraction ?? 0) + (block.claimed_fraction ?? 0));
+}
+
+/**
+ * Coverage if the candidate adds real evidence for `extraEvidenced` items they said they have.
+ * Purely arithmetic on the existing denominator; never invents requirements.
+ */
+export function projectedKeywordCoverage(
+  block: JsriCoverageBlock | undefined,
+  extraEvidenced: number,
+): number | null {
+  const cur = currentKeywordCoverage(block);
+  if (cur == null || !block?.denominator) return null;
+  return Math.min(1, cur + Math.max(0, extraEvidenced) / block.denominator);
 }

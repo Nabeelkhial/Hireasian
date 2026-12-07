@@ -22,6 +22,8 @@ from app.models.job_resume_intelligence import JobResumeAnalysisSnapshot
 from app.models.job_resume_version import JobResumeVersion
 from app.models.career_potential import CareerDevelopmentPlan, CareerPotentialSnapshot
 from app.models.interview_intelligence import InterviewMockAnswer, InterviewMockSession
+from app.models.suggestion_mute import SuggestionMute
+from app.models.screening_answer import CandidateScreeningAnswer
 from app.models.company_board import CompanyBoard
 from app.models.employer import (
     EmployerUser,
@@ -80,4 +82,6 @@ __all__ = [
     "InterviewMockAnswer",
     "InterviewMockSession",
     "Swipe",
+    "SuggestionMute",
+    "CandidateScreeningAnswer",
 ]

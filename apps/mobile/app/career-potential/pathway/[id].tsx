@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { DataState } from "@/components/ui/DataState";
 import {
   createPlan,
   fetchPathway,
@@ -8,9 +9,10 @@ import {
   type CpiPathway,
 } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
-import { colors, radius, space } from "@hireasian/tokens";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { radius, space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -22,6 +24,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function PathwayDetailScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -88,16 +92,22 @@ export default function PathwayDetailScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}>
+        <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Loading pathway…">
           <ActivityIndicator color={colors.jade} />
+          <Text style={styles.muted}>Loading pathway…</Text>
         </View>
       ) : null}
 
       {!loading && error && !pathway ? (
-        <View style={styles.center}>
-          <Text style={styles.stateTitle}>{error}</Text>
-          <Button label="Try again" onPress={() => void load()} />
-        </View>
+        <DataState
+          kind="error"
+          title="Couldn’t load this pathway"
+          body={error}
+          actionLabel="Try again"
+          onAction={() => void load()}
+          secondaryLabel="Go back"
+          onSecondary={() => router.back()}
+        />
       ) : null}
 
       {!loading && pathway ? (
@@ -161,7 +171,8 @@ export default function PathwayDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: "row",
