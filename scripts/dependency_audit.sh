@@ -13,7 +13,7 @@ if command -v uv >/dev/null 2>&1; then
   echo "-- API (pip-audit) --"
   if (
     cd "$ROOT/services/api"
-    uv run --with pip-audit pip-audit -q
+    uv run --with pip-audit pip-audit --progress-spinner off --skip-editable
   ); then
     echo "api: pip-audit clean"
   else
@@ -24,7 +24,7 @@ if command -v uv >/dev/null 2>&1; then
   echo "-- Ingestion (pip-audit) --"
   if (
     cd "$ROOT/services/ingestion"
-    uv run --with pip-audit pip-audit -q
+    uv run --with pip-audit pip-audit --progress-spinner off --skip-editable
   ); then
     echo "ingestion: pip-audit clean"
   else

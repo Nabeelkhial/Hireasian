@@ -1,6 +1,6 @@
 # Final Blocker Register
 
-**Updated:** 2026-12-04 (final-completion pass)  
+**Updated:** 2026-12-08 (completion graph loop)  
 **Rule:** BLOCKED ≠ PASS. Independent work continued.
 
 | ID | Sev | Area | Blocker | Owner | Status |
@@ -12,9 +12,9 @@
 | BLK-05 | P0 | Push | APNs/FCM + expo-notifications | Human credentials | OPEN |
 | BLK-06 | P0 | Auth | Google/Apple OAuth client IDs | Human | OPEN |
 | BLK-07 | P0 | Store packaging | EAS `projectId` still placeholder | Human Expo account | OPEN |
-| BLK-08 | P1 | Git remote | No remotes — Actions unverified | Human add remote | OPEN |
+| BLK-08 | P1 | Git remote | `origin` = github.com/Nabeelkhial/Hireasian; CI runs on push to main | — | CLEARED 2026-12-08 |
 | BLK-09 | P1 | A11y device | VoiceOver/TalkBack | Device lab after emulator | OPEN |
-| BLK-10 | P2 | Git hygiene | Large dirty tree on main | Human review/commit | OPEN |
+| BLK-10 | P2 | Git hygiene | Tree committed; Maestro artifacts git-ignored | — | CLEARED 2026-12-08 |
 | BLK-11 | P1 | Maestro execution | Flows not run (no booted target) | After BLK-02 | OPEN |
 
 ## Cleared / improved this pass

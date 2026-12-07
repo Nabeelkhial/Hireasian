@@ -44,3 +44,6 @@ htmlcov/
 services/api/uploads/
 backups/
 
+
+# Maestro run artifacts (logs/screenshots, ~100 MB) — regenerate locally
+docs/operations/maestro-runs/
