@@ -86,7 +86,7 @@ export default function OnboardingStepScreen() {
 
   const goBack = () => {
     if (stepNo <= 1) router.replace("/welcome");
-    else router.push(`/onboarding/${stepNo - 1}`);
+    else router.push(`/onboarding/${stepNo - 1}?dir=back`);
   };
 
   const finishOnboarding = async () => {
@@ -235,12 +235,14 @@ export default function OnboardingStepScreen() {
             <View style={styles.row2}>
               <Field
                 label="First name"
+                testID="onboarding-first"
                 value={store.first}
                 onChangeText={store.setFirst}
                 autoComplete="given-name"
               />
               <Field
                 label="Last name"
+                testID="onboarding-last"
                 value={store.last}
                 onChangeText={store.setLast}
                 autoComplete="family-name"
@@ -248,6 +250,7 @@ export default function OnboardingStepScreen() {
             </View>
             <Field
               label="Email"
+              testID="onboarding-email"
               value={store.email}
               onChangeText={store.setEmail}
               autoComplete="email"
@@ -290,6 +293,7 @@ export default function OnboardingStepScreen() {
             </View>
             <PasswordField
               label="Password"
+              testID="onboarding-password"
               value={store.password}
               onChangeText={store.setPassword}
               showStrength={store.authMode === "create"}

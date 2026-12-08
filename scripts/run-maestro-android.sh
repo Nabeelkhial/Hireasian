@@ -3,6 +3,8 @@
 # Modes:
 #   APP_MODE=standalone (default) — APK com.hireasian.candidate (EAS profile e2e-android)
 #   APP_MODE=expogo — Expo Go + Metro (EXPO_URL, reverse 8081/8082)
+#     Start Metro with beta-honest flags (04 asserts no lab unlocks):
+#     EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS=0 npx expo start --port 8082
 #
 # Usage:
 #   ./scripts/run-maestro-android.sh
@@ -20,7 +22,10 @@ EXPO_URL="${EXPO_URL:-exp://127.0.0.1:8082}"
 METRO_PORT="${METRO_PORT:-8082}"
 
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
-export PATH="${HOME}/.maestro/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+# ponytail: Maestro 2 needs Java 17+; macOS default java is often older.
+export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk}"
+
+export PATH="${JAVA_HOME}/bin:${HOME}/.maestro/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
 
 mkdir -p "$OUT"
 exec > >(tee "$OUT/runner.log") 2>&1

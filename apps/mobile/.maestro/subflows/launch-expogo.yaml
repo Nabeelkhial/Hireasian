@@ -1,4 +1,4 @@
-# Expo Go + Metro: reopen project after launch, dismiss overlays, wait for Welcome.
+# Expo Go + Metro: reopen project after launch, dismiss overlays, wait for Welcome or tabs.
 # Env: EXPO_URL (e.g. exp://127.0.0.1:8082), CLEAR_STATE=true|false
 appId: ${APP_ID}
 ---
@@ -17,9 +17,17 @@ appId: ${APP_ID}
 - openLink: ${EXPO_URL}?disableOnboarding=1
 - runFlow:
     file: dismiss-expo-overlay.yaml
+# Expo Go home ("Development servers") means the deep link didn't stick — open it again.
+# Back here would quit Expo Go.
+- runFlow:
+    when:
+      visible: "Development servers"
+    commands:
+      - openLink: ${EXPO_URL}?disableOnboarding=1
+# ponytail: id is a regex — logged-out lands on Welcome, logged-in (CLEAR_STATE=false) on tabs.
 - extendedWaitUntil:
     visible:
-      id: welcome-get-started
+      id: "welcome-get-started|tab-discover"
     timeout: 120000
 - runFlow:
     file: dismiss-expo-overlay.yaml

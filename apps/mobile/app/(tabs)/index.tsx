@@ -1,6 +1,8 @@
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
+import { CountUp } from "@/components/motion/CountUp";
 import { PressScale } from "@/components/motion/PressScale";
+import { Spotlight } from "@/components/motion/Spotlight";
 import { DataState } from "@/components/ui/DataState";
 import { MatchPill } from "@/components/ui/MatchPill";
 import { ScoreRing } from "@/components/ui/ScoreRing";
@@ -11,6 +13,7 @@ import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { fontSize, radius, space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useCallback, useMemo, useState } from "react";
 import {
   Pressable,
@@ -19,6 +22,7 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type RecJob = {
@@ -27,6 +31,18 @@ type RecJob = {
   company_name: string;
   reason?: string;
   match_score?: number;
+  positive_signals?: string[];
+  potential_concerns?: string[];
+};
+
+type RecApi = {
+  job_id: string;
+  title: string;
+  company_name: string;
+  reason?: string;
+  fit_score?: number;
+  positive_signals?: string[];
+  potential_concerns?: string[];
 };
 
 type MeLite = {
@@ -47,6 +63,12 @@ export default function TodayScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const [expanded, setExpanded] = useState<string | null>(null);
+  // Expanding cards: the row's frame springs open; detail text fades in/out.
+  const rowLayout = reduceMotion ? undefined : LinearTransition.springify().damping(22).stiffness(260);
+  const detailIn = reduceMotion ? undefined : FadeIn.duration(180);
+  const detailOut = reduceMotion ? undefined : FadeOut.duration(120);
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
   const candidate = useSessionStore((s) => s.candidate);
@@ -76,13 +98,24 @@ export default function TodayScreen() {
     try {
       const [meBody, recRes, riRes] = await Promise.allSettled([
         apiGet<MeLite>("/api/v1/auth/me"),
-        apiGet<{ data: RecJob[] }>("/api/v1/recommendations?mode=best&limit=3"),
+        apiGet<{ data: RecApi[] }>("/api/v1/recommendations?mode=best&limit=3"),
         fetchResumeIntelligence(),
       ]);
       if (meBody.status === "rejected") throw meBody.reason;
       setMe(meBody.value);
       if (recRes.status === "fulfilled") {
-        setRecs(recRes.value.data ?? []);
+        // API sends job_id / fit_score; the screen and next-action card read id / match_score.
+        setRecs(
+          (recRes.value.data ?? []).map((r) => ({
+            id: r.job_id,
+            title: r.title,
+            company_name: r.company_name,
+            reason: r.reason,
+            match_score: r.fit_score,
+            positive_signals: r.positive_signals,
+            potential_concerns: r.potential_concerns,
+          })),
+        );
       } else {
         setRecs([]);
         setRecsError(true);
@@ -163,6 +196,7 @@ export default function TodayScreen() {
 
         {!loading ? (
           <EnterUp delayMs={40}>
+            <Spotlight radius={parseInt(radius.card, 10)}>
             <PressScale
               accessibilityRole="button"
               accessibilityLabel={nextAction.cta}
@@ -186,6 +220,7 @@ export default function TodayScreen() {
                 ) : null}
               </View>
             </PressScale>
+            </Spotlight>
           </EnterUp>
         ) : null}
 
@@ -223,7 +258,7 @@ export default function TodayScreen() {
           <EnterUp delayMs={100}>
             <Text style={styles.sectionLabel}>Applications today</Text>
             <Text style={styles.sectionMeta}>
-              {me?.applications_count_day ?? candidate?.applications_count_day ?? 0}
+              <CountUp value={me?.applications_count_day ?? candidate?.applications_count_day ?? 0} />
               {me?.applications_daily_cap || candidate?.applications_daily_cap
                 ? ` / ${me?.applications_daily_cap ?? candidate?.applications_daily_cap} prep cap`
                 : ""}
@@ -262,31 +297,54 @@ export default function TodayScreen() {
               Explainable matches — never a probability of getting hired.
             </Text>
             <View style={styles.recList}>
-              {recs.map((r) => (
-                <PressScale
-                  key={r.id}
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/job/${r.id}`)}
-                  style={styles.recRow}
-                >
-                  <View style={styles.recTop}>
-                    <Text style={[styles.recTitle, { flex: 1 }]} numberOfLines={1}>
-                      {r.title}
-                    </Text>
-                    {typeof r.match_score === "number" ? (
-                      <MatchPill score={r.match_score} />
-                    ) : null}
-                  </View>
-                  <Text style={styles.recCompany} numberOfLines={1}>
-                    {r.company_name}
-                  </Text>
-                  {r.reason ? (
-                    <Text style={styles.recReason} numberOfLines={2}>
-                      {r.reason}
-                    </Text>
-                  ) : null}
-                </PressScale>
-              ))}
+              {recs.map((r) => {
+                const open = expanded === r.id;
+                return (
+                  <Animated.View key={r.id} layout={rowLayout}>
+                    <PressScale
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: open }}
+                      accessibilityHint={open ? "Collapses the reasons" : "Shows why this job fits"}
+                      onPress={() => setExpanded(open ? null : r.id)}
+                      style={styles.recRow}
+                    >
+                      <View style={styles.recTop}>
+                        <Text style={[styles.recTitle, { flex: 1 }]} numberOfLines={1}>
+                          {r.title}
+                        </Text>
+                        {typeof r.match_score === "number" ? (
+                          <MatchPill score={r.match_score} />
+                        ) : null}
+                      </View>
+                      <Text style={styles.recCompany} numberOfLines={1}>
+                        {r.company_name}
+                      </Text>
+                      {r.reason ? (
+                        <Text style={styles.recReason} numberOfLines={open ? undefined : 2}>
+                          {r.reason}
+                        </Text>
+                      ) : null}
+                      {open ? (
+                        <Animated.View entering={detailIn} exiting={detailOut} style={styles.recMore}>
+                          {(r.positive_signals ?? []).map((t) => (
+                            <Text key={`+${t}`} style={styles.recPlus}>+ {t}</Text>
+                          ))}
+                          {(r.potential_concerns ?? []).map((t) => (
+                            <Text key={`-${t}`} style={styles.recMinus}>– {t}</Text>
+                          ))}
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => router.push(`/job/${r.id}`)}
+                            hitSlop={8}
+                          >
+                            <Text style={styles.link}>Open job →</Text>
+                          </Pressable>
+                        </Animated.View>
+                      ) : null}
+                    </PressScale>
+                  </Animated.View>
+                );
+              })}
             </View>
           </EnterUp>
         ) : null}
@@ -485,6 +543,9 @@ const makeStyles = (colors: ThemeColors) =>
     fontSize: 13,
     color: colors.muted,
   },
+  recMore: { marginTop: 6, gap: 4 },
+  recPlus: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, color: colors.jade },
+  recMinus: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, color: colors.muted },
   recReason: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",

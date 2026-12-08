@@ -19,16 +19,25 @@ appId: ${APP_ID}
 - assertVisible:
     id: onboarding-continue
 - tapOn:
-    below: "First name"
+    id: onboarding-first
 - inputText: "Maestro"
+# ponytail: Expo Go's dev menu sometimes pops while typing; close it if it does.
+- runFlow:
+    file: subflows/dismiss-expo-overlay.yaml
 - tapOn:
-    below: "Last name"
+    id: onboarding-last
 - inputText: "Smoke"
 - tapOn:
-    below: "Email"
+    id: onboarding-email
 - inputRandomEmail
+- hideKeyboard
+# ponytail: password sits below the fold once the keyboard has been up.
+- scrollUntilVisible:
+    element:
+      id: onboarding-password
+    direction: DOWN
 - tapOn:
-    below: "Password"
+    id: onboarding-password
 - inputText: "MaestroSmoke1"
 - hideKeyboard
 # Country chips sit below the fold on short AVD viewports.

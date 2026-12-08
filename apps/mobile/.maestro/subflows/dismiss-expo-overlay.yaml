@@ -20,11 +20,6 @@ appId: ${APP_ID}
       - pressKey: back
 - runFlow:
     when:
-      visible: "Development servers"
-    commands:
-      - pressKey: back
-- runFlow:
-    when:
       visible: "Fast Refresh"
     commands:
       - pressKey: back

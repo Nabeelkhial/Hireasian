@@ -1,17 +1,29 @@
+import { SPRING_SNAP } from "@/lib/motion/easing";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
 import { Tabs } from "expo-router";
-import { View } from "react-native";
+import { useEffect } from "react";
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
+/** Tab indicator: springs dot ↔ bar and idle ↔ jade as focus moves (interruptible). */
 function TabMark({ focused, active, idle }: { focused: boolean; active: string; idle: string }) {
+  const reduceMotion = useReducedMotion();
+  const p = useSharedValue(focused ? 1 : 0);
+  useEffect(() => {
+    p.value = reduceMotion ? (focused ? 1 : 0) : withSpring(focused ? 1 : 0, SPRING_SNAP);
+  }, [focused, reduceMotion, p]);
+  const style = useAnimatedStyle(() => ({
+    width: 6 + 12 * p.value,
+    backgroundColor: interpolateColor(p.value, [0, 1], [idle, active]),
+  }));
   return (
-    <View
-      style={{
-        width: focused ? 18 : 6,
-        height: 4,
-        borderRadius: 2,
-        backgroundColor: focused ? active : idle,
-        marginBottom: 2,
-      }}
+    <Animated.View
+      style={[{ height: 4, borderRadius: 2, marginBottom: 2 }, style]}
       accessibilityElementsHidden
     />
   );

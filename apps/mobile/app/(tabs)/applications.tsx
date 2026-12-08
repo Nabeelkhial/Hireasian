@@ -2,6 +2,7 @@ import { BrandLoader } from "@/components/brand/BrandLoader";
 import { JobListRow } from "@/components/list/JobListRow";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
+import { CountUp } from "@/components/motion/CountUp";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { apiGet, apiPatch } from "@/lib/api";
 import {
@@ -259,7 +260,7 @@ export default function ApplicationsScreen() {
           <EnterUp delayMs={stagger(1)}>
             <View style={styles.statsRow}>
               <View style={styles.statCard}>
-                <Text style={styles.statNum}>{activeCount}</Text>
+                <CountUp style={styles.statNum} value={activeCount} />
                 <Text style={styles.statLabel}>Active</Text>
               </View>
             </View>

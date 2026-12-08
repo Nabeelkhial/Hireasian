@@ -1,4 +1,5 @@
 import { SwipeCard, type SwipeCardJob } from "@/components/discover/SwipeCard";
+import { Magnetic } from "@/components/motion/Magnetic";
 import {
   applyDecision,
   createDeckState,
@@ -17,6 +18,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  FadeInDown,
+  FadeOutDown,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -32,9 +35,7 @@ function hapticMedium() {
 }
 
 function hapticSuccess() {
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-    () => undefined,
-  );
+  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 }
 
 type Props = {
@@ -137,9 +138,7 @@ export function SwipeDeck({
       }
       // Gesture fling keeps slight bounce; button twin (v≈0) settles with zero bounce.
       const fromGesture = Math.abs(velocityX) + Math.abs(velocityY) > 40;
-      const base = fromGesture
-        ? SPRING_FLY
-        : { damping: 24, stiffness: 260, mass: 0.85 };
+      const base = fromGesture ? SPRING_FLY : { damping: 24, stiffness: 260, mass: 0.85 };
       dx.value = withSpring(flyX, { ...base, velocity: velocityX });
       dy.value = withSpring(flyY, { ...base, velocity: velocityY }, (finished) => {
         if (finished) runOnJS(commit)(decision);
@@ -173,8 +172,7 @@ export function SwipeDeck({
       const fastX = Math.abs(e.velocityX) > 900;
       const fastUp = e.velocityY < -900;
       if (Math.abs(e.translationX) > 110 || (fastX && Math.abs(e.translationX) > 40)) {
-        const towardRight =
-          Math.abs(e.translationX) > 40 ? e.translationX > 0 : e.velocityX > 0;
+        const towardRight = Math.abs(e.translationX) > 40 ? e.translationX > 0 : e.velocityX > 0;
         decision = towardRight ? "interested" : "pass";
       } else if (e.translationY < -130 || (fastUp && e.translationY < -40)) {
         decision = "priority";
@@ -212,14 +210,42 @@ export function SwipeDeck({
   const noStyle = useAnimatedStyle(() => ({ opacity: noO.value }));
   const prioStyle = useAnimatedStyle(() => ({ opacity: prioO.value }));
 
+  // Shown under the deck and on the empty state, so the last card can be undone too.
+  const undoToast = state.toast ? (
+    <Animated.View
+      entering={reduceMotion ? undefined : FadeInDown.duration(200)}
+      exiting={reduceMotion ? undefined : FadeOutDown.duration(140)}
+      style={styles.toast}
+      accessibilityRole="summary"
+    >
+      <Text style={styles.toastText}>{state.toast}</Text>
+      <Pressable
+        testID="discover-undo"
+        accessibilityRole="button"
+        accessibilityLabel="Undo"
+        onPress={() => {
+          hapticSuccess();
+          const last = state.history[state.history.length - 1];
+          if (last) onUndo?.(last.jobId);
+          setState(undoDecision);
+          // Animated undo: the card flies back from the side it left. Springs, so a
+          // new drag mid-return takes over (interruptible).
+          if (last && !reduceMotion) {
+            dx.value = last.decision === "pass" ? -520 : last.decision === "interested" ? 520 : 0;
+            dy.value = last.decision === "priority" ? -520 : 0;
+            dx.value = withSpring(0, SPRING_SNAP);
+            dy.value = withSpring(0, SPRING_SNAP);
+          }
+        }}
+      >
+        <Text style={styles.undo}>Undo</Text>
+      </Pressable>
+    </Animated.View>
+  ) : null;
+
   if (isEmpty(state)) {
     return (
-      <View
-        style={[
-          styles.empty,
-          { borderColor: theme.line, backgroundColor: theme.paper },
-        ]}
-      >
+      <View style={[styles.empty, { borderColor: theme.line, backgroundColor: theme.paper }]}>
         <Text style={[styles.emptyTitle, { color: theme.ink }]}>{emptyTitle}</Text>
         <Text style={[styles.emptyBody, { color: theme.muted }]}>{emptyBody}</Text>
         <Pressable
@@ -227,9 +253,7 @@ export function SwipeDeck({
           onPress={() => setState(createDeckState(jobs))}
           style={[styles.startOver, { backgroundColor: theme.ink }]}
         >
-          <Text style={[styles.startOverText, { color: theme.surface }]}>
-            {emptyPrimaryLabel}
-          </Text>
+          <Text style={[styles.startOverText, { color: theme.surface }]}>{emptyPrimaryLabel}</Text>
         </Pressable>
         {emptySecondaryLabel && onEmptySecondary ? (
           <Pressable
@@ -245,6 +269,7 @@ export function SwipeDeck({
             </Text>
           </Pressable>
         ) : null}
+        {undoToast}
       </View>
     );
   }
@@ -287,53 +312,40 @@ export function SwipeDeck({
       </View>
 
       <View style={styles.actions}>
-        {state.toast ? (
-          <View style={styles.toast} accessibilityRole="summary">
-            <Text style={styles.toastText}>{state.toast}</Text>
-            <Pressable
-              testID="discover-undo"
-              accessibilityRole="button"
-              accessibilityLabel="Undo"
-              onPress={() => {
-                hapticSuccess();
-                setState((s) => {
-                  const last = s.history[s.history.length - 1];
-                  if (last) onUndo?.(last.jobId);
-                  return undoDecision(s);
-                });
-              }}
-            >
-              <Text style={styles.undo}>Undo</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        <Pressable
-          testID="discover-pass"
-          accessibilityRole="button"
-          accessibilityLabel="Pass"
-          onPress={() => flyThenCommit("pass")}
-          style={styles.btnPass}
-        >
-          <Text style={styles.btnPassX}>✕</Text>
-        </Pressable>
-        <Pressable
-          testID="discover-priority-save"
-          accessibilityRole="button"
-          accessibilityLabel="Priority save"
-          onPress={() => flyThenCommit("priority")}
-          style={styles.btnPrio}
-        >
-          <Text style={styles.btnPrioIcon}>↑</Text>
-        </Pressable>
-        <Pressable
-          testID="discover-interested"
-          accessibilityRole="button"
-          accessibilityLabel="Interested"
-          onPress={() => flyThenCommit("interested")}
-          style={styles.btnYes}
-        >
-          <Text style={styles.btnYesIcon}>✓</Text>
-        </Pressable>
+        {undoToast}
+        <Magnetic>
+          <Pressable
+            testID="discover-pass"
+            accessibilityRole="button"
+            accessibilityLabel="Pass"
+            onPress={() => flyThenCommit("pass")}
+            style={styles.btnPass}
+          >
+            <Text style={styles.btnPassX}>✕</Text>
+          </Pressable>
+        </Magnetic>
+        <Magnetic>
+          <Pressable
+            testID="discover-priority-save"
+            accessibilityRole="button"
+            accessibilityLabel="Priority save"
+            onPress={() => flyThenCommit("priority")}
+            style={styles.btnPrio}
+          >
+            <Text style={styles.btnPrioIcon}>↑</Text>
+          </Pressable>
+        </Magnetic>
+        <Magnetic>
+          <Pressable
+            testID="discover-interested"
+            accessibilityRole="button"
+            accessibilityLabel="Interested"
+            onPress={() => flyThenCommit("interested")}
+            style={styles.btnYes}
+          >
+            <Text style={styles.btnYesIcon}>✓</Text>
+          </Pressable>
+        </Magnetic>
       </View>
     </View>
   );

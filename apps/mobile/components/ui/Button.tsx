@@ -1,8 +1,8 @@
+import { PressScale } from "@/components/motion/PressScale";
 import { useThemeColors } from "@/lib/theme/colors";
 import { radius, size } from "@hireasian/tokens";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   type PressableProps,
@@ -10,7 +10,7 @@ import {
 
 type Variant = "primary" | "secondary" | "jade" | "ghost";
 
-type Props = PressableProps & {
+type Props = Omit<PressableProps, "style"> & {
   label: string;
   variant?: Variant;
   loading?: boolean;
@@ -31,18 +31,14 @@ export function Button({
   const border = variant === "secondary" ? theme.line : "transparent";
 
   return (
-    <Pressable
+    // Spring press (UI thread) via PressScale; disabled buttons don't receive presses.
+    <PressScale
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      style={[
         styles.base,
-        {
-          backgroundColor: isDisabled && !ghost ? theme.line : bg,
-          borderColor: border,
-          opacity: pressed && !isDisabled ? 0.92 : 1,
-          transform: [{ scale: pressed && !isDisabled ? 0.97 : 1 }],
-        },
+        { backgroundColor: isDisabled && !ghost ? theme.line : bg, borderColor: border },
         variant === "secondary" || ghost ? styles.secondaryHeight : styles.primaryHeight,
       ]}
       {...rest}
@@ -56,7 +52,7 @@ export function Button({
           {label}
         </Text>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 

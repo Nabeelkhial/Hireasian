@@ -84,7 +84,17 @@ export default function RootLayout() {
         <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
         <Stack.Screen name="reset-password" options={{ headerShown: false }} />
         <Stack.Screen name="employer-web" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding/[step]" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="onboarding/[step]"
+          // Slide direction follows intent: Back enters from the left, Next from the right.
+          options={({ route }) => ({
+            headerShown: false,
+            animation:
+              (route.params as { dir?: string } | undefined)?.dir === "back"
+                ? "slide_from_left"
+                : "slide_from_right",
+          })}
+        />
         <Stack.Screen name="resume/index" options={{ headerShown: false }} />
         <Stack.Screen name="resume/review" options={{ headerShown: false }} />
         <Stack.Screen name="resume/templates" options={{ headerShown: false }} />

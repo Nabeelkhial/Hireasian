@@ -1,8 +1,19 @@
 import { EnterUp } from "@/components/job/EnterUp";
 import { FitBars } from "@/components/job/FitBars";
+import { MorphIcon } from "@/components/motion/MorphIcon";
+import { PressScale } from "@/components/motion/PressScale";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { DataState } from "@/components/ui/DataState";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
+import {
+  humanEnum,
+  joinMeta,
+  locationLabel,
+  postedAge,
+  salaryLabel,
+  workplaceLabel,
+} from "@/lib/jobs/format";
 import type { FitFactor } from "@/lib/jobs/fitPreview";
 import { buildMatchPillars, resumeAnalysisFocusParams } from "@/lib/jobs/matchPillars";
 import { useSessionStore } from "@/stores/session";
@@ -19,7 +30,19 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// Expanding button: the footer row re-flows on a spring when Save expands to "Saved".
+const footerLayout = LinearTransition.springify().damping(22).stiffness(260);
+
+// Internal source names ("Seed") aren't for candidates; real ATS names read as "via Greenhouse".
+const viaLabel = (src: string | null | undefined) =>
+  src && src.toLowerCase() !== "seed" ? `via ${src}` : null;
+const postedLabel = (iso: string | null | undefined) => {
+  const age = postedAge(iso);
+  return age ? (age === "Today" ? "Posted today" : `Posted ${age} ago`) : null;
+};
 
 type JobDetail = {
   id: string;
@@ -38,6 +61,9 @@ type JobDetail = {
   salary_min?: number | null;
   salary_max?: number | null;
   salary_currency?: string | null;
+  salary_period?: string | null;
+  department?: string | null;
+  published_at?: string | null;
   country_code?: string | null;
   city?: string | null;
   remote_scope?: string | null;
@@ -77,6 +103,7 @@ export default function JobDetailScreen() {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const [job, setJob] = useState<JobDetail | null>(null);
   const [match, setMatch] = useState<MatchExplain | null>(null);
@@ -154,27 +181,17 @@ export default function JobDetailScreen() {
 
   const displayScore = match?.overall_score ?? job?.fit_score ?? null;
 
-  const workplaceLabel = useMemo(() => {
-    if (!job) return "Unknown";
-    if (job.workplace_type === "remote") {
-      if (job.remote_scope === "worldwide") return "Remote · Worldwide";
-      if (job.remote_scope === "country_restricted") return "Remote · Limited countries";
-      return "Remote";
-    }
-    if (job.workplace_type === "hybrid") return "Hybrid";
-    if (job.workplace_type === "onsite") return "Onsite";
-    return "Unknown";
-  }, [job]);
-
-  const salaryLabel = useMemo(() => {
-    if (!job || (job.salary_min == null && job.salary_max == null)) {
-      return "Not disclosed — does not count as a match";
-    }
-    const cur = job.salary_currency || "";
-    if (job.salary_min != null && job.salary_max != null) {
-      return `${cur} ${Math.round(job.salary_min)}–${Math.round(job.salary_max)}`.trim();
-    }
-    return `${cur} ${Math.round((job.salary_min ?? job.salary_max) as number)}`.trim();
+  // "At a glance" (Handshake pattern): only rows the posting actually has.
+  const glance = useMemo(() => {
+    if (!job) return [];
+    const where = joinMeta(workplaceLabel(job), locationLabel(job));
+    const type = joinMeta(humanEnum(job.employment_type), humanEnum(job.seniority));
+    return [
+      { icon: "💰", text: salaryLabel(job) },
+      { icon: "📍", text: where },
+      { icon: "💼", text: type },
+      { icon: "🏢", text: job.department },
+    ].filter((r): r is { icon: string; text: string } => Boolean(r.text));
   }, [job]);
 
   const applyChannelLabel = useMemo(() => {
@@ -268,34 +285,26 @@ export default function JobDetailScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.companyName}>{job.company_name}</Text>
                   <Text style={styles.companyMeta}>
-                    Verified · {job.source_attribution || job.source}
-                    {job.last_verified_at
-                      ? ` · Checked ${new Date(job.last_verified_at).toLocaleDateString()}`
-                      : ""}
+                    {joinMeta(
+                      viaLabel(job.source_attribution || job.source),
+                      postedLabel(job.published_at),
+                    )}
                   </Text>
                 </View>
               </View>
               <Text style={styles.title}>{job.title}</Text>
-              <View style={styles.chips}>
-                <View style={styles.chip}>
-                  <Text style={styles.chipText}>
-                    {job.location?.trim() || job.country_code || "Location unknown"}
-                  </Text>
+              {glance.length ? (
+                <View style={styles.glance} accessibilityLabel="At a glance">
+                  {glance.map((r) => (
+                    <View key={r.icon} style={styles.glanceRow}>
+                      <Text style={styles.glanceIcon} importantForAccessibility="no">
+                        {r.icon}
+                      </Text>
+                      <Text style={styles.glanceText}>{r.text}</Text>
+                    </View>
+                  ))}
                 </View>
-                <View style={styles.chip}>
-                  <Text style={styles.chipText}>{workplaceLabel}</Text>
-                </View>
-                {job.employment_type ? (
-                  <View style={styles.chip}>
-                    <Text style={styles.chipText}>{job.employment_type}</Text>
-                  </View>
-                ) : null}
-                {job.seniority ? (
-                  <View style={styles.chip}>
-                    <Text style={styles.chipText}>{job.seniority}</Text>
-                  </View>
-                ) : null}
-              </View>
+              ) : null}
             </EnterUp>
 
             <EnterUp delayMs={80} style={styles.fitCard}>
@@ -401,61 +410,45 @@ export default function JobDetailScreen() {
               <Text style={styles.sectionLabel}>Why it fits</Text>
               {pillars.hasData ? (
                 <>
+                  {/* Glassdoor "Your qualifications": job skills ticked against your resume. */}
                   <View style={styles.pillar}>
-                    <Text style={styles.pillarTitle}>Skills matched ({pillars.matched.length})</Text>
-                    {pillars.matched.length ? (
-                      <View style={styles.skills}>
-                        {pillars.matched.map((name) => (
-                          <View
-                            key={name}
-                            style={[styles.skillChip, { backgroundColor: colors["tint-green"] }]}
-                          >
-                            <Text style={[styles.skillText, { color: colors["on-tint-green"] }]}>
-                              ✓ {name}
-                            </Text>
-                          </View>
-                        ))}
+                    <Text style={styles.pillarTitle}>
+                      Your qualifications · {pillars.matched.length} of{" "}
+                      {pillars.matched.length + pillars.missing.length}
+                    </Text>
+                    {pillars.matched.map((name) => (
+                      <View key={`m-${name}`} style={styles.checkRow}>
+                        <Text style={[styles.checkMark, { color: colors.jade }]}>✓</Text>
+                        <Text style={styles.checkText}>{name}</Text>
                       </View>
-                    ) : (
-                      <Text style={styles.matchNote}>No matched skills reported yet.</Text>
-                    )}
-                  </View>
-                  <View style={styles.pillar}>
-                    <Text style={styles.pillarTitle}>Skills to evidence ({pillars.missing.length})</Text>
+                    ))}
+                    {pillars.missing.map((name) => (
+                      <Pressable
+                        key={`x-${name}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${name}: not found on your resume. Review it`}
+                        onPress={() => {
+                          if (!accessToken) {
+                            router.push("/welcome");
+                            return;
+                          }
+                          router.push({
+                            pathname: "/job/resume-analysis/[id]",
+                            params: resumeAnalysisFocusParams(job.id, name),
+                          });
+                        }}
+                        style={[styles.checkRow, { minHeight: 44 }]}
+                      >
+                        <Text style={[styles.checkMark, { color: colors.muted }]}>○</Text>
+                        <Text style={[styles.checkText, { color: colors.muted }]}>{name}</Text>
+                        <Text style={styles.checkReview}>Review ›</Text>
+                      </Pressable>
+                    ))}
                     {pillars.missing.length ? (
-                      <>
-                        <Text style={styles.matchNote}>
-                          Not found on your resume — that doesn’t mean you lack them. Tap one to
-                          review it.
-                        </Text>
-                        <View style={styles.skills}>
-                          {pillars.missing.map((name) => (
-                            <Pressable
-                              key={name}
-                              accessibilityRole="button"
-                              accessibilityLabel={`Review ${name} in resume analysis`}
-                              onPress={() => {
-                                if (!accessToken) {
-                                  router.push("/welcome");
-                                  return;
-                                }
-                                router.push({
-                                  pathname: "/job/resume-analysis/[id]",
-                                  params: resumeAnalysisFocusParams(job.id, name),
-                                });
-                              }}
-                              style={[styles.skillChip, styles.skillChipTap, { backgroundColor: colors["tint-red"] }]}
-                            >
-                              <Text style={[styles.skillText, { color: colors["on-tint-red"] }]}>
-                                · {name} ›
-                              </Text>
-                            </Pressable>
-                          ))}
-                        </View>
-                      </>
-                    ) : (
-                      <Text style={styles.matchNote}>No missing skills reported.</Text>
-                    )}
+                      <Text style={styles.matchNote}>
+                        ○ = not found on your resume — that doesn’t mean you lack it.
+                      </Text>
+                    ) : null}
                   </View>
                   <View style={styles.pillar}>
                     <Text style={styles.pillarTitle}>Logistics</Text>
@@ -499,20 +492,8 @@ export default function JobDetailScreen() {
               <Text style={styles.sectionLabel}>The role</Text>
               <Text style={styles.body}>
                 {job.description_text?.trim() ||
-                  "Full role description will appear here once ingestion stores the posting body."}
+                  "No description on this posting — the original listing has the full details."}
               </Text>
-              <View style={styles.metaGrid}>
-                <View style={styles.metaCard}>
-                  <Text style={styles.metaLabel}>Salary</Text>
-                  <Text style={styles.metaValue}>{salaryLabel}</Text>
-                </View>
-                <View style={styles.metaCard}>
-                  <Text style={styles.metaLabel}>Source</Text>
-                  <Text style={styles.metaValue}>
-                    {job.source_attribution || job.source}
-                  </Text>
-                </View>
-              </View>
               {job.eligible_countries?.length ? (
                 <Text style={[styles.body, { marginTop: 8, fontSize: 13, color: colors.muted }]}>
                   Remote eligibility: {job.eligible_countries.join(", ")}
@@ -555,19 +536,34 @@ export default function JobDetailScreen() {
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
             <View style={styles.footerRow}>
-              <Pressable
+              <Animated.View layout={reduceMotion ? undefined : footerLayout} style={saved ? styles.grow : styles.saveSlot}>
+              <PressScale
                 accessibilityRole="button"
                 accessibilityLabel={saved ? "Remove from saved" : "Save job"}
                 accessibilityState={{ selected: saved, disabled: saving }}
                 disabled={saving}
                 onPress={() => void toggleSave()}
-                style={[styles.footerBtn, saved && styles.footerBtnOn]}
+                style={[styles.footerBtn, styles.saveBtn, saved && styles.footerBtnOn]}
               >
-                <Text style={[styles.footerBtnText, saved && styles.footerBtnTextOn]}>
-                  {saved ? "★ Saved" : "☆ Save"}
-                </Text>
-              </Pressable>
-              <Pressable
+                <MorphIcon
+                  on={saved}
+                  offIcon={<Text style={styles.footerBtnText}>☆</Text>}
+                  onIcon={<Text style={[styles.footerBtnText, styles.footerBtnTextOn]}>★</Text>}
+                />
+                {saved ? (
+                  <Animated.Text
+                    entering={FadeIn.duration(160)}
+                    exiting={FadeOut.duration(100)}
+                    numberOfLines={1}
+                    style={[styles.footerBtnText, styles.footerBtnTextOn]}
+                  >
+                    Saved
+                  </Animated.Text>
+                ) : null}
+              </PressScale>
+              </Animated.View>
+              <Animated.View layout={reduceMotion ? undefined : footerLayout} style={styles.grow}>
+              <PressScale
                 accessibilityRole="button"
                 accessibilityLabel="Tailor resume for this job"
                 onPress={() => {
@@ -580,7 +576,8 @@ export default function JobDetailScreen() {
                 style={styles.footerBtn}
               >
                 <Text style={styles.footerBtnText}>Tailor Resume</Text>
-              </Pressable>
+              </PressScale>
+              </Animated.View>
             </View>
             <Pressable
               testID="job-prepare-application"
@@ -674,7 +671,6 @@ const makeStyles = (colors: ThemeColors) =>
     fontWeight: "600",
     color: colors.ink,
   },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -756,15 +752,14 @@ const makeStyles = (colors: ThemeColors) =>
     lineHeight: 24,
     color: colors.ink,
   },
-  metaGrid: { flexDirection: "row", gap: 12 },
-  metaCard: {
-    flex: 1,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-  },
-  metaLabel: { fontSize: 12, color: colors.muted },
-  metaValue: { fontSize: 14, fontWeight: "600", color: colors.ink, marginTop: 4 },
+  glance: { gap: 10, marginTop: 4 },
+  glanceRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  glanceIcon: { fontSize: 16, width: 22, textAlign: "center" },
+  glanceText: { fontSize: 15, color: colors.ink, flex: 1 },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
+  checkMark: { fontSize: 16, fontWeight: "700", width: 18, textAlign: "center" },
+  checkText: { fontSize: 15, color: colors.ink, flex: 1 },
+  checkReview: { fontSize: 13, fontWeight: "600", color: colors.jade },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 12,
@@ -785,6 +780,9 @@ const makeStyles = (colors: ThemeColors) =>
     justifyContent: "center",
     paddingHorizontal: 8,
   },
+  saveBtn: { flexDirection: "row", gap: 6 },
+  grow: { flex: 1 },
+  saveSlot: { width: 52 },
   footerBtnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   footerBtnText: { fontWeight: "600", fontSize: 15, color: colors.ink },
   footerBtnTextOn: { color: colors.surface },
@@ -799,7 +797,6 @@ const makeStyles = (colors: ThemeColors) =>
   },
   pillarTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
   skillText: { fontSize: 13, fontWeight: "500" },
-  skillChipTap: { minHeight: 44, justifyContent: "center" },
   logRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   logLabel: { fontSize: 14, color: colors.ink, flexShrink: 0 },
   logNote: { fontSize: 13, color: colors.muted, flex: 1, textAlign: "right" },

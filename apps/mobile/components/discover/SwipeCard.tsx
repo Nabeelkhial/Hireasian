@@ -1,6 +1,15 @@
 import { MatchPill } from "@/components/ui/MatchPill";
 import { swipeCardShadow, useThemeColors } from "@/lib/theme/colors";
 import { colors, radius } from "@hireasian/tokens";
+import {
+  humanEnum,
+  joinMeta,
+  locationLabel,
+  postedAge,
+  salaryLabel,
+  workplaceLabel,
+} from "@/lib/jobs/format";
+import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export type SwipeCardJob = {
@@ -19,8 +28,12 @@ export type SwipeCardJob = {
   salary_min?: number | null;
   salary_max?: number | null;
   salary_currency?: string | null;
+  salary_period?: string | null;
+  department?: string | null;
+  skills?: string[] | null;
   status?: string | null;
   fetched_at?: string | null;
+  published_at?: string | null;
 };
 
 export type SwipeCardFitHints = {
@@ -29,33 +42,6 @@ export type SwipeCardFitHints = {
   /** True when location / work-mode prefs are set for logistics dimensions. */
   prefsComplete?: boolean;
 };
-
-function workplaceLabel(job: SwipeCardJob): string {
-  if (job.workplace_type === "remote") {
-    if (job.remote_scope === "worldwide") return "Remote · Worldwide";
-    if (job.remote_scope === "country_restricted") return "Remote · Limited countries";
-    return "Remote";
-  }
-  if (job.workplace_type === "hybrid") return "Hybrid";
-  if (job.workplace_type === "onsite") return "Onsite";
-  return "Workplace unknown";
-}
-
-function locationLabel(job: SwipeCardJob): string {
-  if (job.location?.trim()) return job.location.trim();
-  if (job.country_code) return job.country_code;
-  return "Location unknown";
-}
-
-function salaryLabel(job: SwipeCardJob): string | null {
-  if (job.salary_min == null && job.salary_max == null) return null;
-  const cur = job.salary_currency || "";
-  if (job.salary_min != null && job.salary_max != null) {
-    return `${cur} ${Math.round(job.salary_min)}–${Math.round(job.salary_max)}`.trim();
-  }
-  const v = job.salary_min ?? job.salary_max;
-  return `${cur} ${Math.round(v as number)}`.trim();
-}
 
 type Props = {
   job: SwipeCardJob;
@@ -80,18 +66,15 @@ export function SwipeCard({
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
-  const salary = salaryLabel(job);
-  const via = job.source_attribution || job.source;
-  const resumeReady = Boolean(fitHints?.resumeReady);
-  const prefsComplete = Boolean(fitHints?.prefsComplete);
-  const fitPlus = resumeReady
-    ? "+ Fit uses your parsed resume — not a chance of getting hired"
-    : "+ Matched from your HireAsian feed";
-  const fitGap = !resumeReady
-    ? "− Full reasons unlock after profile parse"
-    : prefsComplete
-      ? "− Open details for dimension-level fit reasons"
-      : "− Add location / work mode prefs for fuller logistics reasons";
+  const router = useRouter();
+  const scored = typeof job.fit_score === "number";
+  const chips = [
+    workplaceLabel(job),
+    humanEnum(job.employment_type),
+    humanEnum(job.seniority),
+    salaryLabel(job),
+  ].filter((c): c is string => Boolean(c));
+  const skills = (job.skills ?? []).slice(0, 4);
 
   return (
     <View
@@ -124,52 +107,58 @@ export function SwipeCard({
         <Text style={styles.logoText}>{initials || "?"}</Text>
       </View>
       <Text style={styles.title}>{job.title}</Text>
+      <Text style={styles.meta}>{job.company_name}</Text>
       <Text style={styles.meta}>
-        {job.company_name} · {locationLabel(job)}
+        {joinMeta(job.department, locationLabel(job), postedAge(job.published_at))}
       </Text>
-      <View style={styles.chips}>
-        <View style={styles.chip}>
-          <Text style={styles.chipText}>{workplaceLabel(job)}</Text>
+      {chips.length ? (
+        <View style={styles.chips}>
+          {chips.map((c) => (
+            <View key={c} style={styles.chip}>
+              <Text style={styles.chipText}>{c}</Text>
+            </View>
+          ))}
         </View>
-        {job.employment_type ? (
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>{job.employment_type}</Text>
-          </View>
-        ) : null}
-        {job.seniority ? (
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>{job.seniority}</Text>
-          </View>
-        ) : null}
-        {salary ? (
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>{salary}</Text>
-          </View>
-        ) : null}
-      </View>
-      <Text style={styles.via}>Verified · {via}</Text>
+      ) : null}
 
       <View style={styles.fitBox}>
-        <View style={styles.fitHeader}>
-          <Text style={styles.fitScore}>
-            {job.fit_score ?? "—"}
-            <Text style={styles.fitMuted}> /100 fit</Text>
-          </Text>
-          {typeof job.fit_score === "number" ? (
-            <MatchPill score={job.fit_score} />
-          ) : null}
-        </View>
-        <Text style={styles.fitPlus}>{fitPlus}</Text>
-        <Text style={styles.fitGap}>{fitGap}</Text>
+        {scored ? (
+          <View style={styles.fitHeader}>
+            <Text style={styles.fitScore}>
+              {job.fit_score}
+              <Text style={styles.fitMuted}> /100 fit</Text>
+            </Text>
+            <MatchPill score={job.fit_score as number} />
+          </View>
+        ) : null}
+        {skills.length ? (
+          <View style={styles.chips}>
+            {skills.map((name) => (
+              <View key={name} style={[styles.chip, { backgroundColor: theme.surface }]}>
+                <Text style={styles.chipText}>{name}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {!scored && !fitHints?.resumeReady ? (
+          <Pressable
+            testID="discover-add-resume"
+            accessibilityRole="button"
+            onPress={() => router.push("/resume")}
+            hitSlop={8}
+          >
+            <Text style={styles.detailsLink}>Add your resume to see your match</Text>
+          </Pressable>
+        ) : null}
         {onOpenDetails ? (
           <Pressable
             testID="discover-job-details"
             accessibilityRole="link"
-            accessibilityLabel="See full details and reasons"
+            accessibilityLabel="See full details"
             onPress={onOpenDetails}
             hitSlop={8}
           >
-            <Text style={styles.detailsLink}>See full details and reasons</Text>
+            <Text style={styles.detailsLink}>See full details</Text>
           </Pressable>
         ) : null}
       </View>
@@ -246,13 +235,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   chipText: { fontSize: 12, color: colors.ink, fontWeight: "500" },
-  via: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    color: colors.jade,
-  },
   fitBox: {
     marginTop: "auto",
     padding: 16,
@@ -279,8 +261,6 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontWeight: "400",
   },
-  fitPlus: { fontSize: 14, color: colors.jade, fontWeight: "600" },
-  fitGap: { fontSize: 14, color: colors["on-tint-red"], fontWeight: "600" },
   detailsLink: {
     marginTop: 4,
     fontSize: 14,

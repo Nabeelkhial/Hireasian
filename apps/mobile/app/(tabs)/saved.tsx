@@ -1,18 +1,24 @@
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { JobListRow } from "@/components/list/JobListRow";
 import { EnterUp } from "@/components/job/EnterUp";
+import { DragList } from "@/components/motion/DragList";
 import { DataState } from "@/components/ui/DataState";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
+import { joinMeta, postedAge } from "@/lib/jobs/format";
 import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { SPRING_SNAP } from "@/lib/motion/easing";
+import { applyOrder, reorderWithin } from "@/lib/motion/order";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { radius, space } from "@hireasian/tokens";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+// GH ScrollView so a long-press drag on a row can take over from scrolling.
+import { ScrollView } from "react-native-gesture-handler";
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -33,6 +39,9 @@ type SavedJob = {
   location: string | null;
   fit_score: number | null;
   decision: "interested" | "priority";
+  // Shown when /saved returns them (list endpoint already does).
+  department?: string | null;
+  published_at?: string | null;
 };
 
 type SavedResponse = { data: SavedJob[]; meta: { count: number } };
@@ -47,6 +56,8 @@ type Removed = {
 };
 
 const UNDO_MS = 6000;
+const ORDER_KEY = "hireasian.saved-order.v1";
+type Sort = "mine" | "fit";
 
 export default function SavedScreen() {
   const theme = useThemeColors();
@@ -59,6 +70,39 @@ export default function SavedScreen() {
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "signed_out">("loading");
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<Sort>("mine");
+  // ponytail: custom order lives on this device only; sync it server-side if users ask.
+  const [order, setOrder] = useState<string[]>([]);
+  /** Layout-animate rows on a sort switch, not on a drop (the drop already put the row there). */
+  const [animateSort, setAnimateSort] = useState(false);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(ORDER_KEY)
+      .then((raw) => {
+        const ids: unknown = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(ids)) setOrder(ids.filter((x): x is string => typeof x === "string"));
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const ordered = useMemo(
+    () =>
+      sort === "fit"
+        ? [...items].sort((a, b) => (b.fit_score ?? -1) - (a.fit_score ?? -1))
+        : applyOrder(items, order),
+    [items, order, sort],
+  );
+
+  const reorderSection = useCallback(
+    (next: SavedJob[]) => {
+      const all = applyOrder(items, order).map((j) => j.id);
+      const merged = reorderWithin(all, next.map((j) => j.id));
+      setAnimateSort(false);
+      setOrder(merged);
+      void AsyncStorage.setItem(ORDER_KEY, JSON.stringify(merged)).catch(() => undefined);
+    },
+    [items, order],
+  );
   const [toast, setToast] = useState<{ message: string; removed: Removed | null } | null>(
     null,
   );
@@ -113,12 +157,12 @@ export default function SavedScreen() {
   }, [load]);
 
   const priority = useMemo(
-    () => items.filter((j) => j.decision === "priority"),
-    [items],
+    () => ordered.filter((j) => j.decision === "priority"),
+    [ordered],
   );
   const interested = useMemo(
-    () => items.filter((j) => j.decision === "interested"),
-    [items],
+    () => ordered.filter((j) => j.decision === "interested"),
+    [ordered],
   );
 
   const filterOptions = useMemo<readonly SegmentOption<Filter>[]>(
@@ -149,12 +193,14 @@ export default function SavedScreen() {
     return out;
   }, [filter, priority, interested]);
 
-  const fitLine = (j: SavedJob) => {
-    const parts = [j.company_name];
-    if (j.fit_score != null) parts.push(`${j.fit_score} fit`);
-    if (j.location) parts.push(j.location);
-    return parts.join(" · ");
-  };
+  const fitLine = (j: SavedJob) =>
+    joinMeta(
+      j.company_name,
+      j.fit_score != null ? `${j.fit_score} fit` : null,
+      j.department,
+      j.location,
+      postedAge(j.published_at),
+    );
 
   const animateRows = Platform.OS !== "web" && !reduceMotion;
   const layout = animateRows
@@ -269,6 +315,24 @@ export default function SavedScreen() {
               onChange={setFilter}
               accessibilityLabel="Filter saved jobs"
             />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Sorted by ${sort === "mine" ? "your order" : "best fit"}. Change sort`}
+              onPress={() => {
+                hapticLight();
+                setAnimateSort(true);
+                setSort((s) => (s === "mine" ? "fit" : "mine"));
+              }}
+              hitSlop={8}
+              style={styles.sortBtn}
+            >
+              <Text style={styles.sortText}>
+                Sort: {sort === "mine" ? "Your order" : "Best fit"} ⇅
+              </Text>
+            </Pressable>
+            {sort === "mine" && items.length > 1 ? (
+              <Text style={styles.sortHint}>Long-press a job and drag to reorder.</Text>
+            ) : null}
           </EnterUp>
 
           {filterEmpty ? (
@@ -297,13 +361,18 @@ export default function SavedScreen() {
             >
               <Text style={styles.sectionLabel}>{section.title}</Text>
               <View style={styles.card}>
-                {section.jobs.map((job, idx) => (
-                  <RowWrap
-                    key={job.id}
-                    {...(WEB_NO_ROW_ANIM
-                      ? {}
-                      : { layout, entering: rowIn, exiting: rowOut })}
-                  >
+                <DragList
+                  items={section.jobs}
+                  keyOf={(job) => job.id}
+                  labelOf={(job) => job.title}
+                  enabled={sort === "mine"}
+                  onReorder={reorderSection}
+                  rowAnim={
+                    WEB_NO_ROW_ANIM
+                      ? undefined
+                      : { layout: animateSort ? layout : undefined, entering: rowIn, exiting: rowOut }
+                  }
+                  renderItem={(job, idx) => (
                     <JobListRow
                       title={job.title}
                       companyName={job.company_name}
@@ -324,8 +393,8 @@ export default function SavedScreen() {
                         </Pressable>
                       }
                     />
-                  </RowWrap>
-                ))}
+                  )}
+                />
               </View>
             </RowWrap>
           ))}
@@ -402,6 +471,9 @@ function makeStyles(theme: ThemeColors) {
       justifyContent: "center",
     },
     removeText: { fontSize: 12, fontWeight: "600", color: theme.muted },
+    sortBtn: { alignSelf: "flex-start", marginTop: 12, minHeight: 32, justifyContent: "center" },
+    sortText: { fontSize: 13, fontWeight: "600", color: theme.jade },
+    sortHint: { fontSize: 12, color: theme.muted, marginTop: 2 },
     toast: {
       position: "absolute",
       left: screenX,
