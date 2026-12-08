@@ -32,6 +32,7 @@ export type SwipeCardJob = {
   salary_period?: string | null;
   department?: string | null;
   skills?: string[] | null;
+  summary?: string | null;
   status?: string | null;
   fetched_at?: string | null;
   published_at?: string | null;
@@ -104,9 +105,16 @@ export function SwipeCard({
         <Text style={styles.stampPrioText}>PRIORITY</Text>
       </View>
 
-      <View style={[styles.logo, { backgroundColor: colors.ink }]}>
-        <Text style={styles.logoText}>{initials || "?"}</Text>
-      </View>
+      {/* Sparse postings (no summary, no skills) get a cover block instead of a blank card middle. */}
+      {!job.summary && !skills.length ? (
+        <View style={[styles.cover, { backgroundColor: theme.paper }]}>
+          <Text style={[styles.coverText, { color: theme.ink }]}>{initials || "?"}</Text>
+        </View>
+      ) : (
+        <View style={[styles.logo, { backgroundColor: colors.ink }]}>
+          <Text style={styles.logoText}>{initials || "?"}</Text>
+        </View>
+      )}
       <Text style={styles.title}>{job.title}</Text>
       <Text style={styles.meta}>{job.company_name}</Text>
       <Text style={styles.meta}>
@@ -120,6 +128,12 @@ export function SwipeCard({
             </View>
           ))}
         </View>
+      ) : null}
+      {/* Fills the card with the posting itself instead of empty space. */}
+      {job.summary ? (
+        <Text style={styles.snippet} numberOfLines={skills.length ? 4 : 7}>
+          {job.summary}
+        </Text>
       ) : null}
 
       <View style={styles.fitBox}>
@@ -217,6 +231,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  cover: {
+    flex: 1,
+    minHeight: 96,
+    borderRadius: radii.button,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  coverText: { fontFamily: "SpaceGrotesk_700Bold", fontSize: fontSizes.display * 1.6, fontWeight: "700", opacity: 0.85 },
   logoText: { color: colors.surface, fontWeight: "700", fontSize: fontSizes.lead },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
@@ -236,6 +259,12 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   chipText: { fontSize: fontSizes.label, color: colors.ink, fontWeight: "500" },
+  snippet: {
+    marginTop: 8,
+    fontSize: fontSizes.body,
+    lineHeight: 21,
+    color: colors.muted,
+  },
   fitBox: {
     marginTop: "auto",
     padding: 16,

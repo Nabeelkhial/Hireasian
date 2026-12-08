@@ -195,7 +195,6 @@ export function WelcomeDeck() {
       </Animated.View>
 
       <Animated.View style={[styles.midLayer, midStyle]} pointerEvents="none">
-        <View style={styles.stackShadow} />
         <View style={styles.cityChip}>
           <Text style={styles.cityChipText}>London · Dubai · Berlin · Remote</Text>
         </View>

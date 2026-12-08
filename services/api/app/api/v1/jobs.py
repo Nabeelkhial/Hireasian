@@ -70,6 +70,8 @@ class JobOut(BaseModel):
     ownership: str | None = None
     # Honest channel hint for UI — not a guarantee of autonomous eligibility.
     application_channel_hint: str | None = None
+    # First ~280 chars of the posting for list cards; full text stays on detail.
+    summary: str | None = None
 
 
 class JobDetailOut(JobOut):
@@ -157,6 +159,7 @@ def _to_list_item(row: Job, candidate: Candidate | None) -> JobOut:
         location_confidence=row.location_confidence,
         ownership=row.ownership,
         application_channel_hint=_channel_hint(row),
+        summary=" ".join((row.description_text or "").split())[:280] or None,
     )
 
 

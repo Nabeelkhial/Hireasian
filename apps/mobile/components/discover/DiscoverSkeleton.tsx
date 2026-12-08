@@ -1,7 +1,6 @@
-import { BrandLoader } from "@/components/brand/BrandLoader";
 import { Shimmer } from "@/components/motion/Shimmer";
 import { colors, space } from "@hireasian/tokens";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { fontSizes, radii } from "@/lib/theme/type";
 
 export function DiscoverSkeleton() {
@@ -11,8 +10,6 @@ export function DiscoverSkeleton() {
       accessibilityRole="progressbar"
       accessibilityLabel="Finding your matches"
     >
-      <BrandLoader variant="inline" label="Finding matches that fit" />
-      <Text style={styles.label}>Building your deck</Text>
       <View style={styles.card}>
         <Shimmer style={styles.logo} />
         <Shimmer style={styles.lineLg} />

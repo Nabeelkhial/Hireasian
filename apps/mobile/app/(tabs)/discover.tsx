@@ -116,19 +116,8 @@ export default function DiscoverScreen() {
           <View style={{ flex: 1 }}>
             <Text style={[styles.title, { color: theme.ink }]}>Discover</Text>
             <Text style={[styles.sub, { color: theme.muted }]}>
-              Swipe jobs that fit — every gesture has a button.
+              Right to save, left to pass.
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Edit preferences"
-              onPress={openPrefs}
-              hitSlop={8}
-              style={styles.prefsLink}
-            >
-              <Text style={[styles.prefsLinkText, { color: theme.jade }]}>
-                Edit preferences
-              </Text>
-            </Pressable>
           </View>
           <DiscoverFilters
             value={filters}

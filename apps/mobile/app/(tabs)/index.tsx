@@ -25,6 +25,9 @@ import {
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontSizes, radii } from "@/lib/theme/type";
+import { joinMeta, postedAge } from "@/lib/jobs/format";
+import { easeOutStrong } from "@/lib/motion/easing";
+import { SymbolView } from "expo-symbols";
 
 type RecJob = {
   id: string;
@@ -34,6 +37,7 @@ type RecJob = {
   match_score?: number;
   positive_signals?: string[];
   potential_concerns?: string[];
+  meta?: string;
 };
 
 type RecApi = {
@@ -42,6 +46,9 @@ type RecApi = {
   company_name: string;
   reason?: string;
   fit_score?: number;
+  location?: string | null;
+  department?: string | null;
+  published_at?: string | null;
   positive_signals?: string[];
   potential_concerns?: string[];
 };
@@ -67,7 +74,7 @@ export default function TodayScreen() {
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState<string | null>(null);
   // Expanding cards: the row's frame springs open; detail text fades in/out.
-  const rowLayout = reduceMotion ? undefined : LinearTransition.springify().damping(22).stiffness(260);
+  const rowLayout = reduceMotion ? undefined : LinearTransition.duration(220).easing(easeOutStrong);
   const detailIn = reduceMotion ? undefined : FadeIn.duration(180);
   const detailOut = reduceMotion ? undefined : FadeOut.duration(120);
   const router = useRouter();
@@ -111,7 +118,9 @@ export default function TodayScreen() {
             id: r.job_id,
             title: r.title,
             company_name: r.company_name,
-            reason: r.reason,
+            // The generic "best overall" reason repeats on every row; only show specific ones.
+            reason: r.reason === "Best overall match" ? undefined : r.reason,
+            meta: joinMeta(r.company_name, r.location, postedAge(r.published_at)),
             match_score: r.fit_score,
             positive_signals: r.positive_signals,
             potential_concerns: r.potential_concerns,
@@ -153,8 +162,8 @@ export default function TodayScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <Text style={styles.brand} accessibilityRole="header">
-          HireAsian
+        <Text style={styles.greeting} accessibilityRole="header">
+          Today, {first}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -162,7 +171,7 @@ export default function TodayScreen() {
           onPress={() => router.push("/notifications")}
           style={styles.iconBtn}
         >
-          <Text style={styles.iconBtnText}>◎</Text>
+          <SymbolView name={{ ios: "bell", android: "notifications" }} tintColor={colors.ink} size={22} />
         </Pressable>
       </View>
 
@@ -170,13 +179,6 @@ export default function TodayScreen() {
         contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        <EnterUp>
-          <Text style={styles.greeting}>Today, {first}</Text>
-          <Text style={styles.lead}>
-            One clear next step — then jobs that fit your profile, with reasons you can trust.
-          </Text>
-        </EnterUp>
-
         {loading ? (
           <BrandLoader
             variant="screen"
@@ -255,7 +257,8 @@ export default function TodayScreen() {
           </EnterUp>
         ) : null}
 
-        {accessToken ? (
+        {/* Hide the counter until there is something to count — "0 · free" is noise. */}
+        {accessToken && (me?.applications_count_day ?? candidate?.applications_count_day ?? 0) > 0 ? (
           <EnterUp delayMs={100}>
             <Text style={styles.sectionLabel}>Applications today</Text>
             <Text style={styles.sectionMeta}>
@@ -263,8 +266,6 @@ export default function TodayScreen() {
               {me?.applications_daily_cap || candidate?.applications_daily_cap
                 ? ` / ${me?.applications_daily_cap ?? candidate?.applications_daily_cap} prep cap`
                 : ""}
-              {" · "}
-              {(me?.plan || candidate?.plan || "free").toLowerCase()}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -293,10 +294,7 @@ export default function TodayScreen() {
 
         {recs.length > 0 ? (
           <EnterUp delayMs={120}>
-            <Text style={styles.sectionLabel}>Why these fit</Text>
-            <Text style={styles.sectionMeta}>
-              Explainable matches — never a probability of getting hired.
-            </Text>
+            <Text style={styles.sectionLabel}>Picked for you</Text>
             <View style={styles.recList}>
               {recs.map((r) => {
                 const open = expanded === r.id;
@@ -318,7 +316,7 @@ export default function TodayScreen() {
                         ) : null}
                       </View>
                       <Text style={styles.recCompany} numberOfLines={1}>
-                        {r.company_name}
+                        {r.meta || r.company_name}
                       </Text>
                       {r.reason ? (
                         <Text style={styles.recReason} numberOfLines={open ? undefined : 2}>

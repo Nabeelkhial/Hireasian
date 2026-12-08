@@ -21,20 +21,23 @@ export const easeInOutStrong = Easing.bezier(0.77, 0, 0.175, 1);
 /** iOS-like sheet / drawer curve */
 export const easeDrawer = Easing.bezier(0.32, 0.72, 0, 1);
 
-/** Snap-back when a gesture fails the threshold — fast settle */
-export const SPRING_SNAP = { damping: 22, stiffness: 320, mass: 0.8 } as const;
+// Springs use Emil's perceptual form {duration, dampingRatio}: duration is felt length, ratio 1 = no bounce.
+// Bounce (< 1) only where a gesture hands over velocity.
 
-/** Card fly-off after commit — slight bounce only on fling release */
-export const SPRING_FLY = { damping: 20, stiffness: 180, mass: 0.9 } as const;
+/** Snap-back when a gesture fails the threshold — slight bounce carries the release velocity */
+export const SPRING_SNAP = { duration: 400, dampingRatio: 0.8 } as const;
 
-/** Press scale feedback (<150ms feel via high stiffness) */
-export const SPRING_PRESS = { damping: 18, stiffness: 400, mass: 0.6 } as const;
+/** Card fly-off after commit */
+export const SPRING_FLY = { duration: 300, dampingRatio: 0.8 } as const;
 
-/** Gyro / breath parallax — design tokens spring.parallax */
-export const SPRING_PARALLAX = { damping: 24, stiffness: 180, mass: 1 } as const;
+/** Small toggles (icon morph) */
+export const SPRING_PRESS = { duration: 200, dampingRatio: 1 } as const;
 
-/** Gentle sheet / drawer settle */
-export const SPRING_GENTLE = { damping: 24, stiffness: 180, mass: 0.9 } as const;
+/** Gyro / breath parallax */
+export const SPRING_PARALLAX = { duration: 600, dampingRatio: 1 } as const;
+
+/** Sheet / drawer settle */
+export const SPRING_GENTLE = { duration: 300, dampingRatio: 0.8 } as const;
 
 export const DURATION = {
   /** Occasional delight only — Discover fly-off */

@@ -1,12 +1,9 @@
-import { SPRING_PRESS } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from "react-native-reanimated";
+import Animated, { cubicBezier } from "react-native-reanimated";
+
+const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 
 type Props = Omit<PressableProps, "style"> & {
   children: ReactNode;
@@ -16,7 +13,8 @@ type Props = Omit<PressableProps, "style"> & {
 };
 
 /**
- * Press feedback via transform only (UI-thread). No animation when reduced-motion.
+ * Press feedback: scale 0.97 over 120ms strong ease-out, as a Reanimated CSS transition
+ * (interruptible — releasing mid-press retargets from the current value). None under reduced motion.
  */
 export function PressScale({
   children,
@@ -27,29 +25,35 @@ export function PressScale({
   ...rest
 }: Props) {
   const reduceMotion = useReducedMotion();
-  const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const [pressed, setPressed] = useState(false);
 
   return (
     <Pressable
+      hitSlop={8}
+      pressRetentionOffset={16}
       {...rest}
       onPressIn={(e) => {
-        if (!reduceMotion) {
-          scale.value = withSpring(pressedScale, SPRING_PRESS);
-        }
+        setPressed(true);
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        if (!reduceMotion) {
-          scale.value = withSpring(1, SPRING_PRESS);
-        }
+        setPressed(false);
         onPressOut?.(e);
       }}
     >
-      <Animated.View style={[style, animStyle]}>{children}</Animated.View>
+      <Animated.View
+        style={[
+          style,
+          {
+            transform: [{ scale: pressed && !reduceMotion ? pressedScale : 1 }],
+            transitionProperty: "transform",
+            transitionDuration: 120,
+            transitionTimingFunction: EASE_OUT,
+          },
+        ]}
+      >
+        {children}
+      </Animated.View>
     </Pressable>
   );
 }

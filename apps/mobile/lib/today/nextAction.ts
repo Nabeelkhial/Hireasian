@@ -52,7 +52,7 @@ export function deriveNextAction(input: {
     return {
       kind: "resume",
       title: "Add a resume",
-      body: "Resume Intelligence needs facts from your master resume before match explanations deepen.",
+      body: "Upload your resume to see how well each job fits you.",
       cta: "Open resume",
       href: "/resume",
       score: null,

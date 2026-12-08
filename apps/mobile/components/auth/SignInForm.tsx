@@ -117,9 +117,6 @@ export function SignInForm({
         disabled={Boolean(disabledLabel) || busy}
         onPress={() => void submit()}
       />
-      <Text style={styles.oauthNote}>
-        Google and Apple Sign In are not connected in this build.
-      </Text>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { SPRING_SNAP } from "@/lib/motion/easing";
+import { easeInOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { hapticLight } from "@/lib/haptics";
@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { fontSizes, radii } from "@/lib/theme/type";
 
@@ -54,7 +54,8 @@ export function SegmentedControl<K extends string>({
       x.value = target;
       return;
     }
-    x.value = withSpring(target, SPRING_SNAP);
+    // Indicator slides between known points: ease-in-out timing, not a spring.
+    x.value = withTiming(target, { duration: 250, easing: easeInOutStrong });
   }, [index, reduceMotion, segW, width, x]);
 
   const indicatorStyle = useAnimatedStyle(() => ({

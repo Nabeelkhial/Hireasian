@@ -1,34 +1,20 @@
-import { SPRING_SNAP } from "@/lib/motion/easing";
-import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
+import { fontSizes } from "@/lib/theme/type";
+import { SymbolView, type SFSymbol } from "expo-symbols";
+import * as Haptics from "expo-haptics";
 import { Tabs } from "expo-router";
-import { useEffect } from "react";
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from "react-native-reanimated";
-import { fontSizes, radii } from "@/lib/theme/type";
+import { Platform } from "react-native";
 
-/** Tab indicator: springs dot ↔ bar and idle ↔ jade as focus moves (interruptible). */
-function TabMark({ focused, active, idle }: { focused: boolean; active: string; idle: string }) {
-  const reduceMotion = useReducedMotion();
-  const p = useSharedValue(focused ? 1 : 0);
-  useEffect(() => {
-    p.value = reduceMotion ? (focused ? 1 : 0) : withSpring(focused ? 1 : 0, SPRING_SNAP);
-  }, [focused, reduceMotion, p]);
-  const style = useAnimatedStyle(() => ({
-    width: 6 + 12 * p.value,
-    backgroundColor: interpolateColor(p.value, [0, 1], [idle, active]),
-  }));
-  return (
-    <Animated.View
-      style={[{ height: 4, borderRadius: radii.tag, marginBottom: 2 }, style]}
-      accessibilityElementsHidden
-    />
-  );
-}
+type Icon = { ios: SFSymbol; android: string; iosOn: SFSymbol };
+
+// Tab switches are the most frequent action in the app: no motion, icon fill + tint is the state change.
+const TABS: { name: string; title: string; icon: Icon }[] = [
+  { name: "index", title: "Today", icon: { ios: "sun.max", iosOn: "sun.max.fill", android: "wb_sunny" } },
+  { name: "discover", title: "Discover", icon: { ios: "rectangle.stack", iosOn: "rectangle.stack.fill", android: "style" } },
+  { name: "applications", title: "Applied", icon: { ios: "paperplane", iosOn: "paperplane.fill", android: "send" } },
+  { name: "saved", title: "Saved", icon: { ios: "bookmark", iosOn: "bookmark.fill", android: "bookmark" } },
+  { name: "profile", title: "Profile", icon: { ios: "person.crop.circle", iosOn: "person.crop.circle.fill", android: "account_circle" } },
+];
 
 export default function TabLayout() {
   const theme = useThemeColors();
@@ -37,82 +23,38 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: theme.jade,
         tabBarInactiveTintColor: theme.muted,
-        tabBarLabelStyle: { fontSize: fontSizes.label, fontWeight: "600", marginTop: 2 },
-        tabBarStyle: {
-          backgroundColor: theme.surface,
-          borderTopColor: theme.line,
-          paddingTop: 4,
-          minHeight: 84,
-        },
+        tabBarLabelStyle: { fontSize: fontSizes.label, fontWeight: "600" },
+        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.line },
         headerShown: false,
+        animation: "none",
+      }}
+      screenListeners={{
+        tabPress: () => {
+          if (Platform.OS !== "web") void Haptics.selectionAsync();
+        },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Today",
-          tabBarButtonTestID: "tab-today",
-          tabBarAccessibilityLabel: "Today",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: "Discover",
-          tabBarButtonTestID: "tab-discover",
-          tabBarAccessibilityLabel: "Discover",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="applications"
-        options={{
-          title: "Applications",
-          tabBarButtonTestID: "tab-applications",
-          tabBarAccessibilityLabel: "Applications",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="saved"
-        options={{
-          title: "Saved",
-          tabBarButtonTestID: "tab-saved",
-          tabBarAccessibilityLabel: "Saved",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="career"
-        options={{
-          title: "AI Career",
-          tabBarButtonTestID: "tab-career",
-          tabBarAccessibilityLabel: "AI Career",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarButtonTestID: "tab-profile",
-          tabBarAccessibilityLabel: "Profile",
-          tabBarIcon: ({ focused }) => (
-            <TabMark focused={focused} active={theme.jade} idle={theme.divider} />
-          ),
-        }}
-      />
+      {TABS.map(({ name, title, icon }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            tabBarButtonTestID: name === "index" ? "tab-today" : `tab-${name}`,
+            tabBarAccessibilityLabel: title,
+            tabBarIcon: ({ focused, color }) => (
+              <SymbolView
+                name={{ ios: focused ? icon.iosOn : icon.ios, android: icon.android as never }}
+                tintColor={color}
+                size={24}
+                type="monochrome"
+              />
+            ),
+          }}
+        />
+      ))}
+      {/* ponytail: 5 tabs max; AI Career stays routable (Profile + Career Potential link to it). */}
+      <Tabs.Screen name="career" options={{ href: null }} />
     </Tabs>
   );
 }

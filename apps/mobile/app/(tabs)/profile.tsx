@@ -351,6 +351,15 @@ export default function ProfileScreen() {
 
         <Pressable
           accessibilityRole="button"
+          onPress={() => router.push("/(tabs)/career")}
+          style={styles.linkCard}
+        >
+          <Text style={styles.linkTitle}>AI Career coach</Text>
+          <Text style={styles.linkBody}>Ask about roles, skills and next steps</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
           onPress={() => router.push("/career-potential")}
           style={styles.linkCard}
         >

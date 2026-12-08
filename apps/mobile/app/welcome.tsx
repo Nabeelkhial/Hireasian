@@ -89,10 +89,6 @@ export default function WelcomeScreen() {
 
       <View style={styles.ctaBlock}>
         <Button testID="welcome-get-started" label="Get started" variant="primary" onPress={goOnboarding} />
-        <Text style={[styles.oauthNote, { color: theme.muted }]}>
-          Google and Apple Sign In are not connected in this build. Continue with
-          email onboarding.
-        </Text>
         <Pressable
           testID="welcome-sign-in-link"
           accessibilityRole="link"
@@ -111,7 +107,7 @@ export default function WelcomeScreen() {
           style={styles.accountLink}
         >
           <Text style={[styles.employerLinkText, { color: theme.muted }]}>
-            Hiring? Manage roles on the web
+            Hiring? Post roles on the web
           </Text>
         </Pressable>
         <Text style={[styles.legal, { color: theme.muted }]}>

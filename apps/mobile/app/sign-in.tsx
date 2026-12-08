@@ -47,7 +47,7 @@ export default function SignInScreen() {
           style={styles.secondaryLink}
         >
           <Text style={[styles.secondaryText, { color: theme.muted }]}>
-            New here? Sign up from onboarding
+            New here? Create an account
           </Text>
         </Pressable>
       </ScrollView>

@@ -1,3 +1,4 @@
+import { easeOutStrong } from "@/lib/motion/easing";
 import { EnterUp } from "@/components/job/EnterUp";
 import { FitBars } from "@/components/job/FitBars";
 import { MorphIcon } from "@/components/motion/MorphIcon";
@@ -36,7 +37,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontSizes, radii } from "@/lib/theme/type";
 
 // Expanding button: the footer row re-flows on a spring when Save expands to "Saved".
-const footerLayout = LinearTransition.springify().damping(22).stiffness(260);
+const footerLayout = LinearTransition.duration(220).easing(easeOutStrong);
 
 // Internal source names ("Seed") aren't for candidates; real ATS names read as "via Greenhouse".
 const viaLabel = (src: string | null | undefined) =>
@@ -165,7 +166,8 @@ export default function JobDetailScreen() {
   // Never invent factors or skills: only what the match payload / job record returned.
   const factors = useMemo((): FitFactor[] => {
     if (match?.dimensions?.length) {
-      return match.dimensions.slice(0, 6).map((d) => {
+      // Hide dimensions the match couldn't score instead of printing "Insufficient data".
+    return match.dimensions.filter((d) => d.available && d.score != null).slice(0, 6).map((d) => {
         const pct = d.score == null || !d.available ? 0 : Math.round(d.score * 100);
         return {
           label: d.label,
@@ -200,10 +202,10 @@ export default function JobDetailScreen() {
     if (!job) return null;
     const hint = job.application_channel_hint;
     if (hint === "hireasian_inplatform_possible") {
-      return "HireAsian apply — autonomous available only with your explicit consent";
+      return "Apply on HireAsian — nothing is sent without your OK";
     }
     if (hint === "external_assisted_or_blocked") {
-      return "External ATS — assisted apply; autonomous not activated for this provider";
+      return "Applies on the company site — we help you fill it in";
     }
     return "Assisted apply — you review before anything is sent";
   }, [job]);
@@ -301,21 +303,19 @@ export default function JobDetailScreen() {
             </EnterUp>
 
             <EnterUp delayMs={80} style={styles.fitCard}>
-              <Text style={styles.matchEyebrow}>
-                {match?.algorithm_version || "match-1.0"} · marketplace fit
-              </Text>
               <View style={styles.fitHead}>
                 <View style={styles.fitScoreRow}>
                   {typeof displayScore === "number" ? (
                     <ScoreRing score={displayScore} caption="Fit" size={104} />
                   ) : (
                     <View style={styles.noScore}>
-                      <Text style={styles.noScoreText}>Not scored yet</Text>
+                      <Text style={styles.noScoreText}>—</Text>
                     </View>
                   )}
                   <Text style={styles.fitDisclaimer}>
-                    Fit between your profile and this job. It is not a chance of getting hired, and
-                    it is separate from the resume analysis below.
+                    {typeof displayScore === "number"
+                      ? "How closely your profile matches this role. Not your odds of being hired."
+                      : "Add your resume to see how you match this role."}
                   </Text>
                 </View>
               </View>
@@ -339,18 +339,14 @@ export default function JobDetailScreen() {
                   </Pressable>
                 </View>
               ) : null}
-              {factors.length > 0 ? <FitBars factors={factors} /> : null}
-              {match?.salary_assessment ? (
+              {/* Without a score the breakdown only repeats the glance rows (posted date, no salary). */}
+              {typeof displayScore === "number" && factors.length > 0 ? <FitBars factors={factors} /> : null}
+              {typeof displayScore === "number" && match?.salary_assessment ? (
                 <Text style={styles.matchNote}>{match.salary_assessment}</Text>
-              ) : null}
-              {(match?.data_limitations?.length ?? 0) > 0 ? (
-                <Text style={styles.matchLimit}>
-                  Data limits: {match!.data_limitations!.slice(0, 4).join(" · ")}
-                </Text>
               ) : null}
               {!accessToken ? (
                 <Text style={styles.matchNote}>
-                  Sign in for a full match-1.0 explanation grounded in your resume.
+                  Sign in to see how you match.
                 </Text>
               ) : null}
             </EnterUp>
@@ -358,8 +354,7 @@ export default function JobDetailScreen() {
             <EnterUp delayMs={120} style={styles.section}>
               <Text style={styles.sectionLabel}>Resume for this job</Text>
               <Text style={styles.body}>
-                Job-specific resume intelligence (JSRI) and tailoring — separate from match-1.0 above.
-                Not a hireability score.
+                See which of your skills this role wants, then tailor your resume to it.
               </Text>
               <Pressable
                 accessibilityRole="button"

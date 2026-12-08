@@ -17,13 +17,10 @@ type Props = {
 /** Enter: opacity + 12px rise, strong ease-out (emil). Reduced-motion = instant. */
 export function EnterUp({ children, delayMs = 0, style }: Props) {
   const reduceMotion = useReducedMotion();
-  const progress = useSharedValue(reduceMotion ? 1 : 0);
+  const progress = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) {
-      progress.value = 1;
-      return;
-    }
+    // Reduced motion keeps the fade (no movement) — opacity isn't vestibular.
     progress.value = 0;
     progress.value = withDelay(
       delayMs,
@@ -33,7 +30,7 @@ export function EnterUp({ children, delayMs = 0, style }: Props) {
 
   const animStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 12 }],
+    transform: [{ translateY: reduceMotion ? 0 : (1 - progress.value) * 12 }],
   }));
 
   return <Animated.View style={[style, animStyle]}>{children}</Animated.View>;

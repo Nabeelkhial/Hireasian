@@ -7,7 +7,7 @@ import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedC
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { joinMeta, postedAge } from "@/lib/jobs/format";
 import { hapticLight, hapticSuccess } from "@/lib/haptics";
-import { SPRING_SNAP } from "@/lib/motion/easing";
+import { easeInOutStrong } from "@/lib/motion/easing";
 import { applyOrder, reorderWithin } from "@/lib/motion/order";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useSessionGate } from "@/lib/session/hydration";
@@ -205,10 +205,8 @@ export default function SavedScreen() {
 
   const animateRows = Platform.OS !== "web" && !reduceMotion;
   const layout = animateRows
-    ? LinearTransition.springify()
-        .damping(SPRING_SNAP.damping)
-        .stiffness(SPRING_SNAP.stiffness)
-        .mass(SPRING_SNAP.mass)
+    ? // Sorting moves rows already on screen: ease-in-out, no bounce.
+      LinearTransition.duration(250).easing(easeInOutStrong)
     : undefined;
   const rowIn = animateRows ? FadeIn.duration(180) : undefined;
   const rowOut = animateRows ? FadeOut.duration(140) : undefined;
