@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- |
 | RB-01 | Secrets / monitoring / backups / on-call | Blind production | Checklist + `config_lint` CI | Staging drill + alerts |
 | RB-02 | Applied confirmation integrity | Fake “Applied” destroys trust | Nudge + webhook stub + email sink | Live ESP confirm |
-| RB-03 | Unverified remote CI | Silent regressions | Workflow + JUnit/ingestion/config-lint jobs | Green Actions on `main` |
+| RB-03 | Unverified remote CI | Silent regressions | **Closed 2026-12-08** — green Actions on `main` | Keep green |
 | RB-04 | Paywall without payments | Misleading monetisation | QA gate + honesty + billing stub | Real IAP **or** store builds browse-only |
 | RB-05 | Autonomous apply auth footguns | Unauthorised / wrong enqueue | **Closed (lab)** Bearer + tests | Prod monitoring residual |
 

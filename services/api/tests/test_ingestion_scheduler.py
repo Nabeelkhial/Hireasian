@@ -72,3 +72,17 @@ def test_reliability_moves_with_outcomes():
     assert board.last_jobs_fetched == 12
     update_reliability(board, ok=False, jobs_fetched=0)
     assert board.reliability_score == 65
+
+
+def test_seed_registry_only_on_empty_db(monkeypatch):
+    """Fresh prod DB gets the real registry (file must ship in the image); seeded DB is untouched."""
+    from app.modules.ingestion import scheduler
+    from hireasian_ingestion import registry
+
+    assert registry.REGISTRY_PATH.exists()
+    fresh = create_engine("sqlite+pysqlite:///:memory:", poolclass=StaticPool)
+    Base.metadata.create_all(fresh)
+    monkeypatch.setattr(scheduler, "make_engine", lambda: fresh)  # real unbound SessionLocal
+    stats = scheduler.seed_registry_if_empty()
+    assert stats and stats["active"] > 1000
+    assert scheduler.seed_registry_if_empty() is None

@@ -288,9 +288,22 @@ def enqueue_board_now(session: Session, board: CompanyBoard) -> None:
     session.commit()
 
 
+def seed_registry_if_empty() -> dict[str, int] | None:
+    """Fresh database: load the vendored employer registry so the collector has boards to sync."""
+    from hireasian_ingestion.registry import import_registry
+
+    with SessionLocal(bind=make_engine()) as session:
+        if session.scalar(select(CompanyBoard.id).limit(1)) is not None:
+            return None
+        stats = import_registry(session, activate=True)
+    logger.info("registry_seeded %s", stats)
+    return stats
+
+
 def run_forever() -> None:
     """Collector loop: drain due boards back to back; sleep only when nothing is due."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    seed_registry_if_empty()
     while True:
         result = run_scheduler_tick()
         if result.get("skipped") or not result.get("attempted"):

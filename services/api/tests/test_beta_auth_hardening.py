@@ -194,3 +194,35 @@ def test_ready_alias_exists():
     r = client.get("/api/v1/ready")
     assert r.status_code == 200
     assert r.json()["status"] in {"ready", "degraded"}
+
+
+def test_production_guard_rejects_dev_secrets_and_accepts_strong(monkeypatch):
+    import secrets
+
+    strong = {
+        "HIREASIAN_ENV": "production",
+        "HIREASIAN_JWT_SECRET": secrets.token_urlsafe(48),
+        "HIREASIAN_OPS_TOKEN": secrets.token_urlsafe(48),
+        "HIREASIAN_WEBHOOK_SECRET": secrets.token_urlsafe(48),
+        "TYPESENSE_ENABLED": "1",
+        "TYPESENSE_API_KEY": secrets.token_urlsafe(32),
+        "DATABASE_URL": f"postgresql+psycopg://app:{secrets.token_urlsafe(24)}@db.internal:5432/app",
+        "CORS_ORIGINS": "https://hireasian.com,https://www.hireasian.com",
+    }
+    for k, v in strong.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("HIREASIAN_DISABLE_RATE_LIMIT", raising=False)
+    assert validate_production_config(exit_on_failure=False) == []
+
+    dev = {
+        "HIREASIAN_OPS_TOKEN": "hireasian-ops-dev-token-change-me",
+        "HIREASIAN_WEBHOOK_SECRET": "hireasian-dev-webhook",
+        "TYPESENSE_API_KEY": "hireasian-dev-key",
+        "DATABASE_URL": "postgresql+psycopg://hireasian:hireasian@postgres:5432/hireasian",
+        "CORS_ORIGINS": "http://localhost:3000,https://hireasian.com",
+    }
+    for k, v in dev.items():
+        monkeypatch.setenv(k, v)
+    failures = " ".join(validate_production_config(exit_on_failure=False))
+    for needle in ("OPS_TOKEN", "WEBHOOK_SECRET", "TYPESENSE", "DATABASE_URL password", "localhost"):
+        assert needle in failures

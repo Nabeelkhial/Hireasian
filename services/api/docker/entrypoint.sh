@@ -2,7 +2,7 @@
 set -e
 
 echo "HireAsian API starting…"
-echo "DATABASE_URL=${DATABASE_URL:-unset}"
+echo "DATABASE_URL=$(echo "${DATABASE_URL:-unset}" | sed -E 's#://([^:/@]+):[^@]*@#://\1:***@#')"
 echo "HIREASIAN_ENV=${HIREASIAN_ENV:-${ENV:-development}}"
 
 # Fail closed in production before touching the database.
@@ -67,8 +67,13 @@ Base.metadata.create_all(bind=engine)
 print("metadata.create_all: ok")
 PY
 
-# Seed sample jobs (dev/lab bootstrap — curated skills, not JD-extracted)
-python - <<'PY'
+# Seed sample jobs (dev/lab bootstrap — curated skills, not JD-extracted).
+# Never in production: they are fake postings linking to example.com.
+case "$(echo "${HIREASIAN_ENV:-${ENV:-development}}" | tr '[:upper:]' '[:lower:]')" in
+  production|prod) echo "demo job seed: skipped (production)"; SEED_DEMO=0 ;;
+  *) SEED_DEMO=1 ;;
+esac
+[ "$SEED_DEMO" = "1" ] && python - <<'PY'
 from uuid import uuid4, UUID
 from datetime import datetime, timezone
 from app.db import make_engine, SessionLocal
