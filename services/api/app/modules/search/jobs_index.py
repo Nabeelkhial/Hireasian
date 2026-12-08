@@ -112,7 +112,12 @@ def ensure_collection(client: Any | None = None) -> bool:
 
 
 def job_to_doc(job: Any) -> dict[str, Any]:
-    fetched = getattr(job, "fetched_at", None)
+    # ponytail: "fetched_at" in the index means "posted" (sort key for recent); renaming the
+    # field needs a collection migration. Falls back to fetch time.
+    fetched = (
+        getattr(job, "published_at", None)
+        or getattr(job, "fetched_at", None)
+    )
     fetched_ts = int(fetched.timestamp()) if fetched is not None else 0
     skills = getattr(job, "skills", None) or []
     if not isinstance(skills, list):

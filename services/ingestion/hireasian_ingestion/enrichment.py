@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from hireasian_ingestion.fingerprint import normalize_title
 from hireasian_ingestion.geo import enrich_geography
 
-EXTRACTION_VERSION = "det-1.1"
+EXTRACTION_VERSION = "det-1.4"  # bump when extraction changes: forces a one-time re-enrich
 
 _SENIORITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("intern", re.compile(r"\b(intern|internship|trainee)\b", re.I)),
@@ -190,6 +191,8 @@ def parse_salary(text: str | None) -> tuple[float | None, float | None, str | No
     if hi > 10_000_000 or lo < 0:
         return None, None, None, None
     cur = match.group("cur") or match.group("cur2")
+    if not cur:  # a bare "18-27" is an age, headcount or percentage, not pay
+        return None, None, None, None
     currency = _CURRENCY_MAP.get((cur or "").upper() if cur and len(cur) > 1 else (cur or ""), None)
     if cur in _CURRENCY_MAP:
         currency = _CURRENCY_MAP[cur]
@@ -198,6 +201,8 @@ def parse_salary(text: str | None) -> tuple[float | None, float | None, str | No
         period = "HOUR"
     elif re.search(r"\b(month|monthly|/mo)\b", text, re.I):
         period = "MONTH"
+    if period == "YEAR" and hi < 1000:  # "$50-75" with no period: unknown unit, don't guess
+        return None, None, None, None
     return lo, hi, currency, period
 
 
@@ -213,6 +218,8 @@ def enrich_job(
     salary_min, salary_max, currency, period = parse_salary(
         f"{title} {description or ''}"
     )
+    if salary_min is None and raw and source_salary_text(raw):
+        salary_min, salary_max, currency, period = parse_salary(source_salary_text(raw))
     # Prefer structured salary from raw when present (still no invention)
     if raw:
         for amin, amax in (("salary_min", "salary_max"), ("salaryMin", "salaryMax")):
@@ -266,3 +273,52 @@ def enrich_job(
         extraction_version=f"{EXTRACTION_VERSION}+{geo.extraction_version}",
         source_confidence=min(100, confidence),
     )
+
+
+# Source-provided facts that the deterministic text parsers can't see.
+# ponytail: covers the keys our native adapters actually return; add a key when a provider shows up empty.
+_POSTED_KEYS = ("publishedAt", "first_published", "published_on", "releasedDate", "createdAt", "created_at", "published")
+_DEPT_KEYS = ("department", "departments", "categories", "team")
+_WORKPLACE = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite", "on-site": "onsite", "on_site": "onsite"}
+
+
+def posted_at(raw: dict[str, Any]) -> datetime | None:
+    for key in _POSTED_KEYS:
+        v = raw.get(key)
+        if v in (None, ""):
+            continue
+        try:
+            if isinstance(v, (int, float)) or str(v).isdigit():  # Lever: epoch millis
+                return datetime.fromtimestamp(int(v) / 1000, tz=timezone.utc)
+            dt = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            continue
+    # Workday lists only say "Posted Today / Yesterday / 3 Days Ago / 30+ Days Ago".
+    rel = re.search(r"posted (today|yesterday|(\d+)\+? days? ago)", str(raw.get("postedOn") or ""), re.I)
+    if rel:
+        days = 0 if rel.group(1).lower() == "today" else 1 if rel.group(1).lower() == "yesterday" else int(rel.group(2))
+        return datetime.now(timezone.utc) - timedelta(days=days)
+    return None
+
+
+def department_of(raw: dict[str, Any]) -> str | None:
+    for key in _DEPT_KEYS:
+        v = raw.get(key)
+        if isinstance(v, list) and v and isinstance(v[0], dict):  # Greenhouse departments[]
+            v = v[0].get("name")
+        elif isinstance(v, dict):  # Lever categories / SmartRecruiters department
+            v = v.get("department") or v.get("team") or v.get("label") or v.get("name")
+        if isinstance(v, str) and v.strip():
+            return v.strip()[:128]
+    return None
+
+
+def source_workplace(raw: dict[str, Any]) -> str | None:
+    v = raw.get("workplaceType")
+    return _WORKPLACE.get(str(v).strip().lower()) if v else None
+
+
+def source_salary_text(raw: dict[str, Any]) -> str | None:
+    comp = raw.get("compensation")  # Ashby: {"compensationTierSummary": "€65K – €80K"}
+    return comp.get("compensationTierSummary") if isinstance(comp, dict) else None

@@ -149,6 +149,9 @@ def cmd_sync_board(args: argparse.Namespace) -> int:
             f"updated={u.updated} skipped={u.skipped} expired={u.expired}"
         )
         return 0
+    if outcome.ok:
+        print(f"ok provider={outcome.provider} company={outcome.company_name} unchanged fetched={outcome.jobs_fetched}")
+        return 0
     print(f"failed provider={outcome.provider} error={outcome.error}", file=sys.stderr)
     return 1
 

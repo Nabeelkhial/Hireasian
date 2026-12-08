@@ -41,7 +41,12 @@ def jobs_digest(jobs) -> str:
     """Fingerprint of a board's job set; equal digests mean nothing to write."""
     import hashlib
 
-    material = "\n".join(sorted(f"{j.external_id}:{j.content_hash}" for j in jobs))
+    from hireasian_ingestion.enrichment import EXTRACTION_VERSION
+
+    # Extraction version is part of the digest so a parser change re-enriches every board once.
+    material = EXTRACTION_VERSION + "\n" + "\n".join(
+        sorted(f"{j.external_id}:{j.content_hash}" for j in jobs)
+    )
     return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
 

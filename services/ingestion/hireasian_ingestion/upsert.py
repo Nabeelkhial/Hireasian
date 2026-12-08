@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.models.job import Job
 from app.models.job_source import JobSource
 from hireasian_ingestion.dedupe import MatchLayer, find_existing
-from hireasian_ingestion.enrichment import enrich_job
+from hireasian_ingestion.enrichment import department_of, enrich_job, posted_at, source_workplace
 from hireasian_ingestion.fingerprint import content_fingerprint, description_hash
 from hireasian_ingestion.normalize import NormalizedJob
 from hireasian_ingestion.quality import assess_job_quality
@@ -44,7 +44,9 @@ def _apply_enrichment(row: Job, job: NormalizedJob) -> None:
     row.normalized_title = enriched.normalized_title
     row.seniority = enriched.seniority
     row.employment_type = enriched.employment_type
-    row.workplace_type = enriched.workplace_type
+    row.workplace_type = source_workplace(job.raw) or enriched.workplace_type
+    row.published_at = posted_at(job.raw) or row.published_at
+    row.department = department_of(job.raw) or row.department
     row.remote_scope = enriched.remote_scope
     row.country = enriched.country
     row.country_code = enriched.country_code

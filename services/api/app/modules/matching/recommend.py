@@ -121,6 +121,8 @@ def recommend_jobs(
                 "location": job.location,
                 "country_code": job.country_code,
                 "workplace_type": job.workplace_type,
+                "department": job.department,
+                "published_at": job.published_at.isoformat() if job.published_at else None,
                 "fit_score": expl.overall_score,
                 "algorithm_version": expl.algorithm_version,
                 "reason": reason,

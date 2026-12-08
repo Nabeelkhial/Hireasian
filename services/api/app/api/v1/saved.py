@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from typing import Any
 from uuid import UUID
 
@@ -31,6 +33,8 @@ class SavedJobOut(BaseModel):
     source: str
     fit_score: int | None = None
     decision: str
+    department: str | None = None
+    published_at: datetime | None = None
 
 
 class SavedListResponse(BaseModel):
@@ -81,6 +85,8 @@ def list_saved(
                 source=job.source,
                 fit_score=fit_score,
                 decision=decision,
+                department=job.department,
+                published_at=job.published_at,
             )
         )
     return SavedListResponse(data=data, meta={"count": len(data)})

@@ -30,6 +30,11 @@ class FitFactorOut(BaseModel):
     color: str
 
 
+# Newest posting first: fetched_at is "last synced", identical for a whole board.
+# Undated jobs go last so "synced today" can't pose as "posted today".
+_RECENT = (Job.published_at.desc().nulls_last(), Job.fetched_at.desc())
+
+
 class JobOut(BaseModel):
     """List card payload. Core fields stable; marketplace fields optional."""
 
@@ -51,6 +56,8 @@ class JobOut(BaseModel):
     salary_min: float | None = None
     salary_max: float | None = None
     salary_currency: str | None = None
+    salary_period: str | None = None
+    department: str | None = None
     country_code: str | None = None
     city: str | None = None
     remote_scope: str | None = None
@@ -137,6 +144,8 @@ def _to_list_item(row: Job, candidate: Candidate | None) -> JobOut:
         salary_min=row.salary_min,
         salary_max=row.salary_max,
         salary_currency=row.salary_currency,
+        salary_period=row.salary_period,
+        department=row.department,
         country_code=row.country_code,
         city=row.city,
         remote_scope=row.remote_scope,
@@ -410,9 +419,9 @@ def list_jobs(
             skills=None,  # JSON contains varies by dialect; Typesense path preferred
         )
         if sort == "salary_desc":
-            stmt = stmt.order_by(Job.salary_max.desc().nulls_last(), Job.fetched_at.desc())
+            stmt = stmt.order_by(Job.salary_max.desc().nulls_last(), *_RECENT)
         else:
-            stmt = stmt.order_by(Job.fetched_at.desc())
+            stmt = stmt.order_by(*_RECENT)
         # Fetch a window then paginate in Python when excluding swipes
         fetch_n = offset + limit + len(exclude_ids)
         rows = list(session.scalars(stmt.limit(min(fetch_n, 500))).all())
