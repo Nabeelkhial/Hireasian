@@ -15,7 +15,7 @@ import {
 import { API_URL } from "@/lib/api";
 import { getAccessToken, useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,6 +29,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function JobResumeTailorScreen() {
   const colors = useThemeColors();
@@ -366,15 +367,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -383,61 +384,61 @@ const makeStyles = (colors: ThemeColors) =>
     paddingBottom: 180,
     gap: 12,
   },
-  lead: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  lead: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 20 },
   sectionTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     marginTop: 8,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 6,
     flexShrink: 0,
   },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   eyebrow: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     color: colors.jade,
     letterSpacing: 0.4,
   },
   scoreLine: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.headline, 10) - 4,
+    fontSize: fontSizes.headline - 4,
     fontWeight: "700",
     color: colors.ink,
   },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  compareLabel: { fontSize: 12, fontWeight: "600", color: colors.muted, marginTop: 4 },
-  compareBody: { fontSize: 14, color: colors.ink, lineHeight: 20 },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  compareLabel: { fontSize: fontSizes.label, fontWeight: "600", color: colors.muted, marginTop: 4 },
+  compareBody: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 20 },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
   actionBtn: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
   },
   confirmBtn: { borderColor: colors.jade, backgroundColor: colors["tint-green"] },
   rejectBtn: { borderColor: colors.line, backgroundColor: colors.paper },
-  confirmLabel: { color: colors.jade, fontWeight: "600", fontSize: 14 },
-  rejectLabel: { color: colors.ink, fontWeight: "500", fontSize: 14 },
+  confirmLabel: { color: colors.jade, fontWeight: "600", fontSize: fontSizes.body },
+  rejectLabel: { color: colors.ink, fontWeight: "500", fontSize: fontSizes.body },
   input: {
     minHeight: 88,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.button,
     padding: 12,
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.ink,
     textAlignVertical: "top",
   },
-  previewMd: { fontSize: 12, color: colors.ink, lineHeight: 18 },
+  previewMd: { fontSize: fontSizes.label, color: colors.ink, lineHeight: 18 },
   footer: {
     position: "absolute",
     left: 0,
@@ -452,9 +453,9 @@ const makeStyles = (colors: ThemeColors) =>
   },
   footerRow: { flexDirection: "row", justifyContent: "space-around" },
   linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-  link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
+  link: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "500" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
-  error: { fontSize: 13, color: colors.danger },
-  info: { fontSize: 13, color: colors.jade },
+  stateTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  error: { fontSize: fontSizes.small, color: colors.danger },
+  info: { fontSize: fontSizes.small, color: colors.jade },
 });

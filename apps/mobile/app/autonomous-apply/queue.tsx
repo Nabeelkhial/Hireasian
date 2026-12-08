@@ -1,17 +1,20 @@
+import { JobListRow } from "@/components/list/JobListRow";
 import { DataState } from "@/components/ui/DataState";
+import { Glance } from "@/components/ui/Glance";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { humanEnum, joinMeta, postedAge } from "@/lib/jobs/format";
 import {
   cancelApplication,
   fetchQueue,
   type QueueItem,
 } from "@/lib/autonomous-apply/api";
 import {
-  TRACKER_STATUS_LABEL,
   TRACKER_STATUS_NOTE,
   type TrackerStatus,
 } from "@/lib/applications/tracker";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -24,13 +27,16 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-function labelFor(status: string): string {
-  return TRACKER_STATUS_LABEL[status as TrackerStatus] || status;
-}
+import { fontSizes, radii } from "@/lib/theme/type";
 
 function noteFor(status: string): string {
   return TRACKER_STATUS_NOTE[status as TrackerStatus] || "";
+}
+
+/** "greenhouse_api" → "Sent via Greenhouse"; internal adapter ids never reach the screen raw. */
+function viaChannel(id: string | null | undefined): string | null {
+  const name = humanEnum(id?.replace(/_(api|adapter|form|apply)$/i, ""));
+  return name ? `Sent via ${name}` : null;
 }
 
 const SECTION = parseInt(space.section, 10);
@@ -156,48 +162,57 @@ export default function AutonomousQueueScreen() {
         ].includes(item.status);
         return (
           <View key={item.id} style={styles.card}>
-            <Text style={styles.value}>
-              {item.job?.title || "Role"} · {item.job?.company_name || "Company"}
-            </Text>
-            <Text style={styles.meta}>
-              {item.job?.location || "Location unknown"} · channel{" "}
-              {item.adapter_id || item.submission_channel || "—"}
-            </Text>
-            <Text style={styles.status}>{labelFor(item.status)}</Text>
-            <Text style={styles.meta}>{item.candidate_action || noteFor(item.status)}</Text>
-            {item.match?.overall_score != null ? (
-              <Text style={styles.meta}>
-                Match {item.match.overall_score}
-                {item.match.data_limitations?.length
-                  ? ` · limitations: ${item.match.data_limitations.slice(0, 2).join("; ")}`
-                  : ""}
-              </Text>
-            ) : null}
-            {item.provider_reference ? (
-              <Text style={styles.meta}>Evidence ref: {item.provider_reference}</Text>
-            ) : (
-              <Text style={styles.meta}>No provider evidence yet</Text>
-            )}
-            {item.attempt_count != null && item.attempt_count > 0 ? (
-              <Text style={styles.meta}>
-                Submission attempts: {item.attempt_count}
-                {item.attempts?.[item.attempts.length - 1]?.status
-                  ? ` · latest ${item.attempts[item.attempts.length - 1].status}`
-                  : ""}
-              </Text>
-            ) : (
-              <Text style={styles.meta}>No submission attempts recorded yet</Text>
-            )}
-            {item.resume_snapshot?.resume_text_hash ? (
-              <Text style={styles.meta}>
-                Resume snapshot {(String(item.resume_snapshot.resume_text_hash) || "").slice(0, 10)}…
-              </Text>
-            ) : null}
+            <JobListRow
+              title={item.job?.title || "Role"}
+              companyName={item.job?.company_name || "Company"}
+              subtitle={joinMeta(item.job?.company_name, item.job?.location, postedAge(item.updated_at))}
+              onPress={() => router.push({ pathname: "/job/[id]", params: { id: item.job_id } })}
+              isLast
+            />
+            <View style={styles.cardBody}>
+              <StatusPill status={item.status} />
+              {item.candidate_action || noteFor(item.status) ? (
+                <Text style={styles.body}>{item.candidate_action || noteFor(item.status)}</Text>
+              ) : null}
+              <Glance
+                label="Application details"
+                rows={[
+                  {
+                    icon: "🎯",
+                    text:
+                      item.match?.overall_score != null ? `${item.match.overall_score}% match` : null,
+                  },
+                  {
+                    icon: "📨",
+                    text: viaChannel(item.adapter_id || item.submission_channel),
+                  },
+                  {
+                    icon: "🔁",
+                    text: item.attempt_count
+                      ? `${item.attempt_count} submission attempt${item.attempt_count > 1 ? "s" : ""}${
+                          item.attempts?.[item.attempts.length - 1]?.status
+                            ? ` · latest ${humanEnum(item.attempts[item.attempts.length - 1].status)?.toLowerCase()}`
+                            : ""
+                        }`
+                      : null,
+                  },
+                  {
+                    icon: "🧾",
+                    text: item.provider_reference ? `Employer reference ${item.provider_reference}` : null,
+                  },
+                ]}
+              />
+              {item.match?.data_limitations?.length ? (
+                <Text style={styles.meta}>
+                  Match limits: {item.match.data_limitations.slice(0, 2).join("; ")}
+                </Text>
+              ) : null}
             {canCancel ? (
               <Pressable style={styles.cancelBtn} onPress={() => onCancel(item)}>
                 <Text style={styles.cancelText}>Cancel before submit</Text>
               </Pressable>
             ) : null}
+            </View>
           </View>
         );
       })}
@@ -209,31 +224,29 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   backHit: { minHeight: 44, justifyContent: "center" },
-  back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
+  back: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     color: colors.ink,
   },
-  body: { fontSize: parseInt(fontSize.body, 10), color: colors.muted, lineHeight: 22 },
+  body: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 22 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
-    padding: parseInt(space.card, 10),
-    gap: 6,
+    overflow: "hidden",
   },
-  value: { fontSize: parseInt(fontSize.lead, 10), color: colors.ink, fontWeight: "700" },
-  status: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "700", marginTop: 4 },
-  meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
-  error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
+  cardBody: { paddingHorizontal: CARD, paddingBottom: CARD, gap: 10 },
+  meta: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  error: { color: colors.danger, fontSize: fontSizes.body },
   link: { color: colors.jade, fontWeight: "600", marginTop: 8 },
   bleed: { marginHorizontal: -SCREEN_X },
   cancelBtn: {
     marginTop: 8,
     minHeight: 44,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",

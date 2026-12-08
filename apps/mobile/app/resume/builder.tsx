@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Exp = { title: string; company: string; dates: string; bullets: string };
 
@@ -280,7 +281,7 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
@@ -289,28 +290,28 @@ const makeStyles = (colors: ThemeColors) =>
   title: {
     marginTop: 8,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: fontSizes.headline,
+    lineHeight: 36,
     color: colors.ink,
   },
-  sub: { marginTop: 8, fontSize: 14, lineHeight: 21, color: colors.muted },
+  sub: { marginTop: 8, fontSize: fontSizes.body, lineHeight: 21, color: colors.muted },
   scroll: { paddingTop: 20, paddingBottom: 16, gap: 12 },
   field: { gap: 6, flexShrink: 0 },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: colors.ink },
+  fieldLabel: { fontSize: fontSizes.small, fontWeight: "600", color: colors.ink },
   input: {
     minHeight: 44,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.button,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 15,
+    fontSize: fontSizes.body,
     color: colors.ink,
     backgroundColor: colors.surface,
   },
   inputMulti: { minHeight: 100, textAlignVertical: "top" },
-  error: { color: colors.danger, fontSize: 13 },
+  error: { color: colors.danger, fontSize: fontSizes.small },
   footer: { gap: 8, paddingTop: 8 },
   back: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  backText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  backText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
 });

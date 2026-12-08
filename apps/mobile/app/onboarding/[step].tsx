@@ -22,7 +22,7 @@ import { basicsContinueLabel } from "@/lib/onboarding/validation";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
 import { useOnboardingStore } from "@/stores/onboarding";
 import { useSessionStore } from "@/stores/session";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -37,6 +37,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const SECTIONS = ["Account", "Resume", "Preferences", "Activate"] as const;
 
@@ -611,7 +612,7 @@ function createOnboardingStyles(c: ThemeColors) {
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.surface,
@@ -625,7 +626,7 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   skipText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: c.muted,
   },
@@ -633,7 +634,7 @@ function createOnboardingStyles(c: ThemeColors) {
     marginTop: 16,
     marginBottom: 8,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: c.ink,
   },
@@ -641,7 +642,7 @@ function createOnboardingStyles(c: ThemeColors) {
   optionChip: {
     height: 40,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.surface,
@@ -652,62 +653,62 @@ function createOnboardingStyles(c: ThemeColors) {
     backgroundColor: c.ink,
   },
   optionChipText: {
-    fontSize: 13,
+    fontSize: fontSizes.small,
     fontWeight: "500",
     color: c.ink,
   },
   optionChipTextActive: { color: c.surface },
   privacyCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: c.surface,
     gap: 14,
   },
   summaryCard: {
     padding: 20,
-    borderRadius: 20,
+    borderRadius: radii.card,
     backgroundColor: c.surface,
     gap: 6,
   },
   summaryLine: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 18,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: c.ink,
   },
-  summaryMuted: { fontSize: 14, color: c.muted },
+  summaryMuted: { fontSize: fontSizes.body, color: c.muted },
   knowCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: c["tint-green"],
     gap: 8,
   },
   knowTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: c["on-tint-green"],
   },
   knowLine: {
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 19,
     color: c["on-tint-green"],
   },
   hint: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     color: c.muted,
     marginTop: -8,
   },
   backChevron: {
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: fontSizes.headline,
+    lineHeight: 36,
     color: c.ink,
     marginTop: -2,
   },
   sectionLabel: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     letterSpacing: 1,
     textTransform: "uppercase",
     color: c.jade,
@@ -715,12 +716,12 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   stepMeta: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: c.muted,
   },
   completenessCue: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     lineHeight: 17,
     color: c.muted,
     paddingHorizontal: parseInt(space.screenX, 10),
@@ -733,14 +734,14 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.headline, 10),
+    fontSize: fontSizes.headline,
     lineHeight: 33,
     fontWeight: "600",
     color: c.ink,
   },
   sub: {
     fontFamily: "Inter_400Regular",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     lineHeight: 22,
     color: c.muted,
     marginTop: -8,
@@ -749,28 +750,28 @@ function createOnboardingStyles(c: ThemeColors) {
   field: { flex: 1, gap: 8 },
   fieldLabel: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: c.ink,
   },
   input: {
     height: 52,
     paddingHorizontal: 14,
-    borderRadius: parseInt(radius.input, 10),
+    borderRadius: radii.input,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.surface,
     fontFamily: "Inter_400Regular",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     color: c.ink,
   },
   inputError: { borderColor: c["on-tint-red"] },
-  error: { fontSize: 12, color: c["on-tint-red"] },
+  error: { fontSize: fontSizes.label, color: c["on-tint-red"] },
   countryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   countryChip: {
     paddingHorizontal: 12,
     height: 36,
-    borderRadius: 18,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.surface,
@@ -780,20 +781,20 @@ function createOnboardingStyles(c: ThemeColors) {
     borderColor: c.jade,
     backgroundColor: c["tint-green"],
   },
-  countryChipText: { fontSize: 13, color: c.ink },
+  countryChipText: { fontSize: fontSizes.small, color: c.ink },
   countryChipTextActive: { color: c["jade-dark"], fontWeight: "600" },
   consentRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   consentText: {
     flex: 1,
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: c.ink,
   },
   choiceStack: { gap: 10 },
   choiceRow: {
     minHeight: 56,
     paddingHorizontal: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     borderWidth: 1.5,
     borderColor: c.line,
     backgroundColor: c.surface,
@@ -809,21 +810,21 @@ function createOnboardingStyles(c: ThemeColors) {
   choiceRowText: {
     flex: 1,
     fontFamily: "Inter_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: c.ink,
   },
   choiceRowTextActive: { color: c["jade-dark"] },
   choiceMark: {
     width: 22,
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "700",
     color: c.jade,
     textAlign: "right",
   },
   choiceCard: {
     padding: 18,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1.5,
     borderColor: c.line,
     backgroundColor: c.surface,
@@ -836,7 +837,7 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   choiceKicker: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     letterSpacing: 0.6,
     textTransform: "uppercase",
     color: c.jade,
@@ -844,12 +845,12 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   choiceTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: c.ink,
   },
-  choiceBody: { fontSize: 13, color: c.muted },
-  stubNote: { fontSize: 12, color: c.muted, lineHeight: 18 },
+  choiceBody: { fontSize: fontSizes.small, color: c.muted },
+  stubNote: { fontSize: fontSizes.label, color: c.muted, lineHeight: 18 },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 8,
@@ -862,7 +863,7 @@ function createOnboardingStyles(c: ThemeColors) {
   },
   forgotInlineText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
   },
 });

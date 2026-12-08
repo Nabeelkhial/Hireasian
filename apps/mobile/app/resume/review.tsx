@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Fact = {
   kind: string;
@@ -207,7 +208,7 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
@@ -216,15 +217,15 @@ const makeStyles = (colors: ThemeColors) =>
   title: {
     marginTop: 8,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: fontSizes.headline,
+    lineHeight: 36,
     color: colors.ink,
   },
-  sub: { marginTop: 8, fontSize: 14, lineHeight: 21, color: colors.muted },
+  sub: { marginTop: 8, fontSize: fontSizes.body, lineHeight: 21, color: colors.muted },
   scroll: { paddingTop: 20, paddingBottom: 24, gap: 12 },
   uploadCard: {
     minHeight: 120,
-    borderRadius: 16,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -233,21 +234,21 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 6,
     padding: 20,
   },
-  uploadTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  uploadBody: { fontSize: 13, color: colors.muted },
+  uploadTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
+  uploadBody: { fontSize: fontSizes.small, color: colors.muted },
   factRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 14,
-    borderRadius: 14,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
   },
   factCopy: { flex: 1, gap: 4 },
-  factKind: { fontSize: 12, fontWeight: "600", color: colors.muted, textTransform: "uppercase" },
-  factValue: { fontSize: 15, color: colors.ink, lineHeight: 21 },
-  error: { color: colors.danger, fontSize: 13 },
+  factKind: { fontSize: fontSizes.label, fontWeight: "600", color: colors.muted, textTransform: "uppercase" },
+  factValue: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 21 },
+  error: { color: colors.danger, fontSize: fontSizes.small },
   footer: { gap: 10, paddingTop: 8 },
 });

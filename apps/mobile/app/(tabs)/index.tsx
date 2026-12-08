@@ -11,7 +11,7 @@ import { fetchResumeIntelligence, userFacingRiError, type RiAnalysis } from "@/l
 import { deriveNextAction } from "@/lib/today/nextAction";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useCallback, useMemo, useState } from "react";
@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type RecJob = {
   id: string;
@@ -196,7 +197,7 @@ export default function TodayScreen() {
 
         {!loading ? (
           <EnterUp delayMs={40}>
-            <Spotlight radius={parseInt(radius.card, 10)}>
+            <Spotlight radius={radii.card}>
             <PressScale
               accessibilityRole="button"
               accessibilityLabel={nextAction.cta}
@@ -367,15 +368,15 @@ const makeStyles = (colors: ThemeColors) =>
   inlineError: {
     gap: 8,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors["tint-amber"],
     alignItems: "flex-start",
   },
-  inlineErrorText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+  inlineErrorText: { fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-amber"] },
   retryBtn: {
     minHeight: 44,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     justifyContent: "center",
   },
@@ -390,7 +391,7 @@ const makeStyles = (colors: ThemeColors) =>
   },
   brand: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 22,
+    fontSize: fontSizes.heading,
     fontWeight: "700",
     color: colors.ink,
     letterSpacing: -0.4,
@@ -401,14 +402,14 @@ const makeStyles = (colors: ThemeColors) =>
     alignItems: "center",
     justifyContent: "center",
   },
-  iconBtnText: { fontSize: 18, color: colors.muted },
+  iconBtnText: { fontSize: fontSizes.heading, color: colors.muted },
   body: {
     paddingHorizontal: parseInt(space.screenX, 10),
     gap: 20,
   },
   greeting: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.headline, 10),
+    fontSize: fontSizes.headline,
     fontWeight: "600",
     color: colors.ink,
     letterSpacing: -0.4,
@@ -416,7 +417,7 @@ const makeStyles = (colors: ThemeColors) =>
   lead: {
     marginTop: 8,
     fontFamily: "Inter_400Regular",
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     lineHeight: 22,
     color: colors.muted,
     maxWidth: 340,
@@ -424,25 +425,25 @@ const makeStyles = (colors: ThemeColors) =>
   centerPad: { minHeight: 280, flex: 0, paddingVertical: 12 },
   errorBox: {
     padding: 16,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     gap: 8,
   },
   errorText: {
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.ink,
   },
   retry: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.jade,
     fontWeight: "600",
   },
   nextCard: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     padding: 20,
@@ -450,7 +451,7 @@ const makeStyles = (colors: ThemeColors) =>
   },
   nextEyebrow: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     letterSpacing: 1,
     textTransform: "uppercase",
     color: colors.jade,
@@ -458,20 +459,20 @@ const makeStyles = (colors: ThemeColors) =>
   },
   nextTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: colors.ink,
   },
   nextBody: {
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     lineHeight: 20,
     color: colors.muted,
   },
   nextCta: {
     marginTop: 4,
     fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.jade,
   },
@@ -486,42 +487,42 @@ const makeStyles = (colors: ThemeColors) =>
   },
   riLabel: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
   riMeta: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 18,
     color: colors.muted,
   },
-  chevron: { fontSize: 28, color: colors.muted, lineHeight: 32 },
+  chevron: { fontSize: fontSizes.headline, color: colors.muted, lineHeight: 36 },
   sectionLabel: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
   sectionMeta: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: colors.muted,
     lineHeight: 18,
   },
   link: {
     marginTop: 8,
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.jade,
   },
   recList: { marginTop: 12, gap: 10 },
   recRow: {
     padding: 14,
-    borderRadius: parseInt(radius.input, 10),
+    borderRadius: radii.input,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -534,28 +535,28 @@ const makeStyles = (colors: ThemeColors) =>
   },
   recTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.ink,
   },
   recCompany: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: colors.muted,
   },
   recMore: { marginTop: 6, gap: 4 },
-  recPlus: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, color: colors.jade },
-  recMinus: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, color: colors.muted },
+  recPlus: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, lineHeight: 18, color: colors.jade },
+  recMinus: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, lineHeight: 18, color: colors.muted },
   recReason: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 18,
     color: colors.ink,
   },
   emptyHint: {
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.muted,
     lineHeight: 20,
   },

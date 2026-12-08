@@ -2,9 +2,10 @@ import { DiffText } from "@/components/job/DiffText";
 import { hapticLight } from "@/lib/haptics";
 import type { TailorSuggestion } from "@/lib/jobs/resumeTailoring";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Decision = "accept" | "reject" | "edit";
 
@@ -162,7 +163,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     panel: {
       backgroundColor: c.surface,
-      borderRadius: parseInt(radius.card, 10),
+      borderRadius: radii.card,
       borderWidth: 1,
       borderColor: c.line,
       padding: parseInt(space.card, 10),
@@ -170,29 +171,29 @@ const makeStyles = (c: ThemeColors) =>
       flexShrink: 0,
     },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-    title: { flex: 1, fontSize: 15, fontWeight: "600", color: c.ink },
+    title: { flex: 1, fontSize: fontSizes.body, fontWeight: "600", color: c.ink },
     chip: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       color: c["on-tint-amber"],
       backgroundColor: c["tint-amber"],
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 999,
+      borderRadius: radii.tag,
       overflow: "hidden",
     },
-    muted: { fontSize: 13, lineHeight: 18, color: c.muted },
-    label: { fontSize: 12, fontWeight: "600", color: c.muted, marginTop: 4 },
-    body: { fontSize: 14, lineHeight: 20, color: c.ink },
-    prompt: { fontSize: 13, lineHeight: 18, color: c.jade },
-    decision: { fontSize: 13, color: c.jade },
+    muted: { fontSize: fontSizes.small, lineHeight: 18, color: c.muted },
+    label: { fontSize: fontSizes.label, fontWeight: "600", color: c.muted, marginTop: 4 },
+    body: { fontSize: fontSizes.body, lineHeight: 20, color: c.ink },
+    prompt: { fontSize: fontSizes.small, lineHeight: 18, color: c.jade },
+    decision: { fontSize: fontSizes.small, color: c.jade },
     input: {
       minHeight: 88,
       borderWidth: 1,
       borderColor: c.line,
-      borderRadius: 12,
+      borderRadius: radii.button,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       color: c.ink,
       backgroundColor: c.paper,
       textAlignVertical: "top",
@@ -201,7 +202,7 @@ const makeStyles = (c: ThemeColors) =>
     btn: {
       flex: 1,
       minHeight: 44,
-      borderRadius: 12,
+      borderRadius: radii.button,
       alignItems: "center",
       justifyContent: "center",
       borderWidth: 1,
@@ -209,8 +210,8 @@ const makeStyles = (c: ThemeColors) =>
     },
     accept: { borderColor: c.jade, backgroundColor: c["tint-green"] },
     btnOff: { borderColor: c.line, backgroundColor: c.line },
-    acceptText: { color: c["on-tint-green"], fontWeight: "600", fontSize: 14 },
+    acceptText: { color: c["on-tint-green"], fontWeight: "600", fontSize: fontSizes.body },
     offText: { color: c.muted },
     neutral: { borderColor: c.line, backgroundColor: c.paper },
-    neutralText: { color: c.ink, fontWeight: "500", fontSize: 14 },
+    neutralText: { color: c.ink, fontWeight: "500", fontSize: fontSizes.body },
   });

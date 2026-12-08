@@ -1,12 +1,13 @@
 import { PressScale } from "@/components/motion/PressScale";
 import { useThemeColors } from "@/lib/theme/colors";
-import { radius, size } from "@hireasian/tokens";
+import { size } from "@hireasian/tokens";
 import {
   ActivityIndicator,
   StyleSheet,
   Text,
   type PressableProps,
 } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Variant = "primary" | "secondary" | "jade" | "ghost";
 
@@ -58,7 +59,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
   },
 });

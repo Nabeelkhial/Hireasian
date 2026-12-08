@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function ResumePreviewScreen() {
   const colors = useThemeColors();
@@ -95,15 +96,15 @@ const makeStyles = (colors: ThemeColors) =>
     closeBtn: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.line,
       alignItems: "center",
       justifyContent: "center",
     },
-    closeMark: { fontSize: 16, color: colors.ink },
-    title: { fontSize: 16, fontWeight: "600", color: colors.ink },
+    closeMark: { fontSize: fontSizes.lead, color: colors.ink },
+    title: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
     web: { flex: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
   });

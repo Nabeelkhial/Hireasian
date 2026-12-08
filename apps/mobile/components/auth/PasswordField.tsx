@@ -1,8 +1,8 @@
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
 import { passwordStrengthHint } from "@/lib/auth/passwordPolicy";
-import { radius } from "@hireasian/tokens";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Props = {
   label: string;
@@ -62,7 +62,7 @@ function createStyles(c: ThemeColors) {
     field: { gap: 8 },
     fieldLabel: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: c.ink,
     },
@@ -74,12 +74,12 @@ function createStyles(c: ThemeColors) {
     input: {
       height: 52,
       paddingHorizontal: 14,
-      borderRadius: parseInt(radius.input, 10),
+      borderRadius: radii.input,
       borderWidth: 1,
       borderColor: c.line,
       backgroundColor: c.surface,
       fontFamily: "Inter_400Regular",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       color: c.ink,
     },
     inputError: { borderColor: c["on-tint-red"] },
@@ -92,11 +92,11 @@ function createStyles(c: ThemeColors) {
     },
     toggleText: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: c.jade,
     },
-    error: { fontSize: 12, color: c["on-tint-red"] },
-    hint: { fontSize: 12, color: c.muted },
+    error: { fontSize: fontSizes.label, color: c["on-tint-red"] },
+    hint: { fontSize: fontSizes.label, color: c.muted },
   });
 }

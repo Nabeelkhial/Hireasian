@@ -12,7 +12,7 @@ import {
 } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -24,6 +24,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function CareerPotentialOverviewScreen() {
   const colors = useThemeColors();
@@ -276,12 +277,12 @@ function Chips({ items, tint, colors }: { items: (string | undefined)[]; tint: "
         <Text
           key={`${name}-${i}`}
           style={{
-            fontSize: 13,
+            fontSize: fontSizes.small,
             color: colors[`on-tint-${tint}`],
             backgroundColor: colors[`tint-${tint}`],
             paddingHorizontal: 10,
             paddingVertical: 5,
-            borderRadius: 999,
+            borderRadius: radii.tag,
             overflow: "hidden",
           }}
         >
@@ -305,17 +306,17 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  chevron: { fontSize: 22, color: colors.muted, marginTop: -4 },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  chevron: { fontSize: fontSizes.heading, color: colors.muted, marginTop: -4 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -324,27 +325,27 @@ const makeStyles = (colors: ThemeColors) =>
     paddingBottom: 160,
     gap: 12,
   },
-  lead: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  lead: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 20 },
   sectionTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     marginTop: 8,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 6,
     flexShrink: 0,
   },
   bleed: { marginHorizontal: -parseInt(space.screenX, 10) },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  eyebrow: { fontSize: 12, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
-  body: { fontSize: 14, color: colors.ink, lineHeight: 20 },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  eyebrow: { fontSize: fontSizes.label, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
+  body: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 20 },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: fontSizes.label, color: colors.muted, lineHeight: 16 },
   footer: {
     position: "absolute",
     left: 0,
@@ -358,13 +359,13 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 8,
   },
   linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
+  link: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "500" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
-  error: { fontSize: 13, color: colors.danger },
+  stateTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  error: { fontSize: fontSizes.small, color: colors.danger },
   scoreLine: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.headline, 10) - 4,
+    fontSize: fontSizes.headline - 4,
     fontWeight: "700",
     color: colors.ink,
   },

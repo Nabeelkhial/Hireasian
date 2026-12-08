@@ -1,4 +1,5 @@
 import { DataState } from "@/components/ui/DataState";
+import { joinMeta, postedAge } from "@/lib/jobs/format";
 import {
   createCampaign,
   fetchCampaigns,
@@ -8,7 +9,7 @@ import {
 } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -23,10 +24,16 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const SECTION = parseInt(space.section, 10);
 const SCREEN_X = parseInt(space.screenX, 10);
 const CARD = parseInt(space.card, 10);
+
+const pausedLabel = (iso: string | null | undefined) => {
+  const age = postedAge(iso);
+  return age ? (age === "Today" ? "Paused today" : `Paused ${age} ago`) : "Paused";
+};
 
 export default function AutonomousCampaignsScreen() {
   const colors = useThemeColors();
@@ -186,8 +193,11 @@ export default function AutonomousCampaignsScreen() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.value}>{c.name}</Text>
                 <Text style={styles.meta}>
-                  {c.status === "active" ? "Running" : `Paused${c.paused_at ? ` ${new Date(c.paused_at).toLocaleDateString()}` : ""}`}
-                  {` · ${c.daily_limit}/day · ${c.monthly_limit}/month`}
+                  {joinMeta(
+                    c.status === "active" ? "Running" : pausedLabel(c.paused_at),
+                    `${c.daily_limit}/day`,
+                    `${c.monthly_limit}/month`,
+                  )}
                 </Text>
               </View>
               <Switch
@@ -211,43 +221,43 @@ const makeStyles = (colors: ThemeColors) =>
     ruleDivider: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 12 },
   root: { flex: 1, backgroundColor: colors.paper },
   backHit: { minHeight: 44, justifyContent: "center" },
-  back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
+  back: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     color: colors.ink,
   },
-  body: { fontSize: parseInt(fontSize.body, 10), color: colors.muted, lineHeight: 22 },
+  body: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 22 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     padding: parseInt(space.card, 10),
     gap: 8,
   },
-  label: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, fontWeight: "600" },
-  value: { fontSize: parseInt(fontSize.lead, 10), color: colors.ink, fontWeight: "700" },
-  meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
-  error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
+  label: { fontSize: fontSizes.small, color: colors.muted, fontWeight: "600" },
+  value: { fontSize: fontSizes.lead, color: colors.ink, fontWeight: "700" },
+  meta: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  error: { color: colors.danger, fontSize: fontSizes.body },
   link: { color: colors.jade, fontWeight: "600", marginTop: 8 },
   bleed: { marginHorizontal: -SCREEN_X },
   input: {
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 48,
     paddingHorizontal: 12,
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     color: colors.ink,
     backgroundColor: colors.paper,
   },
   btnPrimary: {
     backgroundColor: colors.ink,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
   },
-  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: parseInt(fontSize.body, 10) },
+  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: fontSizes.body },
 });

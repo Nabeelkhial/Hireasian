@@ -10,7 +10,7 @@ import { associateApplicationResumeVersion } from "@/lib/jobs/resumeTailoring";
 import { capture } from "@/lib/analytics";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -24,6 +24,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type ApplyMode = "quick" | "full";
 
@@ -564,7 +565,7 @@ const makeStyles = (colors: ThemeColors) =>
   },
   meter: {
     padding: 14,
-    borderRadius: 14,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -572,11 +573,11 @@ const makeStyles = (colors: ThemeColors) =>
   },
   meterTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
-  meterBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  meterBody: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
   meterCta: {
     alignSelf: "flex-start",
     marginTop: 4,
@@ -585,7 +586,7 @@ const makeStyles = (colors: ThemeColors) =>
   },
   meterCtaText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.jade,
   },
@@ -596,17 +597,17 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerText: { flex: 1, gap: 2 },
-  headerTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  headerSub: { fontSize: 12, color: colors.muted },
+  headerTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  headerSub: { fontSize: fontSizes.label, color: colors.muted },
   scroll: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 16,
@@ -616,14 +617,14 @@ const makeStyles = (colors: ThemeColors) =>
   modeToggle: {
     flexDirection: "row",
     padding: 4,
-    borderRadius: 14,
+    borderRadius: radii.button,
     backgroundColor: colors.line,
     gap: 4,
   },
   modeBtn: {
     flex: 1,
     height: 40,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -635,10 +636,10 @@ const makeStyles = (colors: ThemeColors) =>
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  modeBtnText: { fontSize: 13, fontWeight: "600", color: colors.ink },
+  modeBtnText: { fontSize: fontSizes.small, fontWeight: "600", color: colors.ink },
   card: {
     padding: 20,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     gap: 16,
     flexShrink: 0,
@@ -649,25 +650,25 @@ const makeStyles = (colors: ThemeColors) =>
     justifyContent: "space-between",
     gap: 8,
   },
-  cardTitle: { fontSize: 17, fontWeight: "600", color: colors.ink, flex: 1 },
+  cardTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, flex: 1 },
   badgeOk: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-green"],
     color: colors["on-tint-green"],
     overflow: "hidden",
   },
   linkBtn: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-  linkText: { fontSize: 14, fontWeight: "600", color: colors.jade },
+  linkText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.jade },
   badge: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-amber"],
     color: colors["on-tint-amber"],
   },
@@ -678,11 +679,11 @@ const makeStyles = (colors: ThemeColors) =>
     flexShrink: 0,
   },
   suggestionCopy: { flex: 1, gap: 4 },
-  suggestionLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
-  suggestionDetail: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  suggestionLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  suggestionDetail: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
   questions: { gap: 12, flexShrink: 0 },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
@@ -690,7 +691,7 @@ const makeStyles = (colors: ThemeColors) =>
   },
   fieldCard: {
     padding: 20,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     gap: 8,
     flexShrink: 0,
@@ -699,21 +700,21 @@ const makeStyles = (colors: ThemeColors) =>
     borderWidth: 2,
     borderColor: colors["on-tint-red"],
   },
-  fieldLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
-  fieldHint: { fontSize: 13, color: colors.muted },
+  fieldLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  fieldHint: { fontSize: fontSizes.small, color: colors.muted },
   input: {
     minHeight: 44,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.button,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 15,
+    fontSize: fontSizes.body,
     color: colors.ink,
     backgroundColor: colors.paper,
   },
   inputMulti: { minHeight: 88, textAlignVertical: "top" },
-  error: { fontSize: 14, color: colors.danger, textAlign: "center" },
+  error: { fontSize: fontSizes.body, color: colors.danger, textAlign: "center" },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 16,
@@ -724,26 +725,26 @@ const makeStyles = (colors: ThemeColors) =>
   },
   primary: {
     height: 56,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     backgroundColor: colors.jade,
     alignItems: "center",
     justifyContent: "center",
   },
   primaryOff: { backgroundColor: colors.line },
-  primaryText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
+  primaryText: { color: colors.surface, fontWeight: "600", fontSize: fontSizes.lead },
   primaryTextOff: { color: colors.muted },
-  footerHint: { fontSize: 13, color: colors.muted, textAlign: "center" },
+  footerHint: { fontSize: fontSizes.small, color: colors.muted, textAlign: "center" },
   secondary: {
     minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
-  secondaryText: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  legal: { fontSize: 12, color: colors.muted, textAlign: "center", lineHeight: 18 },
+  secondaryText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  legal: { fontSize: fontSizes.label, color: colors.muted, textAlign: "center", lineHeight: 18 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   stateTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 18,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -751,7 +752,7 @@ const makeStyles = (colors: ThemeColors) =>
     marginTop: 8,
     height: 44,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     justifyContent: "center",
   },

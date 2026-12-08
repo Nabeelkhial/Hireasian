@@ -1,8 +1,9 @@
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "./Button";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Kind = "empty" | "error" | "offline" | "info";
 
@@ -97,16 +98,16 @@ const styles = StyleSheet.create({
   message: { alignItems: "flex-start", gap: 8 },
   messageFill: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   center: { textAlign: "center" },
-  badge: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  glyph: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 32, fontWeight: "600" },
+  badge: { width: 72, height: 72, borderRadius: radii.tag, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  glyph: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: fontSizes.headline, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     fontWeight: "600",
     letterSpacing: -0.4,
   },
   body: {
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     lineHeight: 22,
   },
   cta: {

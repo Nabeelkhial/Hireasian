@@ -4,7 +4,7 @@ import { candidateFromAuth, loginCandidate } from "@/lib/auth/candidateAuth";
 import { isValidEmail } from "@/lib/onboarding/validation";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -15,6 +15,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Props = {
   title?: string;
@@ -131,13 +132,13 @@ function createStyles(c: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 28,
+      fontSize: fontSizes.headline,
       fontWeight: "600",
       color: c.ink,
     },
     sub: {
       fontFamily: "Inter_400Regular",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       lineHeight: 22,
       color: c.muted,
       marginTop: -8,
@@ -145,19 +146,19 @@ function createStyles(c: ThemeColors) {
     field: { gap: 8 },
     fieldLabel: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: c.ink,
     },
     input: {
       height: 52,
       paddingHorizontal: 14,
-      borderRadius: parseInt(radius.input, 10),
+      borderRadius: radii.input,
       borderWidth: 1,
       borderColor: c.line,
       backgroundColor: c.surface,
       fontFamily: "Inter_400Regular",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       color: c.ink,
     },
     forgot: {
@@ -167,13 +168,13 @@ function createStyles(c: ThemeColors) {
     },
     forgotText: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: c.jade,
     },
     oauthNote: {
       fontFamily: "Inter_400Regular",
-      fontSize: 13,
+      fontSize: fontSizes.small,
       lineHeight: 19,
       color: c.muted,
       textAlign: "center",

@@ -4,7 +4,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { confirmPasswordReset } from "@/lib/auth/candidateAuth";
 import { passwordContinueLabel } from "@/lib/auth/passwordPolicy";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function ResetPasswordScreen() {
   const insets = useSafeAreaInsets();
@@ -141,15 +142,15 @@ function createStyles(c: ThemeColors) {
     backBtn: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       borderWidth: 1,
       alignItems: "center",
       justifyContent: "center",
     },
-    backChevron: { fontSize: 28, lineHeight: 32, marginTop: -2 },
+    backChevron: { fontSize: fontSizes.headline, lineHeight: 36, marginTop: -2 },
     headerTitle: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       fontWeight: "600",
       color: c.ink,
     },
@@ -160,13 +161,13 @@ function createStyles(c: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 28,
+      fontSize: fontSizes.headline,
       fontWeight: "600",
       color: c.ink,
     },
     sub: {
       fontFamily: "Inter_400Regular",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       lineHeight: 22,
       color: c.muted,
       marginTop: -8,
@@ -174,19 +175,19 @@ function createStyles(c: ThemeColors) {
     field: { gap: 8 },
     fieldLabel: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: c.ink,
     },
     input: {
       height: 52,
       paddingHorizontal: 14,
-      borderRadius: parseInt(radius.input, 10),
+      borderRadius: radii.input,
       borderWidth: 1,
       borderColor: c.line,
       backgroundColor: c.surface,
       fontFamily: "Inter_400Regular",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       color: c.ink,
     },
   });

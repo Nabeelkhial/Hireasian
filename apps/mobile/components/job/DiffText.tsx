@@ -1,6 +1,7 @@
 import { resolveDiffTokens, type DiffToken } from "@/lib/jobs/diffTokens";
 import { useThemeColors } from "@/lib/theme/colors";
 import { Text, type StyleProp, type TextStyle } from "react-native";
+import { fontSizes } from "@/lib/theme/type";
 
 type Props = {
   tokens?: DiffToken[] | null;
@@ -31,14 +32,14 @@ export function DiffText({ tokens, original, proposed, style }: Props) {
   const resolved = resolveDiffTokens(tokens, original, proposed);
   if (!resolved.length) {
     return (
-      <Text style={[{ color: theme.muted, fontSize: 14, lineHeight: 20 }, style]}>(empty)</Text>
+      <Text style={[{ color: theme.muted, fontSize: fontSizes.body, lineHeight: 20 }, style]}>(empty)</Text>
     );
   }
   return (
     <Text
       accessible
       accessibilityLabel={diffAccessibilityLabel(resolved)}
-      style={[{ color: theme.ink, fontSize: 14, lineHeight: 21 }, style]}
+      style={[{ color: theme.ink, fontSize: fontSizes.body, lineHeight: 21 }, style]}
     >
       {resolved.map((t, i) => {
         if (t.op === "delete") {

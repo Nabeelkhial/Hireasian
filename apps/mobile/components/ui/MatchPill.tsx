@@ -1,6 +1,6 @@
 import { useThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius } from "@hireasian/tokens";
 import { StyleSheet, Text, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Props = {
   /** match-1.0 score 0–100 — never frame as hire chance */
@@ -51,17 +51,17 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: parseInt(radius.tag, 10),
+    borderRadius: radii.tag,
     minHeight: 28,
   },
   value: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.small, 10),
+    fontSize: fontSizes.small,
     fontVariant: ["tabular-nums"],
     fontWeight: "600",
   },
   label: {
-    fontSize: parseInt(fontSize.label, 10),
+    fontSize: fontSizes.label,
     fontWeight: "500",
   },
 });

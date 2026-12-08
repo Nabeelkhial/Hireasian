@@ -2,11 +2,14 @@ import { companyInitials } from "@/lib/jobs/initials";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useMemo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type JobListRowProps = {
   title: string;
   companyName: string;
   subtitle?: string;
+  /** Spoken after the row (e.g. what to do next); not shown. */
+  hint?: string;
   trailing?: ReactNode;
   onPress: () => void;
   isLast?: boolean;
@@ -16,6 +19,7 @@ export function JobListRow({
   title,
   companyName,
   subtitle,
+  hint,
   trailing,
   onPress,
   isLast,
@@ -29,6 +33,7 @@ export function JobListRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+        accessibilityHint={hint}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.rowPressed]}
       >
@@ -83,16 +88,16 @@ function makeStyles(theme: ThemeColors) {
     logo: {
       width: 40,
       height: 40,
-      borderRadius: 10,
+      borderRadius: radii.sm,
       backgroundColor: theme.ink,
       alignItems: "center",
       justifyContent: "center",
       flexShrink: 0,
     },
-    logoText: { color: theme.paper, fontWeight: "700", fontSize: 13 },
+    logoText: { color: theme.paper, fontWeight: "700", fontSize: fontSizes.small },
     body: { flex: 1, minWidth: 0, gap: 2 },
-    title: { fontSize: 15, fontWeight: "600", color: theme.ink },
-    subtitle: { fontSize: 13, color: theme.muted, lineHeight: 18 },
-    chevron: { fontSize: 20, color: theme.muted, fontWeight: "300" },
+    title: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+    subtitle: { fontSize: fontSizes.small, color: theme.muted, lineHeight: 18 },
+    chevron: { fontSize: fontSizes.heading, color: theme.muted, fontWeight: "300" },
   });
 }

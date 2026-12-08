@@ -16,11 +16,12 @@ import { isBrowserOffline, isLikelyOfflineError } from "@/lib/network";
 import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { fontSize, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes } from "@/lib/theme/type";
 
 type JobsResponse = {
   data: SwipeCardJob[];
@@ -207,18 +208,18 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.headline, 10),
+    fontSize: fontSizes.headline,
     fontWeight: "700",
   },
   sub: {
     marginTop: 4,
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
+    fontSize: fontSizes.body,
   },
   prefsLink: { marginTop: 8, minHeight: 44, justifyContent: "center" },
   prefsLinkText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
   },
 });

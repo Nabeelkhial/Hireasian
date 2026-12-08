@@ -2,12 +2,13 @@ import { LogoMark } from "@/components/brand/LogoMark";
 import { Button } from "@/components/ui/Button";
 import { employerWebLoginUrl } from "@/lib/auth/employer-gate";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes } from "@/lib/theme/type";
 
 /**
  * Employer accounts are managed on the HireAsian web app.
@@ -79,7 +80,7 @@ const makeStyles = (theme: ThemeColors) =>
   },
   wordmark: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     color: theme.ink,
   },
   body: {
@@ -89,20 +90,20 @@ const makeStyles = (theme: ThemeColors) =>
   },
   eyebrow: {
     fontFamily: "Inter_500Medium",
-    fontSize: parseInt(fontSize.label, 10) || 12,
+    fontSize: fontSizes.label,
     color: theme.jade,
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.title, 10) || 28,
+    fontSize: fontSizes.title,
     color: theme.ink,
     lineHeight: 34,
   },
   copy: {
     fontFamily: "Inter_400Regular",
-    fontSize: parseInt(fontSize.body, 10) || 16,
+    fontSize: fontSizes.body,
     color: theme.muted,
     lineHeight: 24,
   },

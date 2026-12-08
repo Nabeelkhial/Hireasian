@@ -24,6 +24,7 @@
   --fontSize-small: 13px;
   --fontSize-body: 15px;
   --fontSize-lead: 16px;
+  --fontSize-heading: 20px;
   --fontSize-title: 24px;
   --fontSize-headline: 30px;
   --fontSize-display: 34px;
@@ -31,6 +32,7 @@
   --letterSpacing-title: -0.02em;
   --letterSpacing-body: 0;
   --fontFeature-tabular: "tnum" 1;
+  --radius-sm: 8px;
   --radius-tag: 999px;
   --radius-button: 14px;
   --radius-input: 14px;

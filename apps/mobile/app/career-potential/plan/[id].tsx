@@ -9,7 +9,7 @@ import {
 } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -22,6 +22,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function DevelopmentPlanScreen() {
   const colors = useThemeColors();
@@ -207,20 +208,20 @@ const isDone = (m: { status?: string | null }) => m.status === "done" || m.statu
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.divider, overflow: "hidden", marginBottom: 6 },
+  track: { height: 6, borderRadius: radii.tag, backgroundColor: colors.divider, overflow: "hidden", marginBottom: 6 },
   trackFill: { height: "100%", backgroundColor: colors.jade },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   check: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: radii.tag,
     borderWidth: 2,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
   checkOn: { backgroundColor: colors.jade, borderColor: colors.jade },
-  checkMark: { color: colors.surface, fontSize: 13, fontWeight: "700" },
+  checkMark: { color: colors.surface, fontSize: fontSizes.small, fontWeight: "700" },
   doneTitle: { textDecorationLine: "line-through", color: colors.muted },
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
@@ -233,15 +234,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -252,34 +253,34 @@ const makeStyles = (colors: ThemeColors) =>
   },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 22,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: colors.ink,
   },
   sectionTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     marginTop: 8,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 4,
     flexShrink: 0,
   },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: fontSizes.label, color: colors.muted, lineHeight: 16 },
   input: {
     minHeight: 48,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.button,
     paddingHorizontal: 12,
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.ink,
     backgroundColor: colors.surface,
   },
@@ -296,7 +297,7 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 8,
   },
   linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
+  link: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "500" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  error: { fontSize: 13, color: colors.danger },
+  error: { fontSize: fontSizes.small, color: colors.danger },
 });

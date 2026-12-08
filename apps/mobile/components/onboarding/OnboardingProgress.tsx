@@ -8,6 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { radii } from "@/lib/theme/type";
 
 type Props = {
   stepNo: number;
@@ -52,13 +53,13 @@ const styles = StyleSheet.create({
     height: 6,
     marginHorizontal: 24,
     marginBottom: 8,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.divider,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.jade,
   },
 });

@@ -5,7 +5,7 @@ import { easeOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +29,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const CHIPS = [
   "Which jobs should I apply to?",
@@ -101,7 +102,7 @@ function TypingDots({ color }: { color: string }) {
   const sa = useAnimatedStyle(() => ({ opacity: a.value }));
   const sb = useAnimatedStyle(() => ({ opacity: b.value }));
   const sc = useAnimatedStyle(() => ({ opacity: c.value }));
-  const dot = { width: 8, height: 8, borderRadius: 4, backgroundColor: color } as const;
+  const dot = { width: 8, height: 8, borderRadius: radii.tag, backgroundColor: color } as const;
 
   return (
     <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
@@ -474,12 +475,12 @@ function makeStyles(theme: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 24,
+      fontSize: fontSizes.title,
       fontWeight: "700",
       letterSpacing: -0.72,
       color: theme.ink,
     },
-    disclaimer: { fontSize: 12, color: theme.muted },
+    disclaimer: { fontSize: fontSizes.label, color: theme.muted },
     scroll: {
       paddingHorizontal: screenX,
       paddingTop: 8,
@@ -488,7 +489,7 @@ function makeStyles(theme: ThemeColors) {
     },
     weekCard: {
       padding: 20,
-      borderRadius: parseInt(radius.card, 10),
+      borderRadius: radii.card,
       backgroundColor: theme.surfaceElevated,
       borderWidth: 1,
       borderColor: theme.line,
@@ -496,14 +497,14 @@ function makeStyles(theme: ThemeColors) {
       flexShrink: 0,
     },
     weekKicker: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
       color: theme.muted,
     },
     weekTip: {
-      fontSize: parseInt(fontSize.body, 10),
+      fontSize: fontSizes.body,
       lineHeight: 22,
       color: theme.ink,
     },
@@ -511,7 +512,7 @@ function makeStyles(theme: ThemeColors) {
       alignSelf: "flex-start",
       minHeight: 44,
       paddingHorizontal: 14,
-      borderRadius: 12,
+      borderRadius: radii.button,
       backgroundColor: theme.jade,
       justifyContent: "center",
     },
@@ -520,19 +521,19 @@ function makeStyles(theme: ThemeColors) {
       borderWidth: 1,
       borderColor: theme.line,
     },
-    weekBtnText: { color: theme.surface, fontWeight: "600", fontSize: 14 },
+    weekBtnText: { color: theme.surface, fontWeight: "600", fontSize: fontSizes.body },
     banner: {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
       padding: 14,
-      borderRadius: 14,
+      borderRadius: radii.button,
       backgroundColor: theme["tint-amber"],
       flexShrink: 0,
     },
     bannerText: {
       flex: 1,
-      fontSize: 13,
+      fontSize: fontSizes.small,
       lineHeight: 20,
       color: theme["on-tint-amber"],
     },
@@ -542,7 +543,7 @@ function makeStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    bannerActionText: { fontSize: 13, fontWeight: "700", color: theme["on-tint-amber"] },
+    bannerActionText: { fontSize: fontSizes.small, fontWeight: "700", color: theme["on-tint-amber"] },
     bannerClose: {
       width: 44,
       height: 44,
@@ -551,10 +552,10 @@ function makeStyles(theme: ThemeColors) {
       marginVertical: -10,
       marginRight: -10,
     },
-    bannerCloseText: { fontSize: 16, color: theme["on-tint-amber"] },
+    bannerCloseText: { fontSize: fontSizes.lead, color: theme["on-tint-amber"] },
     empty: {
       padding: 16,
-      borderRadius: 16,
+      borderRadius: radii.button,
       borderWidth: 1,
       borderColor: theme.line,
       backgroundColor: theme.surface,
@@ -563,17 +564,17 @@ function makeStyles(theme: ThemeColors) {
     },
     emptyTitle: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       fontWeight: "700",
       color: theme.ink,
     },
     emptyBody: {
-      fontSize: 13,
+      fontSize: fontSizes.small,
       lineHeight: 20,
       color: theme.muted,
     },
     chipsLabel: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
@@ -584,7 +585,7 @@ function makeStyles(theme: ThemeColors) {
       minHeight: 44,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       borderWidth: 1,
       borderColor: theme.line,
       backgroundColor: theme.surface,
@@ -592,13 +593,13 @@ function makeStyles(theme: ThemeColors) {
       maxWidth: "100%",
     },
     chipDisabled: { opacity: 0.5 },
-    chipText: { fontSize: 13, fontWeight: "500", color: theme.ink },
+    chipText: { fontSize: fontSizes.small, fontWeight: "500", color: theme.ink },
     bubbleRow: { gap: 4, flexShrink: 0 },
     rowUser: { alignItems: "flex-end" },
     rowBot: { alignItems: "flex-start" },
     bubble: {
       padding: 14,
-      borderRadius: 16,
+      borderRadius: radii.button,
       flexShrink: 0,
     },
     bubbleUser: {
@@ -612,10 +613,10 @@ function makeStyles(theme: ThemeColors) {
       borderColor: theme.line,
       maxWidth: "95%",
     },
-    bubbleUserText: { color: theme.surface, fontSize: 14, lineHeight: 20 },
-    bubbleBotText: { color: theme.ink, fontSize: 14, lineHeight: 20 },
+    bubbleUserText: { color: theme.surface, fontSize: fontSizes.body, lineHeight: 20 },
+    bubbleBotText: { color: theme.ink, fontSize: fontSizes.body, lineHeight: 20 },
     typing: { flexDirection: "row", alignItems: "center", gap: 10 },
-    typingText: { fontSize: 13, color: theme.muted },
+    typingText: { fontSize: fontSizes.small, color: theme.muted },
     miniAction: {
       minHeight: 44,
       minWidth: 44,
@@ -623,7 +624,7 @@ function makeStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    miniActionText: { fontSize: 13, fontWeight: "600", color: theme.muted },
+    miniActionText: { fontSize: fontSizes.small, fontWeight: "600", color: theme.muted },
     failedRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -631,28 +632,28 @@ function makeStyles(theme: ThemeColors) {
       flexWrap: "wrap",
       maxWidth: "95%",
     },
-    failedText: { flexShrink: 1, fontSize: 12, color: theme.danger },
+    failedText: { flexShrink: 1, fontSize: fontSizes.label, color: theme.danger },
     citeBlock: { marginTop: 10, gap: 4 },
     citeLabel: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.4,
       textTransform: "uppercase",
       color: theme.muted,
     },
     citeChip: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       lineHeight: 18,
       color: theme.ink,
       paddingVertical: 4,
       paddingHorizontal: 8,
-      borderRadius: 8,
+      borderRadius: radii.sm,
       backgroundColor: theme.paper,
       overflow: "hidden",
     },
     citeDisclaimer: {
       marginTop: 8,
-      fontSize: 12,
+      fontSize: fontSizes.label,
       lineHeight: 16,
       color: theme.muted,
     },
@@ -672,16 +673,16 @@ function makeStyles(theme: ThemeColors) {
       minHeight: 44,
       borderWidth: 1,
       borderColor: theme.line,
-      borderRadius: 14,
+      borderRadius: radii.button,
       paddingHorizontal: 12,
       backgroundColor: theme.surface,
       color: theme.ink,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     send: {
       minHeight: 44,
       paddingHorizontal: 16,
-      borderRadius: 14,
+      borderRadius: radii.button,
       backgroundColor: theme.jade,
       justifyContent: "center",
     },

@@ -2,6 +2,7 @@ import { BrandLoader } from "@/components/brand/BrandLoader";
 import { Shimmer } from "@/components/motion/Shimmer";
 import { colors, space } from "@hireasian/tokens";
 import { StyleSheet, Text, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export function DiscoverSkeleton() {
   return (
@@ -36,23 +37,23 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 18,
+    fontSize: fontSizes.heading,
     color: colors.ink,
   },
   card: {
     flex: 1,
     maxHeight: 520,
-    borderRadius: 24,
+    borderRadius: radii.swipeCard,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     padding: 20,
     gap: 14,
   },
-  logo: { width: 48, height: 48, borderRadius: 12 },
-  lineLg: { height: 22, width: "78%", borderRadius: 8 },
-  lineMd: { height: 16, width: "62%", borderRadius: 8 },
-  lineSm: { height: 14, width: "44%", borderRadius: 8 },
+  logo: { width: 48, height: 48, borderRadius: radii.button },
+  lineLg: { height: 22, width: "78%", borderRadius: radii.sm },
+  lineMd: { height: 16, width: "62%", borderRadius: radii.tag },
+  lineSm: { height: 14, width: "44%", borderRadius: radii.sm },
   bars: { marginTop: 12, gap: 10 },
-  bar: { height: 10, width: "100%", borderRadius: 6 },
+  bar: { height: 10, width: "100%", borderRadius: radii.sm },
 });

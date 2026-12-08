@@ -1,6 +1,6 @@
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -10,6 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export const ANALYZE_STAGES = [
   { key: "read", label: "Reading the job requirements" },
@@ -101,17 +102,17 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     wrap: {
       backgroundColor: c.surface,
-      borderRadius: parseInt(radius.card, 10),
+      borderRadius: radii.card,
       borderWidth: 1,
       borderColor: c.line,
       padding: parseInt(space.card, 10),
       gap: 12,
       flexShrink: 0,
     },
-    title: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 17, fontWeight: "600", color: c.ink },
+    title: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: fontSizes.lead, fontWeight: "600", color: c.ink },
     stage: { flexDirection: "row", gap: 10, alignItems: "flex-start", flexShrink: 0 },
-    marker: { width: 20, fontSize: 14, color: c.jade, lineHeight: 20 },
+    marker: { width: 20, fontSize: fontSizes.body, color: c.jade, lineHeight: 20 },
     stageBody: { flex: 1 },
-    stageLabel: { fontSize: 14, lineHeight: 20, color: c.ink },
-    note: { fontSize: 12, color: c.muted, lineHeight: 18 },
+    stageLabel: { fontSize: fontSizes.body, lineHeight: 20, color: c.ink },
+    note: { fontSize: fontSizes.label, color: c.muted, lineHeight: 18 },
   });

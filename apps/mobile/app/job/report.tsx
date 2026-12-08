@@ -2,7 +2,7 @@ import { DataState } from "@/components/ui/DataState";
 import { apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const REASONS = [
   { id: "scam", label: "Likely scam" },
@@ -178,24 +179,24 @@ const makeStyles = (theme: ThemeColors) =>
     scroll: { paddingHorizontal: parseInt(space.screenX, 10), gap: 12 },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 28,
+      fontSize: fontSizes.headline,
       color: theme.ink,
       marginTop: 24,
     },
-    body: { fontSize: 15, lineHeight: 23, color: theme.muted, marginBottom: 4 },
+    body: { fontSize: fontSizes.body, lineHeight: 23, color: theme.muted, marginBottom: 4 },
     warning: {
       padding: 14,
-      borderRadius: 14,
+      borderRadius: radii.button,
       backgroundColor: theme["tint-amber"],
       gap: 6,
       flexShrink: 0,
     },
-    warningTitle: { fontSize: 14, fontWeight: "700", color: theme["on-tint-amber"] },
+    warningTitle: { fontSize: fontSizes.body, fontWeight: "700", color: theme["on-tint-amber"] },
     warningRow: { flexDirection: "row", gap: 8 },
-    warningDot: { fontSize: 13, lineHeight: 19, color: theme["on-tint-amber"] },
-    warningText: { flex: 1, fontSize: 13, lineHeight: 19, color: theme["on-tint-amber"] },
+    warningDot: { fontSize: fontSizes.small, lineHeight: 19, color: theme["on-tint-amber"] },
+    warningText: { flex: 1, fontSize: fontSizes.small, lineHeight: 19, color: theme["on-tint-amber"] },
     list: {
-      borderRadius: 20,
+      borderRadius: radii.card,
       backgroundColor: theme.surface,
       overflow: "hidden",
       flexShrink: 0,
@@ -210,35 +211,35 @@ const makeStyles = (theme: ThemeColors) =>
       borderBottomColor: theme.divider,
     },
     rowLast: { borderBottomWidth: 0 },
-    rowText: { fontSize: 16, fontWeight: "600", color: theme.ink },
+    rowText: { fontSize: fontSizes.lead, fontWeight: "600", color: theme.ink },
     radio: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: radii.tag,
       borderWidth: 2,
       borderColor: theme.line,
       alignItems: "center",
       justifyContent: "center",
     },
     radioOn: { borderColor: theme.jade },
-    radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.jade },
+    radioDot: { width: 10, height: 10, borderRadius: radii.tag, backgroundColor: theme.jade },
     field: { gap: 6, flexShrink: 0 },
-    label: { fontSize: 14, fontWeight: "600", color: theme.ink },
+    label: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
     input: {
       minHeight: 120,
       padding: 14,
-      borderRadius: 14,
+      borderRadius: radii.button,
       borderWidth: 1,
       borderColor: theme.line,
       backgroundColor: theme.surface,
       color: theme.ink,
       fontFamily: "Inter_400Regular",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       lineHeight: 22,
     },
     count: {
       alignSelf: "flex-end",
-      fontSize: 12,
+      fontSize: fontSizes.label,
       color: theme.muted,
       fontVariant: ["tabular-nums"],
     },
@@ -246,23 +247,23 @@ const makeStyles = (theme: ThemeColors) =>
     primary: {
       marginTop: 8,
       height: 56,
-      borderRadius: parseInt(radius.button, 10),
+      borderRadius: radii.button,
       backgroundColor: theme.jade,
       alignItems: "center",
       justifyContent: "center",
       flexShrink: 0,
     },
     primaryDisabled: { backgroundColor: theme.line },
-    primaryText: { color: theme.surface, fontWeight: "600", fontSize: 16 },
+    primaryText: { color: theme.surface, fontWeight: "600", fontSize: fontSizes.lead },
     primaryTextDisabled: { color: theme.muted },
     secondary: {
       height: 56,
-      borderRadius: parseInt(radius.button, 10),
+      borderRadius: radii.button,
       borderWidth: 1,
       borderColor: theme.line,
       alignItems: "center",
       justifyContent: "center",
       flexShrink: 0,
     },
-    secondaryText: { fontWeight: "600", color: theme.ink, fontSize: 16 },
+    secondaryText: { fontWeight: "600", color: theme.ink, fontSize: fontSizes.lead },
   });

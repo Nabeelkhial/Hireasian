@@ -12,7 +12,7 @@ import { applyOrder, reorderWithin } from "@/lib/motion/order";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,6 +27,7 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 /** Reanimated entering/layout often leaves opacity 0 on react-native-web. */
 const RowWrap = Platform.OS === "web" ? View : Animated.View;
@@ -439,7 +440,7 @@ function makeStyles(theme: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 24,
+      fontSize: fontSizes.title,
       fontWeight: "700",
       letterSpacing: -0.72,
       color: theme.ink,
@@ -451,14 +452,14 @@ function makeStyles(theme: ThemeColors) {
     },
     section: { gap: 12, flexShrink: 0 },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
       color: theme.muted,
     },
     card: {
-      borderRadius: parseInt(radius.card, 10),
+      borderRadius: radii.card,
       backgroundColor: theme.surface,
       overflow: "hidden",
       flexShrink: 0,
@@ -470,10 +471,10 @@ function makeStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    removeText: { fontSize: 12, fontWeight: "600", color: theme.muted },
+    removeText: { fontSize: fontSizes.label, fontWeight: "600", color: theme.muted },
     sortBtn: { alignSelf: "flex-start", marginTop: 12, minHeight: 32, justifyContent: "center" },
-    sortText: { fontSize: 13, fontWeight: "600", color: theme.jade },
-    sortHint: { fontSize: 12, color: theme.muted, marginTop: 2 },
+    sortText: { fontSize: fontSizes.small, fontWeight: "600", color: theme.jade },
+    sortHint: { fontSize: fontSizes.label, color: theme.muted, marginTop: 2 },
     toast: {
       position: "absolute",
       left: screenX,
@@ -484,7 +485,7 @@ function makeStyles(theme: ThemeColors) {
       gap: 12,
       paddingLeft: 16,
       paddingRight: 8,
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.surfaceElevated,
       borderWidth: 1,
       borderColor: theme.line,
@@ -494,7 +495,7 @@ function makeStyles(theme: ThemeColors) {
       shadowOffset: { width: 0, height: 6 },
       elevation: 6,
     },
-    toastText: { flex: 1, fontSize: 14, color: theme.ink },
+    toastText: { flex: 1, fontSize: fontSizes.body, color: theme.ink },
     undoBtn: {
       minWidth: 44,
       minHeight: 44,
@@ -502,6 +503,6 @@ function makeStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    undoText: { fontSize: 14, fontWeight: "700", color: theme.jade },
+    undoText: { fontSize: fontSizes.body, fontWeight: "700", color: theme.jade },
   });
 }

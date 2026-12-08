@@ -12,9 +12,10 @@ import {
 } from "@/lib/resume/intelligence";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const STATUS_COPY: Record<ReturnType<typeof scoreStatus>, string> = {
   insufficient: "Add a few more confirmed facts to score document quality.",
@@ -372,7 +373,7 @@ export function SkillGroups({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   hero: {
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     padding: parseInt(space.card, 10),
     gap: 8,
@@ -380,7 +381,7 @@ const makeStyles = (colors: ThemeColors) =>
     borderColor: colors.line,
   },
   kicker: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
@@ -388,45 +389,45 @@ const makeStyles = (colors: ThemeColors) =>
   },
   score: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 34,
+    fontSize: fontSizes.display,
     color: colors.ink,
   },
-  status: { fontSize: 15, lineHeight: 22, color: colors.ink, fontWeight: "600" },
-  measure: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  meta: { fontSize: 12, color: colors.muted },
+  status: { fontSize: fontSizes.body, lineHeight: 22, color: colors.ink, fontWeight: "600" },
+  measure: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
+  meta: { fontSize: fontSizes.label, color: colors.muted },
   callout: {
     marginTop: 4,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors["tint-amber"],
     gap: 4,
   },
-  calloutText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+  calloutText: { fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-amber"] },
   stack: { gap: 10 },
   group: { gap: 8 },
   groupTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     color: colors.ink,
     marginTop: 4,
   },
   panel: {
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     padding: 14,
     gap: 6,
   },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   dimHead: { flexDirection: "row", justifyContent: "space-between", gap: 12, alignItems: "center" },
-  dimScore: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 15, color: colors.ink },
-  body: { fontSize: 14, lineHeight: 20, color: colors.ink },
-  muted: { fontSize: 13, lineHeight: 18, color: colors.muted },
-  tip: { fontSize: 13, lineHeight: 19, color: colors["on-tint-green"] },
-  limit: { fontSize: 12, lineHeight: 17, color: colors.muted },
-  evidence: { fontSize: 13, lineHeight: 19, color: colors.muted, fontStyle: "italic" },
-  emptyInline: { fontSize: 14, lineHeight: 21, color: colors.muted },
+  dimScore: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: fontSizes.body, color: colors.ink },
+  body: { fontSize: fontSizes.body, lineHeight: 20, color: colors.ink },
+  muted: { fontSize: fontSizes.small, lineHeight: 18, color: colors.muted },
+  tip: { fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-green"] },
+  limit: { fontSize: fontSizes.label, lineHeight: 17, color: colors.muted },
+  evidence: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted, fontStyle: "italic" },
+  emptyInline: { fontSize: fontSizes.body, lineHeight: 21, color: colors.muted },
   actions: { flexDirection: "row", gap: 8, marginTop: 6 },
   actionRow: {
     flexDirection: "row",
@@ -437,7 +438,7 @@ const makeStyles = (colors: ThemeColors) =>
   actionBtn: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -447,8 +448,8 @@ const makeStyles = (colors: ThemeColors) =>
     borderColor: colors["tint-green"],
   },
   rejectBtn: { backgroundColor: colors.surface, borderColor: colors.line },
-  confirmLabel: { fontSize: 14, fontWeight: "600", color: colors["on-tint-green"] },
-  rejectLabel: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  confirmLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors["on-tint-green"] },
+  rejectLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   pipeline: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -461,19 +462,19 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 6,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
   },
   pipelineNum: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     color: colors.jade,
     fontWeight: "600",
   },
   pipelineLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -485,13 +486,13 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 4,
     marginTop: 2,
     padding: 10,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors.paper,
     borderWidth: 1,
     borderColor: colors.line,
   },
   whyLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.6,
     textTransform: "uppercase",

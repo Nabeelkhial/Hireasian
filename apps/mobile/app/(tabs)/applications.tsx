@@ -1,5 +1,6 @@
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { JobListRow } from "@/components/list/JobListRow";
+import { joinMeta, postedAge } from "@/lib/jobs/format";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
 import { CountUp } from "@/components/motion/CountUp";
@@ -17,11 +18,12 @@ import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { DURATION } from "@/lib/motion/easing";
 import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type ApplicationItem = {
   id: string;
@@ -33,6 +35,7 @@ type ApplicationItem = {
     company_name: string;
     location: string | null;
   };
+  created_at?: string | null;
 };
 
 type ApplicationListResponse = {
@@ -322,7 +325,8 @@ export default function ApplicationsScreen() {
                         key={app.id}
                         title={app.job.title}
                         companyName={app.job.company_name}
-                        subtitle={`${app.job.company_name} · ${TRACKER_STATUS_NOTE[app.status]}`}
+                        subtitle={joinMeta(app.job.company_name, app.job.location, postedAge(app.created_at))}
+                        hint={TRACKER_STATUS_NOTE[app.status]}
                         isLast={idx === g.items.length - 1}
                         onPress={() => onRowPress(app)}
                       />
@@ -384,7 +388,7 @@ function makeStyles(theme: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 24,
+      fontSize: fontSizes.title,
       fontWeight: "700",
       letterSpacing: -0.72,
       color: theme.ink,
@@ -393,30 +397,30 @@ function makeStyles(theme: ThemeColors) {
       marginTop: 12,
       marginHorizontal: screenX,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.danger,
       gap: 8,
       flexShrink: 0,
     },
-    nudgeTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
-    nudgeBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    nudgeTitle: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+    nudgeBody: { fontSize: fontSizes.small, lineHeight: 19, color: theme.muted },
     nudgeCta: {
       marginTop: 4,
       minHeight: 44,
-      borderRadius: 12,
+      borderRadius: radii.button,
       backgroundColor: theme.jade,
       alignItems: "center",
       justifyContent: "center",
     },
-    nudgeCtaText: { color: theme.paper, fontWeight: "600", fontSize: 14 },
+    nudgeCtaText: { color: theme.paper, fontWeight: "600", fontSize: fontSizes.body },
     auditBanner: {
       marginHorizontal: screenX,
       marginBottom: 12,
       padding: 14,
       minHeight: 44,
-      borderRadius: parseInt(radius.input, 10),
+      borderRadius: radii.input,
       borderWidth: 1,
       borderColor: theme.line,
       backgroundColor: theme.surface,
@@ -425,11 +429,11 @@ function makeStyles(theme: ThemeColors) {
     },
     auditTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: theme.ink,
     },
-    auditBody: { fontSize: 13, lineHeight: 18, color: theme.muted },
+    auditBody: { fontSize: fontSizes.small, lineHeight: 18, color: theme.muted },
     statsRow: {
       flexDirection: "row",
       paddingHorizontal: screenX,
@@ -439,16 +443,16 @@ function makeStyles(theme: ThemeColors) {
       flex: 1,
       maxWidth: 120,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
     },
     statNum: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 28,
+      fontSize: fontSizes.headline,
       fontWeight: "700",
       color: theme.ink,
     },
-    statLabel: { fontSize: 12, color: theme.muted, marginTop: 2 },
+    statLabel: { fontSize: fontSizes.label, color: theme.muted, marginTop: 2 },
     viewToggle: {
       marginTop: 16,
       marginHorizontal: screenX,
@@ -461,16 +465,16 @@ function makeStyles(theme: ThemeColors) {
     },
     group: { gap: 8, flexShrink: 0 },
     groupHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-    dot: { width: 8, height: 8, borderRadius: 4 },
+    dot: { width: 8, height: 8, borderRadius: radii.tag },
     groupTitle: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
       color: theme.muted,
     },
     card: {
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
       overflow: "hidden",
       flexShrink: 0,
@@ -483,7 +487,7 @@ function makeStyles(theme: ThemeColors) {
     pipeCol: {
       width: 220,
       padding: 12,
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.line,
       gap: 8,
       flexShrink: 0,
@@ -496,18 +500,18 @@ function makeStyles(theme: ThemeColors) {
       marginBottom: 4,
       paddingHorizontal: 4,
     },
-    pipeTitle: { fontSize: 13, fontWeight: "600", color: theme.ink, flex: 1 },
-    pipeCount: { fontSize: 13, color: theme.muted },
+    pipeTitle: { fontSize: fontSizes.small, fontWeight: "600", color: theme.ink, flex: 1 },
+    pipeCount: { fontSize: fontSizes.small, color: theme.muted },
     pipeCard: {
       padding: 12,
       minHeight: 44,
-      borderRadius: 12,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
       gap: 4,
       flexShrink: 0,
     },
-    pipeRole: { fontSize: 14, fontWeight: "600", color: theme.ink },
-    pipeCo: { fontSize: 12, color: theme.muted },
-    pipeNote: { fontSize: 12, fontWeight: "600", color: theme.jade },
+    pipeRole: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+    pipeCo: { fontSize: fontSizes.label, color: theme.muted },
+    pipeNote: { fontSize: fontSizes.label, fontWeight: "600", color: theme.jade },
   });
 }

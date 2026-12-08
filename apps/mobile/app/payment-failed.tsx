@@ -2,11 +2,12 @@ import { EnterUp } from "@/components/job/EnterUp";
 import { Button } from "@/components/ui/Button";
 import { storeBillingEnabled } from "@/lib/billing/honesty";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 /**
  * SPaymentFailed — calm failure state. Never implies a charge happened, and never
@@ -91,7 +92,7 @@ const makeStyles = (theme: ThemeColors) =>
     badge: {
       width: 64,
       height: 64,
-      borderRadius: 32,
+      borderRadius: radii.tag,
       backgroundColor: theme["tint-amber"],
       alignItems: "center",
       justifyContent: "center",
@@ -99,11 +100,11 @@ const makeStyles = (theme: ThemeColors) =>
     },
     badgeMark: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: 30,
+      fontSize: fontSizes.headline,
       color: theme["on-tint-amber"],
     },
     kicker: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
@@ -111,23 +112,23 @@ const makeStyles = (theme: ThemeColors) =>
     },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: parseInt(fontSize.headline, 10),
+      fontSize: fontSizes.headline,
       fontWeight: "600",
       letterSpacing: -0.4,
       lineHeight: 34,
       color: theme.ink,
     },
-    sub: { fontFamily: "Inter_400Regular", fontSize: 15, lineHeight: 22, color: theme.muted },
+    sub: { fontFamily: "Inter_400Regular", fontSize: fontSizes.body, lineHeight: 22, color: theme.muted },
     note: {
       padding: 14,
-      borderRadius: 14,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.line,
       flexShrink: 0,
     },
-    noteText: { fontSize: 13, lineHeight: 20, color: theme.muted },
+    noteText: { fontSize: fontSizes.small, lineHeight: 20, color: theme.muted },
     footer: { gap: 10, flexShrink: 0 },
     helpLink: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-    helpText: { fontSize: 14, fontWeight: "600", color: theme.muted, textDecorationLine: "underline" },
+    helpText: { fontSize: fontSizes.body, fontWeight: "600", color: theme.muted, textDecorationLine: "underline" },
   });

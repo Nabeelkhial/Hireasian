@@ -3,7 +3,7 @@ import { capture } from "@/lib/analytics";
 import { shareExportPayload } from "@/lib/settings/exportShare";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const AI_PREF_KEY = "hireasian.settings.prefer_ai_drafts.v1";
 const SALARY_PREF_KEY = "hireasian.settings.share_salary_target.v1";
@@ -355,25 +356,25 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+  headerTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
   scroll: { paddingHorizontal: parseInt(space.screenX, 10), paddingBottom: 40, gap: 12 },
   section: {
     marginTop: 12,
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
     color: colors.muted,
   },
-  card: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden" },
+  card: { borderRadius: radii.card, backgroundColor: colors.surface, overflow: "hidden" },
   row: {
     minHeight: 64,
     paddingHorizontal: 16,
@@ -385,25 +386,25 @@ const makeStyles = (colors: ThemeColors) =>
     borderBottomColor: colors.divider,
   },
   rowLast: { borderBottomWidth: 0 },
-  rowTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  rowBody: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  chev: { fontSize: 22, color: colors.muted },
+  rowTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  rowBody: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  chev: { fontSize: fontSizes.heading, color: colors.muted },
   dangerText: { color: colors.danger },
   permBadge: {
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-amber"],
     color: colors.danger,
     overflow: "hidden",
   },
   deleteBox: { gap: 12, marginTop: 8 },
-  deleteCopy: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  deleteCopy: { fontSize: fontSizes.body, lineHeight: 20, color: colors.muted },
   deleteInput: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -413,12 +414,12 @@ const makeStyles = (colors: ThemeColors) =>
   },
   deleteBtn: {
     height: 52,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     backgroundColor: colors.danger,
     alignItems: "center",
     justifyContent: "center",
   },
-  deleteBtnText: { color: colors.surface, fontWeight: "600", fontSize: 16 },
+  deleteBtnText: { color: colors.surface, fontWeight: "600", fontSize: fontSizes.lead },
   logout: { marginTop: 24, alignItems: "center", paddingVertical: 16 },
-  logoutText: { fontSize: 15, fontWeight: "600", color: colors.danger },
+  logoutText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.danger },
 });

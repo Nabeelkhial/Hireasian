@@ -1,7 +1,6 @@
 import { DURATION } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
-import { fontSize } from "@hireasian/tokens";
 import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -10,6 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
+import { fontSizes } from "@/lib/theme/type";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -93,12 +93,12 @@ const styles = StyleSheet.create({
   },
   score: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     fontVariant: ["tabular-nums"],
     fontWeight: "600",
   },
   caption: {
-    fontSize: parseInt(fontSize.label, 10),
+    fontSize: fontSizes.label,
     marginTop: 2,
   },
 });

@@ -1,4 +1,4 @@
-import { colors, radius, space } from "@hireasian/tokens";
+import { colors, space } from "@hireasian/tokens";
 import { useMemo, useState } from "react";
 import {
   Modal,
@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export type DiscoverFilterState = {
   country_code: string;
@@ -247,13 +248,13 @@ const styles = StyleSheet.create({
   trigger: {
     minHeight: 44,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
     justifyContent: "center",
   },
-  triggerText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  triggerText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
   sheet: {
     maxHeight: "88%",
@@ -264,20 +265,20 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 16,
     paddingBottom: 8,
     color: colors.ink,
   },
   sheetBody: { paddingHorizontal: parseInt(space.screenX, 10), gap: 8, paddingBottom: 16 },
-  label: { marginTop: 8, fontSize: 12, fontWeight: "600", color: colors.muted, textTransform: "uppercase" },
-  hint: { fontSize: 13, lineHeight: 19, color: colors.muted, marginBottom: 4 },
+  label: { marginTop: 8, fontSize: fontSizes.label, fontWeight: "600", color: colors.muted, textTransform: "uppercase" },
+  hint: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted, marginBottom: 4 },
   input: {
     minHeight: 44,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.button,
     paddingHorizontal: 12,
     backgroundColor: colors.surface,
     color: colors.ink,
@@ -286,14 +287,14 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 36,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
     justifyContent: "center",
   },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontSize: 13, color: colors.ink },
+  chipText: { fontSize: fontSizes.small, color: colors.ink },
   chipTextOn: { color: colors.surface },
   actions: {
     flexDirection: "row",
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     flex: 1,
     minHeight: 48,
-    borderRadius: 14,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 1,
     minHeight: 48,
-    borderRadius: 14,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.jade,

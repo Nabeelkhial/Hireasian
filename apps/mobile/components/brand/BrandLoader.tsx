@@ -2,7 +2,6 @@ import { LogoMark } from "@/components/brand/LogoMark";
 import { easeOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize } from "@hireasian/tokens";
 import { useEffect, useMemo } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
@@ -15,6 +14,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { fontSizes } from "@/lib/theme/type";
 
 type Variant = "splash" | "screen" | "inline";
 
@@ -275,7 +275,7 @@ function makeStyles(colors: ThemeColors) {
   },
   label: {
     fontFamily: "Inter_500Medium",
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     color: colors.muted,
     textAlign: "center",
   },

@@ -23,6 +23,7 @@ export const fontSize = {
   small: "13px",
   body: "15px",
   lead: "16px",
+  heading: "20px",
   title: "24px",
   headline: "30px",
   display: "34px",
@@ -35,6 +36,7 @@ export const letterSpacing = {
 } as const;
 
 export const radius = {
+  sm: "8px",
   tag: "999px",
   button: "14px",
   input: "14px",

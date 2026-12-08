@@ -1,8 +1,9 @@
 import { DataState } from "@/components/ui/DataState";
 import { putConsent } from "@/lib/autonomous-apply/api";
+import { consentChannels } from "@/lib/autonomous-apply/channels";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -16,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const SECTION = parseInt(space.section, 10);
 const SCREEN_X = parseInt(space.screenX, 10);
@@ -52,7 +54,7 @@ export default function AutonomousConsentScreen() {
     setBusy(true);
     try {
       await putConsent({
-        channels: ["hireasian_inplatform"],
+        channels: consentChannels(browserAuto),
         resume_and_profile_usage: true,
         permitted_job_categories: ["*"],
         permitted_locations: ["*"],
@@ -114,7 +116,7 @@ export default function AutonomousConsentScreen() {
         <Text style={styles.item}>• Job preferences and limits control selection; missing salary never counts as meeting a salary floor.</Text>
         <Text style={styles.item}>• Sensitive or unclear questions still need your review.</Text>
         <Text style={styles.item}>• You can pause or revoke anytime. Revocation cannot undo an application already accepted by an employer.</Text>
-        <Text style={styles.item}>• External ATS (Greenhouse, Lever, …) stay blocked without employer credentials — we will not fake success.</Text>
+        <Text style={styles.item}>• Employer career sites (Greenhouse, Lever, Ashby) are off unless you turn them on below. Anything we can't complete stays in your list to finish yourself — we will not fake success.</Text>
       </View>
 
       <View style={styles.card}>
@@ -143,9 +145,12 @@ export default function AutonomousConsentScreen() {
         />
       </View>
       <View style={styles.row}>
-        <Text style={styles.rowLabel}>Allow browser automation if ever supported</Text>
+        <Text style={styles.rowLabel}>
+          Also apply on employer career sites (Greenhouse, Lever, Ashby) — we fill only your saved
+          answers and stop at CAPTCHAs or unknown questions
+        </Text>
         <Switch
-          accessibilityLabel="Allow browser automation if ever supported"
+          accessibilityLabel="Also apply on employer career sites (Greenhouse, Lever, Ashby)"
           value={browserAuto}
           onValueChange={setBrowserAuto}
           trackColor={{ false: colors.line, true: colors.jade }}
@@ -179,25 +184,25 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   backHit: { minHeight: 44, justifyContent: "center" },
-  back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
+  back: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     color: colors.ink,
   },
-  body: { fontSize: parseInt(fontSize.body, 10), color: colors.muted, lineHeight: 22 },
+  body: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 22 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     padding: parseInt(space.card, 10),
     gap: 10,
   },
-  item: { fontSize: parseInt(fontSize.body, 10), color: colors.ink, lineHeight: 22 },
-  label: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, fontWeight: "600", marginBottom: 8 },
+  item: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 22 },
+  label: { fontSize: fontSizes.small, color: colors.muted, fontWeight: "600", marginBottom: 8 },
   hint: {
-    fontSize: parseInt(fontSize.small, 10),
+    fontSize: fontSizes.small,
     color: colors.muted,
     lineHeight: 18,
     marginBottom: 8,
@@ -206,9 +211,9 @@ const makeStyles = (colors: ThemeColors) =>
     minHeight: 88,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: parseInt(radius.input, 10),
+    borderRadius: radii.input,
     padding: 12,
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     color: colors.ink,
     textAlignVertical: "top",
   },
@@ -218,19 +223,19 @@ const makeStyles = (colors: ThemeColors) =>
     justifyContent: "space-between",
     gap: 12,
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     padding: parseInt(space.card, 10),
   },
-  rowLabel: { flex: 1, fontSize: parseInt(fontSize.body, 10), color: colors.ink, lineHeight: 20 },
+  rowLabel: { flex: 1, fontSize: fontSizes.body, color: colors.ink, lineHeight: 20 },
   btnPrimary: {
     backgroundColor: colors.ink,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
   },
   btnDisabled: { opacity: 0.45 },
-  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: parseInt(fontSize.body, 10) },
+  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: fontSizes.body },
 });

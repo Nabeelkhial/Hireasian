@@ -4,6 +4,7 @@ import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
@@ -66,15 +67,15 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  backChevron: { fontSize: 28, lineHeight: 32, marginTop: -2 },
+  backChevron: { fontSize: fontSizes.headline, lineHeight: 36, marginTop: -2 },
   headerTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
   },
   main: { paddingTop: 16, gap: 20 },
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
   },
   secondaryText: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     textAlign: "center",
   },
 });

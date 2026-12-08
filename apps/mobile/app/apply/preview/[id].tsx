@@ -7,7 +7,7 @@ import {
   type JobResumeVersion,
 } from "@/lib/jobs/resumeTailoring";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Package = {
   cover_letter?: string;
@@ -306,15 +307,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+  headerTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
   scroll: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingBottom: 24,
@@ -322,58 +323,58 @@ const makeStyles = (colors: ThemeColors) =>
   },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 26,
+    fontSize: fontSizes.title,
     lineHeight: 28,
     color: colors.ink,
   },
-  sub: { marginTop: 8, fontSize: 15, lineHeight: 23, color: colors.muted },
+  sub: { marginTop: 8, fontSize: fontSizes.body, lineHeight: 23, color: colors.muted },
   section: { gap: 12, flexShrink: 0 },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
     color: colors.muted,
   },
   card: {
-    borderRadius: 20,
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     padding: 20,
     gap: 12,
   },
-  excerpt: { fontSize: 14, lineHeight: 22, color: colors.ink },
+  excerpt: { fontSize: fontSizes.body, lineHeight: 22, color: colors.ink },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tagAmber: {
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-amber"],
     color: colors["on-tint-amber"],
     overflow: "hidden",
   },
   tagGreen: {
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-green"],
     color: colors["on-tint-green"],
     overflow: "hidden",
   },
   tagMuted: {
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.line,
     color: colors.muted,
     overflow: "hidden",
   },
-  listCard: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden" },
+  listCard: { borderRadius: radii.card, backgroundColor: colors.surface, overflow: "hidden" },
   answerRow: {
     minHeight: 64,
     paddingHorizontal: 16,
@@ -385,8 +386,8 @@ const makeStyles = (colors: ThemeColors) =>
     borderBottomColor: colors.divider,
   },
   answerRowLast: { borderBottomWidth: 0 },
-  answerLabel: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  answerValue: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  answerLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  answerValue: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 16,
@@ -398,29 +399,29 @@ const makeStyles = (colors: ThemeColors) =>
   secondaryBtn: {
     flex: 1,
     height: 56,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  secondaryText: { fontWeight: "600", color: colors.ink, fontSize: 16 },
+  secondaryText: { fontWeight: "600", color: colors.ink, fontSize: fontSizes.lead },
   primaryBtn: {
     flex: 1,
     height: 56,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     backgroundColor: colors.jade,
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryText: { fontWeight: "600", color: colors.surface, fontSize: 16 },
+  primaryText: { fontWeight: "600", color: colors.surface, fontSize: fontSizes.lead },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
-  stateTitle: { fontSize: 16, color: colors.ink },
+  stateTitle: { fontSize: fontSizes.lead, color: colors.ink },
   retry: {
     height: 44,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     justifyContent: "center",
   },

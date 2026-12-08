@@ -16,6 +16,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 /**
  * Notification Preferences & In-App Alerts Setup.
@@ -190,30 +191,30 @@ const makeStyles = (colors: ThemeColors) =>
     backBtn: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.line,
       alignItems: "center",
       justifyContent: "center",
     },
-    backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+    backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
     headerTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       fontWeight: "600",
       color: colors.ink,
     },
     scroll: { paddingHorizontal: parseInt(space.screenX, 10), gap: 16 },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 28,
+      fontSize: fontSizes.headline,
       color: colors.ink,
       letterSpacing: -0.5,
     },
-    lead: { fontFamily: "Inter_400Regular", fontSize: 15, lineHeight: 23, color: colors.muted },
+    lead: { fontFamily: "Inter_400Regular", fontSize: fontSizes.body, lineHeight: 23, color: colors.muted },
     notice: {
-      borderRadius: 16,
+      borderRadius: radii.button,
       padding: 16,
       gap: 4,
       backgroundColor: colors["tint-amber"],
@@ -221,13 +222,13 @@ const makeStyles = (colors: ThemeColors) =>
     },
     noticeTitle: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: colors["on-tint-amber"],
     },
-    noticeBody: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
-    saveError: { fontSize: 13, color: colors.danger },
-    card: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden", flexShrink: 0 },
+    noticeBody: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-amber"] },
+    saveError: { fontSize: fontSizes.small, color: colors.danger },
+    card: { borderRadius: radii.card, backgroundColor: colors.surface, overflow: "hidden", flexShrink: 0 },
     prefRow: {
       paddingHorizontal: 16,
       paddingVertical: 14,
@@ -242,9 +243,9 @@ const makeStyles = (colors: ThemeColors) =>
     prefText: { flex: 1, gap: 2 },
     rowTitle: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: colors.ink,
     },
-    rowBody: { fontFamily: "Inter_400Regular", fontSize: 13, color: colors.muted, lineHeight: 18 },
+    rowBody: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
   });

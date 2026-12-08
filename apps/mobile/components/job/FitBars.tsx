@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 function FactorRow({
   factor,
@@ -76,16 +77,16 @@ const makeStyles = (colors: ThemeColors) =>
   wrap: { gap: 16 },
   row: { gap: 6 },
   rowHead: { flexDirection: "row", justifyContent: "space-between" },
-  label: { fontSize: 14, color: colors.ink },
-  note: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  label: { fontSize: fontSizes.body, color: colors.ink },
+  note: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   track: {
     height: 6,
-    borderRadius: 3,
+    borderRadius: radii.tag,
     backgroundColor: colors.divider,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
-    borderRadius: 3,
+    borderRadius: radii.sm,
   },
 });

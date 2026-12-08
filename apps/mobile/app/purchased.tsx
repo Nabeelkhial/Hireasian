@@ -5,7 +5,7 @@ import { SPRING_SNAP } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { fontSize, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -16,6 +16,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 /** Animated badge + checkmark. Reduced motion renders the final state immediately. */
 function SuccessCheck({ theme }: { theme: ThemeColors }) {
@@ -65,15 +66,15 @@ const checkStyles = StyleSheet.create({
   badge: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: radii.tag,
     borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },
   // L-shape rotated -45deg forms a checkmark.
   tickWrap: { width: 30, height: 18, marginTop: -4 },
-  tickLong: { position: "absolute", left: 0, bottom: 0, width: 30, height: 4, borderRadius: 2 },
-  tickShort: { position: "absolute", left: 0, bottom: 0, width: 4, height: 16, borderRadius: 2 },
+  tickLong: { position: "absolute", left: 0, bottom: 0, width: 30, height: 4, borderRadius: radii.tag },
+  tickShort: { position: "absolute", left: 0, bottom: 0, width: 4, height: 16, borderRadius: radii.tag },
 });
 
 /**
@@ -168,7 +169,7 @@ const makeStyles = (theme: ThemeColors) =>
     checkRow: { paddingTop: 24, alignItems: "flex-start", flexShrink: 0 },
     body: { gap: 12, flexShrink: 0 },
     kicker: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
@@ -176,7 +177,7 @@ const makeStyles = (theme: ThemeColors) =>
     },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: parseInt(fontSize.headline, 10),
+      fontSize: fontSizes.headline,
       fontWeight: "600",
       letterSpacing: -0.4,
       lineHeight: 34,
@@ -184,13 +185,13 @@ const makeStyles = (theme: ThemeColors) =>
     },
     sub: {
       fontFamily: "Inter_400Regular",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       lineHeight: 22,
       color: theme.muted,
     },
     card: {
       padding: 16,
-      borderRadius: 16,
+      borderRadius: radii.button,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.line,
@@ -199,11 +200,11 @@ const makeStyles = (theme: ThemeColors) =>
     },
     cardTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       color: theme.ink,
     },
     unlockRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-    bullet: { fontSize: 14, fontWeight: "700", color: theme.jade, width: 16, lineHeight: 21 },
-    unlockText: { flex: 1, fontSize: 14, lineHeight: 21, color: theme.ink },
+    bullet: { fontSize: fontSizes.body, fontWeight: "700", color: theme.jade, width: 16, lineHeight: 21 },
+    unlockText: { flex: 1, fontSize: fontSizes.body, lineHeight: 21, color: theme.ink },
     footer: { gap: 10, flexShrink: 0 },
   });

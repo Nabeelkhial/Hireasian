@@ -1,6 +1,6 @@
 import { MatchPill } from "@/components/ui/MatchPill";
 import { swipeCardShadow, useThemeColors } from "@/lib/theme/colors";
-import { colors, radius } from "@hireasian/tokens";
+import { colors } from "@hireasian/tokens";
 import {
   humanEnum,
   joinMeta,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/jobs/format";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export type SwipeCardJob = {
   id: string;
@@ -169,7 +170,7 @@ export function SwipeCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    borderRadius: parseInt(radius.swipeCard, 10),
+    borderRadius: radii.swipeCard,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     top: 24,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     borderWidth: 2,
     zIndex: 2,
   },
@@ -194,51 +195,51 @@ const styles = StyleSheet.create({
   stampYesText: {
     color: colors.jade,
     fontWeight: "700",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     letterSpacing: 0.8,
   },
   stampNoText: {
     color: colors.danger,
     fontWeight: "700",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     letterSpacing: 0.8,
   },
   stampPrioText: {
     color: colors["on-tint-amber"],
     fontWeight: "700",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     letterSpacing: 0.8,
   },
   logo: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
   },
-  logoText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
+  logoText: { color: colors.surface, fontWeight: "700", fontSize: fontSizes.lead },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 24,
+    fontSize: fontSizes.title,
     fontWeight: "600",
     color: colors.ink,
     lineHeight: 28,
   },
-  meta: { fontSize: 14, color: colors.muted },
+  meta: { fontSize: fontSizes.body, color: colors.muted },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.paper,
     borderWidth: 1,
     borderColor: colors.line,
   },
-  chipText: { fontSize: 12, color: colors.ink, fontWeight: "500" },
+  chipText: { fontSize: fontSizes.label, color: colors.ink, fontWeight: "500" },
   fitBox: {
     marginTop: "auto",
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: colors.paper,
     gap: 8,
   },
@@ -250,20 +251,20 @@ const styles = StyleSheet.create({
   },
   fitScore: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 28,
+    fontSize: fontSizes.headline,
     fontWeight: "700",
     color: colors.jade,
     fontVariant: ["tabular-nums"],
   },
   fitMuted: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: colors.muted,
     fontWeight: "400",
   },
   detailsLink: {
     marginTop: 4,
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.jade,
   },

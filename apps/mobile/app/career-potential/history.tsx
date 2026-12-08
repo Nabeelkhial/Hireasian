@@ -2,7 +2,7 @@ import { DataState } from "@/components/ui/DataState";
 import { fetchCpiSnapshots, userFacingCpiError, type CpiAnalysis } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function CareerHistoryScreen() {
   const colors = useThemeColors();
@@ -129,29 +130,29 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
   scroll: { paddingHorizontal: parseInt(space.screenX, 10), gap: 12, paddingBottom: 40 },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 4,
     flexShrink: 0,
   },
   bleed: { marginHorizontal: -parseInt(space.screenX, 10) },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  stateTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, textAlign: "center" },
 });

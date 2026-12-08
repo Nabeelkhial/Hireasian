@@ -22,7 +22,7 @@ import {
 } from "@/lib/jobs/resumeAnalysis";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useSessionStore } from "@/stores/session";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -34,6 +34,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 function CoverageCard({
   title,
@@ -677,15 +678,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -694,54 +695,54 @@ const makeStyles = (colors: ThemeColors) =>
     paddingBottom: 160,
     gap: 12,
   },
-  lead: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  lead: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 20 },
   sectionTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     marginTop: 8,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 6,
     flexShrink: 0,
   },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   eyebrow: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     color: colors.jade,
     letterSpacing: 0.4,
   },
   scoreLine: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.headline, 10) - 4,
+    fontSize: fontSizes.headline - 4,
     fontWeight: "700",
     color: colors.ink,
   },
-  body: { fontSize: 14, color: colors.ink, lineHeight: 20 },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
-  badge: { fontSize: 13, fontWeight: "500", color: colors.jade },
-  evidence: { fontSize: 13, color: colors.ink, fontStyle: "italic", lineHeight: 18 },
+  body: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 20 },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: fontSizes.label, color: colors.muted, lineHeight: 16 },
+  badge: { fontSize: fontSizes.small, fontWeight: "500", color: colors.jade },
+  evidence: { fontSize: fontSizes.small, color: colors.ink, fontStyle: "italic", lineHeight: 18 },
   group: { gap: 8, flexShrink: 0 },
-  groupTitle: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  groupTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
   actionBtn: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
   },
   confirmBtn: { borderColor: colors.jade, backgroundColor: colors["tint-green"] },
   rejectBtn: { borderColor: colors.line, backgroundColor: colors.paper },
-  confirmLabel: { color: colors.jade, fontWeight: "600", fontSize: 14 },
-  rejectLabel: { color: colors.ink, fontWeight: "500", fontSize: 14 },
+  confirmLabel: { color: colors.jade, fontWeight: "600", fontSize: fontSizes.body },
+  rejectLabel: { color: colors.ink, fontWeight: "500", fontSize: fontSizes.body },
   footer: {
     position: "absolute",
     left: 0,
@@ -755,19 +756,19 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 8,
   },
   linkBtn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  link: { fontSize: 14, color: colors.jade, fontWeight: "500" },
+  link: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "500" },
   centerTop: { paddingHorizontal: parseInt(space.screenX, 10), paddingTop: 8 },
   panelHighlight: { borderWidth: 2, borderColor: colors.jade },
   missingActions: { gap: 8, marginTop: 4 },
   missingBtn: {
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radii.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  error: { fontSize: 13, color: colors.danger },
-  info: { fontSize: 13, color: colors.jade },
+  error: { fontSize: fontSizes.small, color: colors.danger },
+  info: { fontSize: fontSizes.small, color: colors.jade },
 });

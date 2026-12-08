@@ -41,6 +41,7 @@ module.exports = { theme: { extend: {
     "title": "-0.02em"
   },
   "borderRadius": {
+    "sm": "8px",
     "tag": "999px",
     "button": "14px",
     "input": "14px",

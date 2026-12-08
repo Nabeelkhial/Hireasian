@@ -1,6 +1,7 @@
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { DataState } from "@/components/ui/DataState";
 import { capture } from "@/lib/analytics";
+import { postedAge } from "@/lib/jobs/format";
 import { apiGet, apiPost } from "@/lib/api";
 import { DURATION, easeOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
@@ -16,6 +17,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type Notif = {
   id: string;
@@ -60,7 +62,7 @@ function UnreadIndicator({
         {
           width: 10,
           height: 10,
-          borderRadius: 5,
+          borderRadius: radii.tag,
           backgroundColor: colors.jade,
           marginTop: 5,
         },
@@ -268,6 +270,9 @@ export default function NotificationsScreen() {
                       <View style={styles.rowText}>
                         <Text style={styles.rowTitle}>{n.title}</Text>
                         <Text style={styles.rowBody}>{n.body}</Text>
+                        {postedAge(n.created_at) ? (
+                          <Text style={styles.rowAge}>{postedAge(n.created_at)}</Text>
+                        ) : null}
                       </View>
                       <UnreadIndicator
                         unread={isUnread}
@@ -307,23 +312,23 @@ const makeStyles = (colors: ThemeColors) =>
     backBtn: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.line,
       alignItems: "center",
       justifyContent: "center",
     },
-    backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-    gear: { fontSize: 16, color: colors.ink },
+    backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+    gear: { fontSize: fontSizes.lead, color: colors.ink },
     headerTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       fontWeight: "600",
       color: colors.ink,
     },
     scroll: { paddingHorizontal: parseInt(space.screenX, 10), paddingBottom: 40, gap: 16 },
-    card: { borderRadius: 20, backgroundColor: colors.surface, overflow: "hidden" },
+    card: { borderRadius: radii.card, backgroundColor: colors.surface, overflow: "hidden" },
     row: {
       paddingHorizontal: 16,
       paddingVertical: 14,
@@ -339,21 +344,22 @@ const makeStyles = (colors: ThemeColors) =>
     rowText: { flex: 1, gap: 4 },
     rowTitle: {
       fontFamily: "Inter_600SemiBold",
-      fontSize: 15,
+      fontSize: fontSizes.body,
       fontWeight: "600",
       color: colors.ink,
     },
-    rowBody: { fontFamily: "Inter_400Regular", fontSize: 13, color: colors.muted, lineHeight: 18 },
+    rowBody: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+    rowAge: { fontSize: fontSizes.label, color: colors.muted, marginTop: 2 },
     listHead: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 44,
     },
-    listHeadText: { fontSize: 13, color: colors.muted },
+    listHeadText: { fontSize: fontSizes.small, color: colors.muted },
     markAll: { minHeight: 44, justifyContent: "center" },
-    markAllText: { color: colors.jade, fontWeight: "600", fontSize: 14 },
-    actionError: { fontSize: 13, color: colors.danger },
+    markAllText: { color: colors.jade, fontWeight: "600", fontSize: fontSizes.body },
+    actionError: { fontSize: fontSizes.small, color: colors.danger },
     prefLink: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-    prefLinkText: { color: colors.jade, fontWeight: "600", fontSize: 14 },
+    prefLinkText: { color: colors.jade, fontWeight: "600", fontSize: fontSizes.body },
   });

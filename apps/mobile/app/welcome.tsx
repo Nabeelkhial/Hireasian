@@ -4,7 +4,7 @@ import { WelcomeDeck } from "@/components/welcome/WelcomeDeck";
 import { LANGUAGES } from "@/lib/onboarding/countries";
 import { useThemeColors } from "@/lib/theme/colors";
 import { useOnboardingStore } from "@/stores/onboarding";
-import { colors, fontSize, space } from "@hireasian/tokens";
+import { colors, space } from "@hireasian/tokens";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import {
@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     letterSpacing: -0.6,
     color: colors.ink,
     fontWeight: "700",
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   langChip: {
     height: 36,
     paddingHorizontal: 10,
-    borderRadius: 18,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
   },
   langText: {
     fontFamily: "Inter_500Medium",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: colors.ink,
   },
   langTextActive: {
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
   headline: {
     marginTop: 28,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.display, 10),
+    fontSize: fontSizes.display,
     lineHeight: 36,
     letterSpacing: -1,
     fontWeight: "600",
@@ -177,14 +178,14 @@ const styles = StyleSheet.create({
   sub: {
     marginTop: 10,
     fontFamily: "Inter_400Regular",
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     lineHeight: 22,
     color: colors.muted,
   },
   valueList: { marginTop: 20, gap: 10 },
   valueCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
@@ -192,13 +193,13 @@ const styles = StyleSheet.create({
   },
   valueTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.ink,
   },
   valueBody: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 19,
     color: colors.muted,
   },
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
   },
   oauthNote: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 19,
   },
   accountLink: {
@@ -219,18 +220,18 @@ const styles = StyleSheet.create({
   },
   accountLinkText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.ink,
   },
   employerLinkText: {
     fontFamily: "Inter_500Medium",
-    fontSize: 14,
+    fontSize: fontSizes.body,
     color: colors.muted,
   },
   legal: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     lineHeight: 18,
     color: colors.muted,
     textAlign: "center",

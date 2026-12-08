@@ -4,7 +4,7 @@ import {
   searchCountries,
   type CountryRegion,
 } from "@/lib/onboarding/countries";
-import { colors, radius } from "@hireasian/tokens";
+import { colors } from "@hireasian/tokens";
 import { useMemo, useState } from "react";
 import {
   Pressable,
@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const QUICK = [
   "Singapore",
@@ -112,27 +113,27 @@ const styles = StyleSheet.create({
   search: {
     height: 52,
     paddingHorizontal: 16,
-    borderRadius: parseInt(radius.input, 10),
+    borderRadius: radii.input,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     color: colors.ink,
   },
   selectedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  selectedLabel: { fontSize: 12, fontWeight: "600", color: colors.muted },
+  selectedLabel: { fontSize: fontSizes.label, fontWeight: "600", color: colors.muted },
   selectedChip: {
     height: 36,
     paddingHorizontal: 14,
-    borderRadius: 18,
+    borderRadius: radii.tag,
     backgroundColor: colors.jade,
     justifyContent: "center",
   },
-  selectedChipText: { color: colors.surface, fontWeight: "600", fontSize: 13 },
-  empty: { fontSize: 14, color: colors.muted },
+  selectedChipText: { color: colors.surface, fontWeight: "600", fontSize: fontSizes.small },
+  empty: { fontSize: fontSizes.body, color: colors.muted },
   region: { gap: 8 },
   regionName: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.8,
     textTransform: "uppercase",
@@ -142,18 +143,18 @@ const styles = StyleSheet.create({
   chip: {
     height: 40,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
     justifyContent: "center",
   },
   chipActive: { borderColor: colors.ink, backgroundColor: colors.ink },
-  chipText: { fontSize: 13, fontWeight: "500", color: colors.ink },
+  chipText: { fontSize: fontSizes.small, fontWeight: "500", color: colors.ink },
   chipTextActive: { color: colors.surface },
   toggleAll: { height: 44, justifyContent: "center" },
   toggleAllText: {
-    fontSize: 14,
+    fontSize: fontSizes.body,
     fontWeight: "600",
     color: colors.jade,
   },

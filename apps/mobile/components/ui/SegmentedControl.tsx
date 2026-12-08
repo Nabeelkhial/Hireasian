@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export type SegmentOption<K extends string> = {
   key: K;
@@ -106,7 +107,7 @@ function makeStyles(theme: ThemeColors) {
     track: {
       flexDirection: "row",
       padding: PAD,
-      borderRadius: 14,
+      borderRadius: radii.button,
       backgroundColor: theme.line,
       flexShrink: 0,
     },
@@ -115,7 +116,7 @@ function makeStyles(theme: ThemeColors) {
       top: PAD,
       bottom: PAD,
       left: PAD,
-      borderRadius: 10,
+      borderRadius: radii.sm,
       backgroundColor: theme.surfaceElevated,
       shadowColor: "#000000",
       shadowOpacity: 0.12,
@@ -126,12 +127,12 @@ function makeStyles(theme: ThemeColors) {
     segment: {
       flex: 1,
       minHeight: 44,
-      borderRadius: 10,
+      borderRadius: radii.sm,
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 8,
     },
-    label: { fontSize: 13, fontWeight: "600", color: theme.muted },
+    label: { fontSize: fontSizes.small, fontWeight: "600", color: theme.muted },
     labelOn: { color: theme.ink },
   });
 }

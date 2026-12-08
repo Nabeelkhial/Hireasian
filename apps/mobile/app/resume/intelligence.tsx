@@ -28,6 +28,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function ResumeIntelligenceScreen() {
   const colors = useThemeColors();
@@ -277,34 +278,34 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+  headerTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
   scroll: {
     paddingHorizontal: parseInt(space.screenX, 10),
     // Keep last cards clear of the sticky footer (primary + secondary + padding).
     paddingBottom: 160,
     gap: 12,
   },
-  lead: { fontSize: 14, lineHeight: 21, color: colors.muted },
+  lead: { fontSize: fontSizes.body, lineHeight: 21, color: colors.muted },
   sectionTitle: {
     marginTop: 8,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 18,
+    fontSize: fontSizes.heading,
     color: colors.ink,
   },
-  muted: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  error: { fontSize: 13, lineHeight: 19, color: colors.danger },
-  info: { fontSize: 13, lineHeight: 19, color: colors.jade },
+  muted: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
+  error: { fontSize: fontSizes.small, lineHeight: 19, color: colors.danger },
+  info: { fontSize: fontSizes.small, lineHeight: 19, color: colors.jade },
   limitBox: {
     padding: 12,
-    borderRadius: 14,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -318,7 +319,7 @@ const makeStyles = (colors: ThemeColors) =>
     paddingTop: 16,
   },
   secondary: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secondaryText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  secondaryText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   center: {
     flex: 1,
     alignItems: "center",
@@ -326,6 +327,6 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 12,
     padding: 24,
   },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
-  link: { fontSize: 14, fontWeight: "600", color: colors.jade, marginTop: 8 },
+  stateTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  link: { fontSize: fontSizes.body, fontWeight: "600", color: colors.jade, marginTop: 8 },
 });

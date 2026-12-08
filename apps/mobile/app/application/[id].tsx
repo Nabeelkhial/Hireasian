@@ -1,11 +1,12 @@
+import { Glance } from "@/components/ui/Glance";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { humanEnum, joinMeta, postedAge } from "@/lib/jobs/format";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
 import { Button } from "@/components/ui/Button";
 import { DataState } from "@/components/ui/DataState";
 import { apiGet, apiPatch } from "@/lib/api";
 import {
-  TRACKER_STATUS_LABEL,
-  trackerStatusDot,
   type TrackerStatus,
 } from "@/lib/applications/tracker";
 import { hapticSuccess } from "@/lib/haptics";
@@ -15,6 +16,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type PublicInterview = {
   id: string;
@@ -67,6 +69,11 @@ function fmt(iso?: string | null) {
     return iso;
   }
 }
+
+const startedLabel = (iso?: string | null) => {
+  const age = postedAge(iso);
+  return age ? (age === "Today" ? "Started today" : `Started ${age} ago`) : null;
+};
 
 type Stage = { key: string; label: string; done: boolean };
 
@@ -133,7 +140,7 @@ export default function ApplicationDetailScreen() {
     }
     items.push({
       title: "Prepared",
-      meta: `${fmt(data.created_at)} · ${data.mode} mode`,
+      meta: joinMeta(fmt(data.created_at), humanEnum(data.mode) && `${humanEnum(data.mode)} apply`),
     });
     return items;
   }, [data]);
@@ -174,8 +181,6 @@ export default function ApplicationDetailScreen() {
   const coverWords = (data?.package?.cover_letter || "").trim().split(/\s+/).filter(Boolean)
     .length;
 
-  const dot = data ? trackerStatusDot(data.status, theme) : theme.muted;
-
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -214,20 +219,19 @@ export default function ApplicationDetailScreen() {
           <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
             <EnterUp>
               <Text style={styles.title}>{data.job.title}</Text>
-              <Text style={styles.sub}>
-                {data.job.company_name}
-                {data.job.location ? ` · ${data.job.location}` : ""}
-              </Text>
+              <Text style={styles.sub}>{data.job.company_name}</Text>
               <View style={styles.badgeRow}>
-                <View style={[styles.badge, { backgroundColor: dot + "22" }]}>
-                  <Text style={[styles.badgeText, { color: dot }]}>
-                    {TRACKER_STATUS_LABEL[data.status] || data.status}
-                  </Text>
-                </View>
-                {data.confirmed ? (
-                  <Text style={styles.confirmNote}>Confirmed by you or email</Text>
-                ) : null}
+                <StatusPill status={data.status} />
               </View>
+              <Glance
+                style={{ marginTop: 16 }}
+                rows={[
+                  { icon: "📍", text: data.job.location },
+                  { icon: "🗓", text: startedLabel(data.created_at) },
+                  { icon: "🧭", text: humanEnum(data.mode) && `${humanEnum(data.mode)} apply` },
+                  { icon: "✅", text: data.confirmed ? "Confirmed by you or email" : null },
+                ]}
+              />
             </EnterUp>
 
             <EnterUp delayMs={35} style={styles.section}>
@@ -423,15 +427,15 @@ function makeStyles(theme: ThemeColors) {
     backBtn: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radii.tag,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.line,
       alignItems: "center",
       justifyContent: "center",
     },
-    backMark: { fontSize: 28, color: theme.ink, marginTop: -2 },
-    headerTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
+    backMark: { fontSize: fontSizes.headline, color: theme.ink, marginTop: -2 },
+    headerTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: theme.ink },
     scroll: {
       paddingHorizontal: screenX,
       paddingBottom: 24,
@@ -439,19 +443,16 @@ function makeStyles(theme: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 26,
+      fontSize: fontSizes.title,
       lineHeight: 30,
       color: theme.ink,
     },
-    sub: { marginTop: 6, fontSize: 15, color: theme.muted },
+    sub: { marginTop: 6, fontSize: fontSizes.body, color: theme.muted },
     badgeRow: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-    badgeText: { fontSize: 12, fontWeight: "600" },
-    confirmNote: { fontSize: 12, color: theme.muted },
-    inviteNote: { fontSize: 13, color: theme.muted, lineHeight: 18 },
+    inviteNote: { fontSize: fontSizes.small, color: theme.muted, lineHeight: 18 },
     section: { gap: 12, flexShrink: 0 },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: fontSizes.label,
       fontWeight: "600",
       letterSpacing: 0.96,
       textTransform: "uppercase",
@@ -461,7 +462,7 @@ function makeStyles(theme: ThemeColors) {
     pill: {
       minHeight: 32,
       paddingHorizontal: 12,
-      borderRadius: 999,
+      borderRadius: radii.tag,
       borderWidth: 1,
       borderColor: theme.line,
       backgroundColor: theme.surface,
@@ -472,11 +473,11 @@ function makeStyles(theme: ThemeColors) {
       backgroundColor: theme["tint-green"],
       borderColor: theme["tint-green"],
     },
-    pillText: { fontSize: 13, fontWeight: "600", color: theme.muted },
+    pillText: { fontSize: fontSizes.small, fontWeight: "600", color: theme.muted },
     pillTextDone: { color: theme["on-tint-green"] },
-    card: { borderRadius: 20, backgroundColor: theme.surface, overflow: "hidden" },
+    card: { borderRadius: radii.card, backgroundColor: theme.surface, overflow: "hidden" },
     emptyCard: {
-      borderRadius: 20,
+      borderRadius: radii.card,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.line,
@@ -485,11 +486,11 @@ function makeStyles(theme: ThemeColors) {
     },
     emptyTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
-      fontSize: 16,
+      fontSize: fontSizes.lead,
       fontWeight: "600",
       color: theme.ink,
     },
-    emptyBody: { fontSize: 13, lineHeight: 19, color: theme.muted },
+    emptyBody: { fontSize: fontSizes.small, lineHeight: 19, color: theme.muted },
     tlRow: {
       minHeight: 64,
       paddingHorizontal: 16,
@@ -503,12 +504,12 @@ function makeStyles(theme: ThemeColors) {
     tlDot: {
       width: 10,
       height: 10,
-      borderRadius: 5,
+      borderRadius: radii.tag,
       backgroundColor: theme.jade,
       marginTop: 6,
     },
-    tlTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
-    tlMeta: { fontSize: 13, color: theme.muted, lineHeight: 18 },
+    tlTitle: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+    tlMeta: { fontSize: fontSizes.small, color: theme.muted, lineHeight: 18 },
     docRow: {
       minHeight: 64,
       paddingHorizontal: 16,
@@ -516,11 +517,11 @@ function makeStyles(theme: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: theme.divider,
     },
-    docTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
-    docMeta: { marginTop: 2, fontSize: 13, color: theme.muted, lineHeight: 18 },
+    docTitle: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+    docMeta: { marginTop: 2, fontSize: fontSizes.small, color: theme.muted, lineHeight: 18 },
     linkCard: {
       minHeight: 44,
-      borderRadius: 20,
+      borderRadius: radii.card,
       backgroundColor: theme.surface,
       padding: 16,
       gap: 4,

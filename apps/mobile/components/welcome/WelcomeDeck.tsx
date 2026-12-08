@@ -2,7 +2,7 @@ import { useGyroParallax } from "@/hooks/useGyroParallax";
 import { DURATION, easeCycle } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors, welcomeCardShadow } from "@/lib/theme/colors";
-import { colors, radius } from "@hireasian/tokens";
+import { colors } from "@hireasian/tokens";
 import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -14,6 +14,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type DemoCard = {
   initials: string;
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
   stage: {
     marginTop: 16,
     height: 330,
-    borderRadius: parseInt(radius.panel, 10),
+    borderRadius: radii.panel,
     backgroundColor: colors.jade,
     overflow: "hidden",
     alignItems: "center",
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
     top: 140 - 260,
     width: 520,
     height: 520,
-    borderRadius: 260,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
     top: 140 - 180,
     width: 360,
     height: 360,
-    borderRadius: 180,
+    borderRadius: radii.tag,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.14)",
   },
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
     top: 66,
     width: 224,
     height: 232,
-    borderRadius: 20,
+    borderRadius: radii.card,
     backgroundColor: colors["jade-dark"],
     transform: [{ translateY: 44 }, { scale: 0.8 }],
   },
@@ -274,12 +275,12 @@ const styles = StyleSheet.create({
     top: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: "rgba(0,0,0,0.22)",
   },
   cityChipText: {
     color: colors.surface,
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.2,
   },
@@ -291,7 +292,7 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: radii.card,
     padding: 16,
     gap: 6,
   },
@@ -304,67 +305,67 @@ const styles = StyleSheet.create({
     right: 16,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: radii.sm,
     borderWidth: 2,
     borderColor: colors.jade,
   },
   stampText: {
     color: colors.jade,
-    fontSize: 10,
+    fontSize: fontSizes.label,
     fontWeight: "700",
     letterSpacing: 0.6,
   },
   logo: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     alignItems: "center",
     justifyContent: "center",
   },
-  logoText: { color: colors.surface, fontWeight: "700", fontSize: 12 },
+  logoText: { color: colors.surface, fontWeight: "700", fontSize: fontSizes.label },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     lineHeight: 20,
   },
-  meta: { fontSize: 12, color: colors.muted },
+  meta: { fontSize: fontSizes.label, color: colors.muted },
   fitBox: {
     marginTop: "auto",
     padding: 10,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors.paper,
     gap: 3,
   },
   fitScore: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     fontWeight: "700",
     color: colors.jade,
     fontVariant: ["tabular-nums"],
   },
   fitMuted: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12,
+    fontSize: fontSizes.label,
     color: colors.muted,
     fontWeight: "400",
   },
-  fitPlus: { fontSize: 12, color: colors.jade, fontWeight: "700" },
-  fitMinus: { fontSize: 12, color: colors["on-tint-red"], fontWeight: "600" },
+  fitPlus: { fontSize: fontSizes.label, color: colors.jade, fontWeight: "700" },
+  fitMinus: { fontSize: fontSizes.label, color: colors["on-tint-red"], fontWeight: "600" },
   hintPill: {
     position: "absolute",
     bottom: 18,
     zIndex: 5,
     height: 30,
     paddingHorizontal: 14,
-    borderRadius: 15,
+    borderRadius: radii.tag,
     backgroundColor: "rgba(0,0,0,0.24)",
     justifyContent: "center",
   },
   hintText: {
     color: colors.surface,
-    fontSize: 13,
+    fontSize: fontSizes.small,
     fontWeight: "600",
   },
 });

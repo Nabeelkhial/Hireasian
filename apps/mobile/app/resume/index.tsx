@@ -1,3 +1,4 @@
+import { humanEnum, joinMeta } from "@/lib/jobs/format";
 import { Button } from "@/components/ui/Button";
 import { API_URL, apiGet } from "@/lib/api";
 import { useSessionStore } from "@/stores/session";
@@ -15,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type MeResume = {
   resume_status: string;
@@ -129,13 +131,14 @@ export default function ResumeManagerScreen() {
                     {data.resume_ready ? "Master resume" : "Resume draft"}
                   </Text>
                   <Text style={styles.rowMeta}>
-                    {data.resume_source === "upload"
-                      ? data.resume_file_name || "Uploaded file"
-                      : data.resume_template_id
-                        ? `Template · ${data.resume_template_id}`
-                        : "Not started"}
-                    {" · "}
-                    {data.resume_status}
+                    {joinMeta(
+                      data.resume_source === "upload"
+                        ? data.resume_file_name || "Uploaded file"
+                        : data.resume_template_id
+                          ? `Template · ${humanEnum(data.resume_template_id)}`
+                          : "Not started",
+                      humanEnum(data.resume_status),
+                    )}
                   </Text>
                 </View>
                 <Text style={styles.badge}>
@@ -221,15 +224,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+  headerTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
   scroll: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingBottom: 24,
@@ -237,13 +240,13 @@ const makeStyles = (colors: ThemeColors) =>
   },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 26,
+    fontSize: fontSizes.title,
     color: colors.ink,
   },
-  sub: { fontSize: 15, lineHeight: 23, color: colors.muted },
+  sub: { fontSize: fontSizes.body, lineHeight: 23, color: colors.muted },
   card: {
     marginTop: 8,
-    borderRadius: 20,
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     overflow: "hidden",
   },
@@ -256,22 +259,22 @@ const makeStyles = (colors: ThemeColors) =>
     gap: 12,
   },
   rowCopy: { flex: 1, gap: 2 },
-  rowTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  rowMeta: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  rowTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  rowMeta: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
   badge: {
-    fontSize: 11,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.ink,
     color: colors.surface,
     overflow: "hidden",
   },
-  warn: { fontSize: 13, color: colors.danger, lineHeight: 19 },
+  warn: { fontSize: fontSizes.small, color: colors.danger, lineHeight: 19 },
   insightsCard: {
     marginTop: 8,
-    borderRadius: 20,
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
@@ -280,14 +283,14 @@ const makeStyles = (colors: ThemeColors) =>
     minHeight: 44,
   },
   insightsKicker: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
     color: colors.jade,
   },
-  insightsTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  insightsBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  insightsTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
+  insightsBody: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     gap: 10,
@@ -296,7 +299,7 @@ const makeStyles = (colors: ThemeColors) =>
     paddingTop: 16,
   },
   secondary: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secondaryText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  secondaryText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, color: colors.ink, textAlign: "center" },
+  stateTitle: { fontSize: fontSizes.lead, color: colors.ink, textAlign: "center" },
 });

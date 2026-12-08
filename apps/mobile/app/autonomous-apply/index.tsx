@@ -10,7 +10,7 @@ import {
 } from "@/lib/autonomous-apply/api";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -23,6 +23,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 const SECTION = parseInt(space.section, 10);
 const SCREEN_X = parseInt(space.screenX, 10);
@@ -282,53 +283,53 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   backHit: { minHeight: 44, justifyContent: "center" },
-  back: { fontSize: parseInt(fontSize.body, 10), color: colors.jade, fontWeight: "600" },
+  back: { fontSize: fontSizes.body, color: colors.jade, fontWeight: "600" },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: parseInt(fontSize.title, 10),
+    fontSize: fontSizes.title,
     color: colors.ink,
     letterSpacing: -0.5,
   },
-  body: { fontSize: parseInt(fontSize.body, 10), color: colors.muted, lineHeight: 22 },
+  body: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 22 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.line,
     padding: parseInt(space.card, 10),
     gap: 8,
   },
-  label: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, fontWeight: "600" },
-  value: { fontSize: parseInt(fontSize.lead, 10), color: colors.ink, fontWeight: "700" },
-  meta: { fontSize: parseInt(fontSize.small, 10), color: colors.muted, lineHeight: 18 },
-  error: { color: colors.danger, fontSize: parseInt(fontSize.body, 10) },
+  label: { fontSize: fontSizes.small, color: colors.muted, fontWeight: "600" },
+  value: { fontSize: fontSizes.lead, color: colors.ink, fontWeight: "700" },
+  meta: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  error: { color: colors.danger, fontSize: fontSizes.body },
   bleed: { marginHorizontal: -SCREEN_X },
   btnPrimary: {
     backgroundColor: colors.ink,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20,
   },
-  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: parseInt(fontSize.body, 10) },
+  btnPrimaryText: { color: colors.paper, fontWeight: "700", fontSize: fontSizes.body },
   btnSecondary: {
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20,
     backgroundColor: colors.surface,
   },
-  btnSecondaryText: { color: colors.ink, fontWeight: "600", fontSize: parseInt(fontSize.body, 10) },
+  btnSecondaryText: { color: colors.ink, fontWeight: "600", fontSize: fontSizes.body },
   btnDanger: {
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors["tint-red"],
   },
-  btnDangerText: { color: colors["on-tint-red"], fontWeight: "700", fontSize: parseInt(fontSize.body, 10) },
+  btnDangerText: { color: colors["on-tint-red"], fontWeight: "700", fontSize: fontSizes.body },
 });

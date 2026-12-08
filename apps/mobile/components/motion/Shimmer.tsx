@@ -9,6 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { radii } from "@/lib/theme/type";
 
 type Props = {
   style?: StyleProp<ViewStyle>;
@@ -56,7 +57,7 @@ export function ShimmerLine({
   height?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  return <Shimmer style={[{ width, height, borderRadius: 8 }, style]} />;
+  return <Shimmer style={[{ width, height, borderRadius: radii.sm }, style]} />;
 }
 
 const styles = StyleSheet.create({

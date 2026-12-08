@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 /** Tab indicator: springs dot ↔ bar and idle ↔ jade as focus moves (interruptible). */
 function TabMark({ focused, active, idle }: { focused: boolean; active: string; idle: string }) {
@@ -23,7 +24,7 @@ function TabMark({ focused, active, idle }: { focused: boolean; active: string; 
   }));
   return (
     <Animated.View
-      style={[{ height: 4, borderRadius: 2, marginBottom: 2 }, style]}
+      style={[{ height: 4, borderRadius: radii.tag, marginBottom: 2 }, style]}
       accessibilityElementsHidden
     />
   );
@@ -36,7 +37,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: theme.jade,
         tabBarInactiveTintColor: theme.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
+        tabBarLabelStyle: { fontSize: fontSizes.label, fontWeight: "600", marginTop: 2 },
         tabBarStyle: {
           backgroundColor: theme.surface,
           borderTopColor: theme.line,

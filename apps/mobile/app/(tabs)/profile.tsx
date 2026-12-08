@@ -1,3 +1,4 @@
+import { humanEnum } from "@/lib/jobs/format";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
@@ -7,7 +8,7 @@ import { companyInitials } from "@/lib/jobs/initials";
 import { useOnboardingStore } from "@/stores/onboarding";
 import { useSessionStore, type SessionCandidate } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -20,6 +21,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 type MeResponse = SessionCandidate & {
   country?: string;
@@ -288,7 +290,7 @@ export default function ProfileScreen() {
             <EnterUp delayMs={120} style={styles.planCard}>
               <Text style={styles.sectionLabel}>Plan</Text>
               <Text style={styles.planName}>
-                {plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "No active plan"}
+                {humanEnum(plan) ?? "No active plan"}
               </Text>
               <Text style={styles.planMeta}>
                 {plan
@@ -420,7 +422,7 @@ function makeStyles(theme: ThemeColors) {
   },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 24,
+    fontSize: fontSizes.title,
     fontWeight: "700",
     letterSpacing: -0.72,
     color: theme.ink,
@@ -429,7 +431,7 @@ function makeStyles(theme: ThemeColors) {
     marginHorizontal: parseInt(space.screenX, 10),
     marginBottom: 8,
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
+    fontSize: fontSizes.small,
     lineHeight: 18,
     color: theme.muted,
     flexShrink: 0,
@@ -443,40 +445,40 @@ function makeStyles(theme: ThemeColors) {
   avatar: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radii.tag,
     backgroundColor: theme["tint-green"],
     alignItems: "center",
     justifyContent: "center",
   },
   avatarText: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 22,
+    fontSize: fontSizes.heading,
     fontWeight: "700",
     color: theme["on-tint-green"],
   },
   identityText: { flex: 1, gap: 4 },
   name: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 22,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: theme.ink,
   },
-  meta: { fontSize: 13, color: theme.muted },
+  meta: { fontSize: fontSizes.small, color: theme.muted },
   visCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: theme.surface,
     flexShrink: 0,
   },
   visCopy: { flex: 1, gap: 4 },
-  visTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
-  visNote: { fontSize: 13, color: theme.muted, lineHeight: 19 },
+  visTitle: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+  visNote: { fontSize: fontSizes.small, color: theme.muted, lineHeight: 19 },
   activationCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.line,
@@ -485,25 +487,25 @@ function makeStyles(theme: ThemeColors) {
   },
   planCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: theme.surface,
     gap: 6,
     flexShrink: 0,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
     color: theme.muted,
   },
-  planName: { fontSize: 18, fontWeight: "600", color: theme.ink },
-  planMeta: { fontSize: 13, color: theme.muted },
+  planName: { fontSize: fontSizes.heading, fontWeight: "600", color: theme.ink },
+  planMeta: { fontSize: fontSizes.small, color: theme.muted },
   planCta: { marginTop: 8, minHeight: 44, justifyContent: "center" },
-  planCtaText: { fontSize: 15, fontWeight: "600", color: theme.jade },
+  planCtaText: { fontSize: fontSizes.body, fontWeight: "600", color: theme.jade },
   factsSection: { gap: 8, flexShrink: 0 },
   factsCard: {
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: theme.surface,
     overflow: "hidden",
   },
@@ -517,29 +519,29 @@ function makeStyles(theme: ThemeColors) {
   },
   factRowLast: { borderBottomWidth: 0 },
   factBody: { flex: 1, gap: 2 },
-  factKey: { fontSize: 12, color: theme.muted },
-  factVal: { fontSize: 15, fontWeight: "500", color: theme.ink },
+  factKey: { fontSize: fontSizes.label, color: theme.muted },
+  factVal: { fontSize: fontSizes.body, fontWeight: "500", color: theme.ink },
   factTag: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     color: theme["on-tint-green"],
     backgroundColor: theme["tint-green"],
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radii.tag,
   },
   linkCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: theme.surface,
     gap: 4,
     flexShrink: 0,
   },
-  linkTitle: { fontSize: 15, fontWeight: "600", color: theme.ink },
-  linkBody: { fontSize: 13, color: theme.muted },
+  linkTitle: { fontSize: fontSizes.body, fontWeight: "600", color: theme.ink },
+  linkBody: { fontSize: fontSizes.small, color: theme.muted },
   plusCard: {
     padding: 16,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: theme.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.line,
@@ -547,14 +549,14 @@ function makeStyles(theme: ThemeColors) {
     gap: 6,
     flexShrink: 0,
   },
-  plusTitle: { fontSize: 16, fontWeight: "600", color: theme.ink },
-  plusBody: { fontSize: parseInt(fontSize.body, 10), color: theme.muted, lineHeight: 20 },
+  plusTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: theme.ink },
+  plusBody: { fontSize: fontSizes.body, color: theme.muted, lineHeight: 20 },
   signOut: {
     minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,
   },
-  signOutText: { fontSize: 15, fontWeight: "600", color: theme.danger },
+  signOutText: { fontSize: fontSizes.body, fontWeight: "600", color: theme.danger },
 });
 }

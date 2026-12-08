@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function ResumeTemplatesScreen() {
   const colors = useThemeColors();
@@ -67,7 +68,7 @@ export default function ResumeTemplatesScreen() {
 /** stoic pattern: show the page, not just a name. Rough layout sketch per template. */
 function TemplateThumb({ id, colors, active }: { id: ResumeTemplateId; colors: ThemeColors; active: boolean }) {
   const line = (w: `${number}%`, strong = false) => (
-    <View style={{ height: strong ? 5 : 3, width: w, borderRadius: 2, backgroundColor: strong ? colors.ink : colors.line }} />
+    <View style={{ height: strong ? 5 : 3, width: w, borderRadius: radii.sm, backgroundColor: strong ? colors.ink : colors.line }} />
   );
   const accent = active ? colors.jade : colors.muted;
   const body = (
@@ -86,9 +87,9 @@ function TemplateThumb({ id, colors, active }: { id: ResumeTemplateId; colors: T
   return (
     <View
       importantForAccessibility="no-hide-descendants"
-      style={{ aspectRatio: 0.75, borderRadius: 8, backgroundColor: colors.paper, padding: 8, flexDirection: "row", gap: 6 }}
+      style={{ aspectRatio: 0.75, borderRadius: radii.sm, backgroundColor: colors.paper, padding: 8, flexDirection: "row", gap: 6 }}
     >
-      {id === "creative" ? <View style={{ width: "28%", borderRadius: 4, backgroundColor: accent, opacity: 0.35 }} /> : null}
+      {id === "creative" ? <View style={{ width: "28%", borderRadius: radii.sm, backgroundColor: accent, opacity: 0.35 }} /> : null}
       {id === "engineering" ? (
         <>
           {body}
@@ -112,7 +113,7 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: parseInt(space.screenX, 10) },
   kicker: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.96,
     textTransform: "uppercase",
@@ -121,17 +122,17 @@ const makeStyles = (colors: ThemeColors) =>
   title: {
     marginTop: 8,
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: fontSizes.headline,
+    lineHeight: 36,
     color: colors.ink,
   },
-  sub: { marginTop: 8, fontSize: 14, lineHeight: 21, color: colors.muted },
+  sub: { marginTop: 8, fontSize: fontSizes.body, lineHeight: 21, color: colors.muted },
   scroll: { paddingTop: 20, paddingBottom: 16, gap: 12, flexDirection: "row", flexWrap: "wrap" },
   card: {
     width: "48%",
     flexGrow: 1,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -139,9 +140,9 @@ const makeStyles = (colors: ThemeColors) =>
     flexShrink: 0,
   },
   cardActive: { borderColor: colors.jade, borderWidth: 2 },
-  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.ink },
-  cardBody: { fontSize: 13, lineHeight: 19, color: colors.muted },
+  cardTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink },
+  cardBody: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
   footer: { gap: 10, paddingTop: 8 },
   alt: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  altText: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  altText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
 });

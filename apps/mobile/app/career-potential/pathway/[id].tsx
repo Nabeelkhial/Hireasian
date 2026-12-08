@@ -10,7 +10,7 @@ import {
 } from "@/lib/career/potential";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -22,6 +22,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 export default function PathwayDetailScreen() {
   const colors = useThemeColors();
@@ -195,15 +196,15 @@ const makeStyles = (colors: ThemeColors) =>
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  backMark: { fontSize: 28, color: colors.ink, marginTop: -2 },
+  backMark: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
   headerTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 17,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
   },
@@ -212,35 +213,35 @@ const makeStyles = (colors: ThemeColors) =>
     paddingBottom: 140,
     gap: 12,
   },
-  eyebrow: { fontSize: 12, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
+  eyebrow: { fontSize: fontSizes.label, fontWeight: "600", color: colors.jade, letterSpacing: 0.4 },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 24,
+    fontSize: fontSizes.title,
     fontWeight: "600",
     color: colors.ink,
   },
   sectionTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 16,
+    fontSize: fontSizes.lead,
     fontWeight: "600",
     color: colors.ink,
     marginTop: 8,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     padding: parseInt(space.card, 10),
     gap: 6,
     flexShrink: 0,
   },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pill: {
-    fontSize: 13,
+    fontSize: fontSizes.small,
     color: colors["on-tint-amber"],
     backgroundColor: colors["tint-amber"],
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     overflow: "hidden",
   },
   step: { flexDirection: "row", gap: 12 },
@@ -248,18 +249,18 @@ const makeStyles = (colors: ThemeColors) =>
   node: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: radii.tag,
     backgroundColor: colors["tint-green"],
     alignItems: "center",
     justifyContent: "center",
   },
-  nodeText: { fontSize: 13, fontWeight: "700", color: colors["on-tint-green"] },
+  nodeText: { fontSize: fontSizes.small, fontWeight: "700", color: colors["on-tint-green"] },
   railLine: { flex: 1, width: 2, marginVertical: 4, backgroundColor: colors.line },
   stepBody: { flex: 1, marginBottom: 12 },
-  panelTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  body: { fontSize: 14, color: colors.ink, lineHeight: 20 },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  limit: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  panelTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  body: { fontSize: fontSizes.body, color: colors.ink, lineHeight: 20 },
+  muted: { fontSize: fontSizes.small, color: colors.muted, lineHeight: 18 },
+  limit: { fontSize: fontSizes.label, color: colors.muted, lineHeight: 16 },
   footer: {
     position: "absolute",
     left: 0,
@@ -272,7 +273,7 @@ const makeStyles = (colors: ThemeColors) =>
     borderTopColor: colors.line,
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  stateTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, textAlign: "center" },
-  error: { fontSize: 13, color: colors.danger },
-  info: { fontSize: 13, color: colors.jade },
+  stateTitle: { fontSize: fontSizes.lead, fontWeight: "600", color: colors.ink, textAlign: "center" },
+  error: { fontSize: fontSizes.small, color: colors.danger },
+  info: { fontSize: fontSizes.small, color: colors.jade },
 });

@@ -3,6 +3,7 @@ import { FitBars } from "@/components/job/FitBars";
 import { MorphIcon } from "@/components/motion/MorphIcon";
 import { PressScale } from "@/components/motion/PressScale";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import { Glance, type GlanceRow } from "@/components/ui/Glance";
 import { DataState } from "@/components/ui/DataState";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
@@ -18,7 +19,7 @@ import type { FitFactor } from "@/lib/jobs/fitPreview";
 import { buildMatchPillars, resumeAnalysisFocusParams } from "@/lib/jobs/matchPillars";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
-import { fontSize, radius, space } from "@hireasian/tokens";
+import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -32,6 +33,7 @@ import {
 } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontSizes, radii } from "@/lib/theme/type";
 
 // Expanding button: the footer row re-flows on a spring when Save expands to "Saved".
 const footerLayout = LinearTransition.springify().damping(22).stiffness(260);
@@ -182,7 +184,7 @@ export default function JobDetailScreen() {
   const displayScore = match?.overall_score ?? job?.fit_score ?? null;
 
   // "At a glance" (Handshake pattern): only rows the posting actually has.
-  const glance = useMemo(() => {
+  const glance = useMemo((): GlanceRow[] => {
     if (!job) return [];
     const where = joinMeta(workplaceLabel(job), locationLabel(job));
     const type = joinMeta(humanEnum(job.employment_type), humanEnum(job.seniority));
@@ -191,7 +193,7 @@ export default function JobDetailScreen() {
       { icon: "📍", text: where },
       { icon: "💼", text: type },
       { icon: "🏢", text: job.department },
-    ].filter((r): r is { icon: string; text: string } => Boolean(r.text));
+    ];
   }, [job]);
 
   const applyChannelLabel = useMemo(() => {
@@ -293,18 +295,9 @@ export default function JobDetailScreen() {
                 </View>
               </View>
               <Text style={styles.title}>{job.title}</Text>
-              {glance.length ? (
-                <View style={styles.glance} accessibilityLabel="At a glance">
-                  {glance.map((r) => (
-                    <View key={r.icon} style={styles.glanceRow}>
-                      <Text style={styles.glanceIcon} importantForAccessibility="no">
-                        {r.icon}
-                      </Text>
-                      <Text style={styles.glanceText}>{r.text}</Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
+              <View style={styles.glance}>
+                <Glance rows={glance} />
+              </View>
             </EnterUp>
 
             <EnterUp delayMs={80} style={styles.fitCard}>
@@ -495,12 +488,12 @@ export default function JobDetailScreen() {
                   "No description on this posting — the original listing has the full details."}
               </Text>
               {job.eligible_countries?.length ? (
-                <Text style={[styles.body, { marginTop: 8, fontSize: 13, color: colors.muted }]}>
+                <Text style={[styles.body, { marginTop: 8, fontSize: fontSizes.small, color: colors.muted }]}>
                   Remote eligibility: {job.eligible_countries.join(", ")}
                 </Text>
               ) : null}
               {job.location_confidence != null ? (
-                <Text style={[styles.body, { marginTop: 4, fontSize: 12, color: colors.muted }]}>
+                <Text style={[styles.body, { marginTop: 4, fontSize: fontSizes.label, color: colors.muted }]}>
                   Location confidence {job.location_confidence}/100
                   {job.location_provenance ? ` · ${job.location_provenance}` : ""}
                 </Text>
@@ -631,7 +624,7 @@ const makeStyles = (colors: ThemeColors) =>
   iconBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
@@ -639,10 +632,10 @@ const makeStyles = (colors: ThemeColors) =>
     justifyContent: "center",
   },
   iconBtnSaved: { backgroundColor: colors.ink, borderColor: colors.ink },
-  iconChevron: { fontSize: 28, color: colors.ink, marginTop: -2 },
-  saveMark: { fontSize: 18, color: colors.ink },
+  iconChevron: { fontSize: fontSizes.headline, color: colors.ink, marginTop: -2 },
+  saveMark: { fontSize: fontSizes.heading, color: colors.ink },
   saveMarkOn: { color: colors.surface },
-  shareMark: { fontSize: 16, color: colors.ink, fontWeight: "700" },
+  shareMark: { fontSize: fontSizes.lead, color: colors.ink, fontWeight: "700" },
   scroll: { flex: 1 },
   scrollContent: {
     paddingHorizontal: parseInt(space.screenX, 10),
@@ -655,17 +648,17 @@ const makeStyles = (colors: ThemeColors) =>
   logo: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     alignItems: "center",
     justifyContent: "center",
   },
-  logoText: { color: colors.surface, fontWeight: "700", fontSize: 18 },
-  companyName: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  companyMeta: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  logoText: { color: colors.surface, fontWeight: "700", fontSize: fontSizes.heading },
+  companyName: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  companyMeta: { fontSize: fontSizes.label, color: colors.muted, marginTop: 2 },
   title: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: parseInt(fontSize.headline, 10),
+    fontSize: fontSizes.headline,
     lineHeight: 34,
     letterSpacing: -0.6,
     fontWeight: "600",
@@ -674,38 +667,38 @@ const makeStyles = (colors: ThemeColors) =>
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: radii.tag,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
   },
-  chipText: { fontSize: 13, color: colors.ink },
+  chipText: { fontSize: fontSizes.small, color: colors.ink },
   analyzeBtn: {
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  analyzeBtnText: { color: colors.surface, fontSize: 15, fontWeight: "600" },
+  analyzeBtnText: { color: colors.surface, fontSize: fontSizes.body, fontWeight: "600" },
   fitCard: {
     padding: 20,
-    borderRadius: parseInt(radius.card, 10),
+    borderRadius: radii.card,
     backgroundColor: colors.surface,
     gap: 16,
     flexShrink: 0,
   },
   matchEyebrow: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.6,
     textTransform: "uppercase",
     color: colors.muted,
   },
-  matchNote: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  matchLimit: { fontSize: 12, lineHeight: 18, color: colors.muted },
+  matchNote: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted },
+  matchLimit: { fontSize: fontSizes.label, lineHeight: 18, color: colors.muted },
   fitHead: {
     gap: 10,
   },
@@ -717,25 +710,25 @@ const makeStyles = (colors: ThemeColors) =>
   },
   fitScore: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: 40,
+    fontSize: fontSizes.display,
     fontWeight: "700",
     color: colors.jade,
     letterSpacing: -1,
     fontVariant: ["tabular-nums"],
   },
   fitDenom: {
-    fontSize: 18,
+    fontSize: fontSizes.heading,
     color: colors.muted,
     fontWeight: "400",
   },
   fitDisclaimer: {
     flex: 1,
-    fontSize: 12,
+    fontSize: fontSizes.label,
     lineHeight: 18,
     color: colors.muted,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: fontSizes.label,
     fontWeight: "600",
     letterSpacing: 0.8,
     textTransform: "uppercase",
@@ -745,21 +738,18 @@ const makeStyles = (colors: ThemeColors) =>
   skillChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: radii.tag,
   },
   body: {
-    fontSize: parseInt(fontSize.body, 10),
+    fontSize: fontSizes.body,
     lineHeight: 24,
     color: colors.ink,
   },
   glance: { gap: 10, marginTop: 4 },
-  glanceRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  glanceIcon: { fontSize: 16, width: 22, textAlign: "center" },
-  glanceText: { fontSize: 15, color: colors.ink, flex: 1 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
-  checkMark: { fontSize: 16, fontWeight: "700", width: 18, textAlign: "center" },
-  checkText: { fontSize: 15, color: colors.ink, flex: 1 },
-  checkReview: { fontSize: 13, fontWeight: "600", color: colors.jade },
+  checkMark: { fontSize: fontSizes.lead, fontWeight: "700", width: 18, textAlign: "center" },
+  checkText: { fontSize: fontSizes.body, color: colors.ink, flex: 1 },
+  checkReview: { fontSize: fontSizes.small, fontWeight: "600", color: colors.jade },
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 12,
@@ -772,7 +762,7 @@ const makeStyles = (colors: ThemeColors) =>
   footerBtn: {
     flex: 1,
     minHeight: 44,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -784,64 +774,64 @@ const makeStyles = (colors: ThemeColors) =>
   grow: { flex: 1 },
   saveSlot: { width: 52 },
   footerBtnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  footerBtnText: { fontWeight: "600", fontSize: 15, color: colors.ink },
+  footerBtnText: { fontWeight: "600", fontSize: fontSizes.body, color: colors.ink },
   footerBtnTextOn: { color: colors.surface },
   pillar: {
     gap: 8,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radii.button,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     flexShrink: 0,
   },
-  pillarTitle: { fontSize: 15, fontWeight: "600", color: colors.ink },
-  skillText: { fontSize: 13, fontWeight: "500" },
+  pillarTitle: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+  skillText: { fontSize: fontSizes.small, fontWeight: "500" },
   logRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  logLabel: { fontSize: 14, color: colors.ink, flexShrink: 0 },
-  logNote: { fontSize: 13, color: colors.muted, flex: 1, textAlign: "right" },
+  logLabel: { fontSize: fontSizes.body, color: colors.ink, flexShrink: 0 },
+  logNote: { fontSize: fontSizes.small, color: colors.muted, flex: 1, textAlign: "right" },
   noScore: { minHeight: 44, justifyContent: "center" },
-  noScoreText: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 18, color: colors.muted },
+  noScoreText: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: fontSizes.heading, color: colors.muted },
   inlineError: {
     gap: 8,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: radii.button,
     backgroundColor: colors["tint-amber"],
     alignItems: "flex-start",
   },
-  inlineErrorText: { fontSize: 13, lineHeight: 19, color: colors["on-tint-amber"] },
+  inlineErrorText: { fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-amber"] },
   passBtn: {
     flex: 1,
     height: 56,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  passText: { fontWeight: "600", fontSize: 15, color: colors.ink },
+  passText: { fontWeight: "600", fontSize: fontSizes.body, color: colors.ink },
   applyBtn: {
     height: 56,
-    borderRadius: parseInt(radius.button, 10),
+    borderRadius: radii.button,
     backgroundColor: colors.jade,
     alignItems: "center",
     justifyContent: "center",
   },
-  applyText: { fontWeight: "600", fontSize: 15, color: colors.surface },
+  applyText: { fontWeight: "600", fontSize: fontSizes.body, color: colors.surface },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
   stateTitle: {
     fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 20,
+    fontSize: fontSizes.heading,
     fontWeight: "600",
     color: colors.ink,
   },
-  stateBody: { fontSize: 14, color: colors.muted, textAlign: "center" },
+  stateBody: { fontSize: fontSizes.body, color: colors.muted, textAlign: "center" },
   retry: {
     marginTop: 4,
     minHeight: 44,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: radii.button,
     backgroundColor: colors.ink,
     justifyContent: "center",
   },
