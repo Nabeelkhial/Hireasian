@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { DataState } from "@/components/ui/DataState";
 import {
   fetchCapabilities,
@@ -56,7 +57,7 @@ export default function AutonomousApplyHome() {
       setState(consent);
       setCaps(capabilities.data || []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t load autonomous apply");
+      setError(userFacingApiError(e, "Couldn’t load autonomous apply"));
     } finally {
       setLoading(false);
     }
@@ -78,7 +79,7 @@ export default function AutonomousApplyHome() {
       await setPreferences("assisted");
       await load();
     } catch (e) {
-      Alert.alert("Couldn’t update", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }
@@ -90,7 +91,7 @@ export default function AutonomousApplyHome() {
       await pauseAutonomous();
       await load();
     } catch (e) {
-      Alert.alert("Couldn’t pause", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t pause", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }
@@ -102,7 +103,7 @@ export default function AutonomousApplyHome() {
       await resumeAutonomous();
       await load();
     } catch (e) {
-      Alert.alert("Couldn’t resume", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t resume", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }
@@ -123,7 +124,7 @@ export default function AutonomousApplyHome() {
               await revokeConsent();
               await load();
             } catch (e) {
-              Alert.alert("Couldn’t revoke", e instanceof Error ? e.message : "Try again");
+              Alert.alert("Couldn’t revoke", userFacingApiError(e, "Try again"));
             } finally {
               setBusy(false);
             }

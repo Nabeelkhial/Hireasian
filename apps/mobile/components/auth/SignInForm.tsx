@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { candidateFromAuth, loginCandidate } from "@/lib/auth/candidateAuth";
 import { isValidEmail } from "@/lib/onboarding/validation";
 import { useThemeColors, useThemedStyles, type ThemeColors } from "@/lib/theme/colors";
@@ -117,6 +118,7 @@ export function SignInForm({
         disabled={Boolean(disabledLabel) || busy}
         onPress={() => void submit()}
       />
+      <OAuthButtons onSuccess={onSuccess} />
     </View>
   );
 }

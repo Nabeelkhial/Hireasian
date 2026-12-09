@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { DataState } from "@/components/ui/DataState";
 import { apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
@@ -54,7 +55,7 @@ export default function JobReportScreen() {
       capture("job_reported", { job_id: id, reason, has_detail: detail.trim().length > 0 });
       setSent(true);
     } catch (e) {
-      Alert.alert("Couldn’t report", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t report", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }

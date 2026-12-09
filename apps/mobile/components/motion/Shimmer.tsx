@@ -30,8 +30,8 @@ export function Shimmer({ style, children }: Props) {
       return;
     }
     pulse.value = withRepeat(
-      withTiming(0.45, {
-        duration: 900,
+      withTiming(0.55, {
+        duration: 600,
         easing: Easing.inOut(Easing.quad),
       }),
       -1,

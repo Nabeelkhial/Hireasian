@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { DataState } from "@/components/ui/DataState";
 import { putConsent } from "@/lib/autonomous-apply/api";
 import { consentChannels } from "@/lib/autonomous-apply/channels";
@@ -69,7 +70,7 @@ export default function AutonomousConsentScreen() {
       Alert.alert("Autonomous apply enabled", "You can pause or revoke anytime.");
       router.replace("/autonomous-apply");
     } catch (e) {
-      Alert.alert("Couldn’t save consent", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t save consent", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }

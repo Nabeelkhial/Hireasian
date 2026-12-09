@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { Button } from "@/components/ui/Button";
 import { DataState } from "@/components/ui/DataState";
 import { describeEmailDelivery, requestPasswordReset } from "@/lib/auth/candidateAuth";
@@ -53,7 +54,7 @@ export default function ForgotPasswordScreen() {
     } catch (e) {
       Alert.alert(
         "Couldn’t request reset",
-        e instanceof Error ? e.message : "Try again in a moment.",
+        userFacingApiError(e, "Try again in a moment."),
       );
     } finally {
       setBusy(false);

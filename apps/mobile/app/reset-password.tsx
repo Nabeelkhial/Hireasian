@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { Button } from "@/components/ui/Button";
 import { DataState } from "@/components/ui/DataState";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -43,7 +44,7 @@ export default function ResetPasswordScreen() {
     } catch (e) {
       Alert.alert(
         "Couldn’t reset password",
-        e instanceof Error ? e.message : "Check the token and try again.",
+        userFacingApiError(e, "Check the token and try again."),
       );
     } finally {
       setBusy(false);

@@ -1,6 +1,6 @@
+import { useMemo } from "react";
 import { MatchPill } from "@/components/ui/MatchPill";
-import { swipeCardShadow, useThemeColors } from "@/lib/theme/colors";
-import { colors } from "@hireasian/tokens";
+import { swipeCardShadow, useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import {
   humanEnum,
   joinMeta,
@@ -63,6 +63,7 @@ export function SwipeCard({
   fitHints,
 }: Props) {
   const theme = useThemeColors();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const initials = job.company_name
     .split(/\s+/)
     .slice(0, 2)
@@ -111,7 +112,7 @@ export function SwipeCard({
           <Text style={[styles.coverText, { color: theme.ink }]}>{initials || "?"}</Text>
         </View>
       ) : (
-        <View style={[styles.logo, { backgroundColor: colors.ink }]}>
+        <View style={[styles.logo, { backgroundColor: theme.ink }]}>
           <Text style={styles.logoText}>{initials || "?"}</Text>
         </View>
       )}
@@ -181,7 +182,8 @@ export function SwipeCard({
   );
 }
 
-const styles = StyleSheet.create({
+// Themed: the card used light-only tokens, so its title vanished in dark mode.
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: radii.swipeCard,

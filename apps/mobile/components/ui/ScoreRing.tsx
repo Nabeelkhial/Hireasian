@@ -18,6 +18,8 @@ type Props = {
   size?: number;
   strokeWidth?: number;
   caption?: string;
+  /** Render on a dark surface (hero cards). */
+  onDark?: boolean;
 };
 
 /** Resume / readiness ring — SVG stroke sweep; reduced-motion jumps to final. */
@@ -26,6 +28,7 @@ export function ScoreRing({
   size = 96,
   strokeWidth = 8,
   caption = "Resume score",
+  onDark = false,
 }: Props) {
   const theme = useThemeColors();
   const reduced = useReducedMotion();
@@ -49,7 +52,7 @@ export function ScoreRing({
       testID="score-ring"
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: clamped }}
-      accessibilityLabel={caption}
+      accessibilityLabel={caption || "Fit score"}
       style={{ width: size, height: size }}
     >
       <Svg width={size} height={size}>
@@ -57,7 +60,7 @@ export function ScoreRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={theme.line}
+          stroke={onDark ? "rgba(255,255,255,0.14)" : theme.line}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -65,7 +68,7 @@ export function ScoreRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={theme.jade}
+          stroke={onDark ? "#3FBF93" : theme.jade}
           strokeWidth={strokeWidth}
           fill="none"
           strokeLinecap="round"
@@ -77,8 +80,10 @@ export function ScoreRing({
         />
       </Svg>
       <View style={styles.center} pointerEvents="none">
-        <Text style={[styles.score, { color: theme.ink }]}>{clamped}</Text>
-        <Text style={[styles.caption, { color: theme.muted }]}>{caption}</Text>
+        <Text style={[styles.score, size < 64 && { fontSize: 17 }, { color: onDark ? "#FFFFFF" : theme.ink }]}>{clamped}</Text>
+{caption ? (
+                  <Text style={[styles.caption, { color: onDark ? "rgba(255,255,255,0.6)" : theme.muted }]}>{caption}</Text>
+        ) : null}
       </View>
     </View>
   );

@@ -1,11 +1,11 @@
 :root {
   --color-ink: #14171A;
-  --color-paper: #F6F4EF;
+  --color-paper: #F5F5F3;
   --color-surface: #FFFFFF;
   --color-surface-elevated: #FFFFFF;
   --color-muted: #5B6168;
-  --color-line: #DCD7CC;
-  --color-divider: #EFECE5;
+  --color-line: #E4E4E0;
+  --color-divider: #EDEDEA;
   --color-jade: #0F7A5C;
   --color-jade-dark: #0B5C45;
   --color-jade-bright: #3FBF93;

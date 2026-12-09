@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/brand/LogoMark";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Button } from "@/components/ui/Button";
 import { WelcomeDeck } from "@/components/welcome/WelcomeDeck";
 import { LANGUAGES } from "@/lib/onboarding/countries";
@@ -89,6 +90,7 @@ export default function WelcomeScreen() {
 
       <View style={styles.ctaBlock}>
         <Button testID="welcome-get-started" label="Get started" variant="primary" onPress={goOnboarding} />
+        <OAuthButtons />
         <Pressable
           testID="welcome-sign-in-link"
           accessibilityRole="link"

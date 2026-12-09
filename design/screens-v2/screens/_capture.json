@@ -1,0 +1,490 @@
+[
+ {
+  "id": "01-welcome",
+  "route": "/welcome",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "02-sign-in",
+  "route": "/sign-in",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "03-forgot-password",
+  "route": "/forgot-password",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "04-reset-password",
+  "route": "/reset-password",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "05-onboarding-step-1",
+  "route": "/onboarding/1",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "06-onboarding-step-2",
+  "route": "/onboarding/2",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "07-onboarding-step-3",
+  "route": "/onboarding/3",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "08-onboarding-step-4",
+  "route": "/onboarding/4",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "09-session-expired",
+  "route": "/session-expired",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "10-employer-web",
+  "route": "/employer-web",
+  "auth": "out",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "11-today",
+  "route": "/ (Today tab)",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "12-discover",
+  "route": "/discover",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "13-applied",
+  "route": "/applications",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "14-saved",
+  "route": "/saved",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "15-profile",
+  "route": "/profile",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "17-job-detail",
+  "route": "/job/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "18-job-closed",
+  "route": "/job/closed",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "19-job-report",
+  "route": "/job/report?id=j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "20-resume-analysis",
+  "route": "/job/resume-analysis/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "21-resume-tailor",
+  "route": "/job/resume-tailor/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "22-apply",
+  "route": "/apply/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "23-apply-preview",
+  "route": "/apply/preview/a1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "24-apply-assisted",
+  "route": "/apply/assisted/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "25-apply-ai-failed",
+  "route": "/apply/ai-failed",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "26-application-detail",
+  "route": "/application/a1",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "27-autonomous-apply",
+  "route": "/autonomous-apply",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "28-autonomous-consent",
+  "route": "/autonomous-apply/consent",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "29-autonomous-campaigns",
+  "route": "/autonomous-apply/campaigns",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "30-autonomous-queue",
+  "route": "/autonomous-apply/queue",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "31-career-potential",
+  "route": "/career-potential",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "32-career-history",
+  "route": "/career-potential/history",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "33-mock-interview",
+  "route": "/career/mock-interview",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "34-notifications",
+  "route": "/notifications",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "35-notifications-permission",
+  "route": "/notifications-permission",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "36-paywall",
+  "route": "/paywall",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "37-purchased",
+  "route": "/purchased?plan=quarterly",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "38-payment-failed",
+  "route": "/payment-failed",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "39-resume",
+  "route": "/resume",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "40-resume-builder",
+  "route": "/resume/builder",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "41-resume-intelligence",
+  "route": "/resume/intelligence",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "42-resume-preview",
+  "route": "/resume/preview",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "43-resume-review",
+  "route": "/resume/review",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "44-resume-templates",
+  "route": "/resume/templates",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "45-settings",
+  "route": "/settings",
+  "auth": "in",
+  "data": "normal",
+  "network": "ok",
+  "full": true
+ },
+ {
+  "id": "50-today-empty",
+  "route": "/ (Today tab)",
+  "auth": "in",
+  "data": "empty",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "51-discover-empty",
+  "route": "/discover",
+  "auth": "in",
+  "data": "empty",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "52-applied-empty",
+  "route": "/applications",
+  "auth": "in",
+  "data": "empty",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "53-saved-empty",
+  "route": "/saved",
+  "auth": "in",
+  "data": "empty",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "54-notifications-empty",
+  "route": "/notifications",
+  "auth": "in",
+  "data": "empty",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "60-today-error",
+  "route": "/ (Today tab)",
+  "auth": "in",
+  "data": "error",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "61-discover-error",
+  "route": "/discover",
+  "auth": "in",
+  "data": "error",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "62-applied-error",
+  "route": "/applications",
+  "auth": "in",
+  "data": "error",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "63-saved-error",
+  "route": "/saved",
+  "auth": "in",
+  "data": "error",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "64-job-detail-error",
+  "route": "/job/j1",
+  "auth": "in",
+  "data": "error",
+  "network": "ok",
+  "full": false
+ },
+ {
+  "id": "70-today-offline",
+  "route": "/ (Today tab)",
+  "auth": "in",
+  "data": "normal",
+  "network": "offline",
+  "full": false
+ },
+ {
+  "id": "71-discover-offline",
+  "route": "/discover",
+  "auth": "in",
+  "data": "normal",
+  "network": "offline",
+  "full": false
+ },
+ {
+  "id": "72-applied-offline",
+  "route": "/applications",
+  "auth": "in",
+  "data": "normal",
+  "network": "offline",
+  "full": false
+ },
+ {
+  "id": "80-today-loading",
+  "route": "/ (Today tab)",
+  "auth": "in",
+  "data": "normal",
+  "network": "hang",
+  "full": false
+ },
+ {
+  "id": "81-discover-loading",
+  "route": "/discover",
+  "auth": "in",
+  "data": "normal",
+  "network": "hang",
+  "full": false
+ },
+ {
+  "id": "82-applied-loading",
+  "route": "/applications",
+  "auth": "in",
+  "data": "normal",
+  "network": "hang",
+  "full": false
+ },
+ {
+  "id": "83-job-detail-loading",
+  "route": "/job/j1",
+  "auth": "in",
+  "data": "normal",
+  "network": "hang",
+  "full": false
+ }
+]

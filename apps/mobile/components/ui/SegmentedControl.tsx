@@ -80,6 +80,7 @@ export function SegmentedControl<K extends string>({
         return (
           <Pressable
             key={opt.key}
+            hitSlop={{ top: 4, bottom: 4 }}
             accessibilityRole="radio"
             accessibilityLabel={opt.accessibilityLabel ?? opt.label}
             accessibilityState={{ selected }}
@@ -108,8 +109,8 @@ function makeStyles(theme: ThemeColors) {
     track: {
       flexDirection: "row",
       padding: PAD,
-      borderRadius: radii.button,
-      backgroundColor: theme.line,
+      borderRadius: 12,
+      backgroundColor: theme.divider,
       flexShrink: 0,
     },
     indicator: {
@@ -120,14 +121,14 @@ function makeStyles(theme: ThemeColors) {
       borderRadius: radii.sm,
       backgroundColor: theme.surfaceElevated,
       shadowColor: "#000000",
-      shadowOpacity: 0.12,
+      shadowOpacity: 0.08,
       shadowRadius: 3,
       shadowOffset: { width: 0, height: 1 },
       elevation: 2,
     },
     segment: {
       flex: 1,
-      minHeight: 44,
+      minHeight: 36,
       borderRadius: radii.sm,
       alignItems: "center",
       justifyContent: "center",

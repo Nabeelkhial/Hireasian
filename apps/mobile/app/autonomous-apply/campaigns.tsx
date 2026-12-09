@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { DataState } from "@/components/ui/DataState";
 import { joinMeta, postedAge } from "@/lib/jobs/format";
 import {
@@ -59,7 +60,7 @@ export default function AutonomousCampaignsScreen() {
       const res = await fetchCampaigns();
       setItems(res.data || []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't load campaigns");
+      setError(userFacingApiError(e, "Couldn't load campaigns"));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ export default function AutonomousCampaignsScreen() {
       setName("");
       await load();
     } catch (e) {
-      Alert.alert("Couldn't create", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn't create", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }
@@ -95,7 +96,7 @@ export default function AutonomousCampaignsScreen() {
       await (on ? resumeCampaign(id) : pauseCampaign(id));
       await load();
     } catch (e) {
-      Alert.alert(on ? "Couldn't resume" : "Couldn't pause", e instanceof Error ? e.message : "Try again");
+      Alert.alert(on ? "Couldn't resume" : "Couldn't pause", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }

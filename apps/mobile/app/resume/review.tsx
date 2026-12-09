@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { Button } from "@/components/ui/Button";
 import { ApiError, apiGet, apiPut, apiUpload } from "@/lib/api";
 import { capture } from "@/lib/analytics";
@@ -99,7 +100,7 @@ export default function ResumeReviewScreen() {
         );
         capture("resume_parse_finished", { result: "unreadable" });
       } else {
-        setError(e instanceof Error ? e.message : "Couldn’t parse resume");
+        setError(userFacingApiError(e, "Couldn’t parse resume"));
       }
     } finally {
       setBusy(false);
@@ -134,7 +135,7 @@ export default function ResumeReviewScreen() {
       }
       router.replace("/paywall");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t save facts");
+      setError(userFacingApiError(e, "Couldn’t save facts"));
     } finally {
       setBusy(false);
     }

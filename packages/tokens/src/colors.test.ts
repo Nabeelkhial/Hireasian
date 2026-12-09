@@ -6,7 +6,7 @@ describe("colors", () => {
   it("matches design tokens light", () => {
     expect(colors.ink).toBe("#14171A");
     expect(colors.jade).toBe("#0F7A5C");
-    expect(colors.paper).toBe("#F6F4EF");
+    expect(colors.paper).toBe("#F5F5F3");
     expect(colors.surfaceElevated).toBe("#FFFFFF");
   });
 

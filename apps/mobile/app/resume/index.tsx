@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { humanEnum, joinMeta } from "@/lib/jobs/format";
 import { Button } from "@/components/ui/Button";
 import { API_URL, apiGet } from "@/lib/api";
@@ -52,7 +53,7 @@ export default function ResumeManagerScreen() {
       const res = await apiGet<{ data: MeResume }>("/api/v1/resumes/me");
       setData(res.data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t load resume");
+      setError(userFacingApiError(e, "Couldn’t load resume"));
     } finally {
       setLoading(false);
     }

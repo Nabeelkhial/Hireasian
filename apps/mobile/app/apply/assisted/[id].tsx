@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { apiGet, apiPatch, apiPut } from "@/lib/api";
 import {
   assignmentsNeedingInput,
@@ -204,7 +205,7 @@ export default function AssistedApplyScreen() {
         setStatusPill((s) => `${s} · Solve CAPTCHA manually`);
       }
     } catch (e) {
-      setStatusPill(e instanceof Error ? e.message : "Fill step failed");
+      setStatusPill(userFacingApiError(e, "Fill step failed"));
     } finally {
       setBusy(false);
     }
@@ -235,7 +236,7 @@ export default function AssistedApplyScreen() {
         setPendingQuestions((prev) => prev.filter((p) => p.fieldId !== item.fieldId));
         setStatusPill(`Saved & filled “${item.label.slice(0, 40)}”`);
       } catch (e) {
-        Alert.alert("Couldn’t save", e instanceof Error ? e.message : "Try again");
+        Alert.alert("Couldn’t save", userFacingApiError(e, "Try again"));
       } finally {
         setBusy(false);
       }
@@ -259,7 +260,7 @@ export default function AssistedApplyScreen() {
       });
       router.replace("/(tabs)/applications");
     } catch (e) {
-      Alert.alert("Couldn’t update", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }

@@ -1,241 +1,169 @@
-import { colors, space } from "@hireasian/tokens";
-import { useMemo, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { fontSizes, radii } from "@/lib/theme/type";
+import { CountUp } from "@/components/motion/CountUp";
+import { PressScale } from "@/components/motion/PressScale";
+import { Button } from "@/components/ui/Button";
+import { apiGet } from "@/lib/api";
+import { hapticSelection } from "@/lib/haptics";
+import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
+import { useEffect, useMemo, useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { EMPTY_FILTERS, countActiveFilters, filtersToQuery, type DiscoverFilterState } from "./filterQuery";
 
-export type DiscoverFilterState = {
-  country_code: string;
-  workplace_type: string;
-  employment_type: string;
-  seniority: string;
-  salary_min: string;
-  salary_currency: string;
-  skills: string;
-  company: string;
-  sort: string;
-};
+export { EMPTY_FILTERS, countActiveFilters, filtersToQuery, type DiscoverFilterState } from "./filterQuery";
 
-export const EMPTY_FILTERS: DiscoverFilterState = {
-  country_code: "",
-  workplace_type: "",
-  employment_type: "",
-  seniority: "",
-  salary_min: "",
-  salary_currency: "",
-  skills: "",
-  company: "",
-  sort: "recent",
-};
+type Opt = [value: string, label: string];
+const WORKPLACE: Opt[] = [["", "Any"], ["remote", "Remote"], ["hybrid", "Hybrid"], ["onsite", "On-site"]];
+const EMPLOYMENT: Opt[] = [["", "Any"], ["full_time", "Full-time"], ["part_time", "Part-time"], ["contract", "Contract"], ["internship", "Internship"]];
+const SENIORITY: Opt[] = [["", "Any"], ["intern", "Intern"], ["junior", "Junior"], ["mid", "Mid"], ["senior", "Senior"], ["lead", "Lead"], ["executive", "Executive"]];
+const POSTED: Opt[] = [["", "Any time"], ["1", "24h"], ["3", "3 days"], ["7", "7 days"], ["30", "30 days"]];
+const SORTS: Opt[] = [["recent", "Newest"], ["fit", "Best fit"], ["relevance", "Relevance"], ["salary_desc", "Highest pay"]];
 
-const WORKPLACE = ["", "remote", "hybrid", "onsite"];
-const EMPLOYMENT = ["", "full_time", "part_time", "contract", "internship"];
-const SENIORITY = ["", "intern", "junior", "mid", "senior", "lead", "executive"];
-const SORTS = ["recent", "relevance", "salary_desc", "fit"];
+// The jobs API reports page size, not a true total, so the live count asks for a full page and says "100+" at the cap.
+const COUNT_CAP = 100;
 
-export function filtersToQuery(f: DiscoverFilterState): string {
-  const params = new URLSearchParams();
-  params.set("exclude_swiped", "true");
-  params.set("limit", "40");
-  params.set("sort", f.sort || "recent");
-  if (f.country_code.trim()) params.set("country_code", f.country_code.trim().toUpperCase());
-  if (f.workplace_type) params.set("workplace_type", f.workplace_type);
-  if (f.employment_type) params.set("employment_type", f.employment_type);
-  if (f.seniority) params.set("seniority", f.seniority);
-  if (f.salary_min.trim()) params.set("salary_min", f.salary_min.trim());
-  if (f.salary_currency.trim()) params.set("salary_currency", f.salary_currency.trim().toUpperCase());
-  if (f.skills.trim()) params.set("skills", f.skills.trim());
-  if (f.company.trim()) params.set("company", f.company.trim());
-  return params.toString();
-}
-
-export function countActiveFilters(f: DiscoverFilterState): number {
-  let n = 0;
-  for (const [k, v] of Object.entries(f)) {
-    if (k === "sort") continue;
-    if (String(v).trim()) n += 1;
-  }
-  return n;
-}
-
-type Props = {
-  value: DiscoverFilterState;
-  onApply: (next: DiscoverFilterState) => void;
-};
-
-export function DiscoverFilters({ value, onApply }: Props) {
+/** T3. ponytail: in-screen Modal sheet, not an expo-router formSheet route; move it when filters need a deep link. */
+export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState; onApply: (next: DiscoverFilterState) => void }) {
+  const theme = useThemeColors();
+  const s = useMemo(() => makeStyles(theme), [theme]);
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
-  const active = useMemo(() => countActiveFilters(value), [value]);
+  const [count, setCount] = useState<number | null>(null);
+  const active = countActiveFilters(value);
+  const set = (k: keyof DiscoverFilterState) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
 
-  const openSheet = () => {
-    setDraft(value);
-    setOpen(true);
-  };
+  // Live "Show N roles": debounced 300ms after the last change.
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const t = setTimeout(() => {
+      apiGet<{ data: unknown[] }>(`/api/v1/jobs?${filtersToQuery(draft, { limit: COUNT_CAP })}`)
+        .then((b) => live && setCount(b.data.length))
+        .catch(() => live && setCount(null));
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [draft, open]);
 
-  const Chip = ({
-    label,
-    selected,
-    onPress,
-  }: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-  }) => (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={[styles.chip, selected && styles.chipOn]}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label || "Any"}</Text>
-    </Pressable>
+  const Chips = ({ k, opts }: { k: keyof DiscoverFilterState; opts: Opt[] }) => (
+    <View style={s.row}>
+      {opts.map(([v, label]) => {
+        const on = draft[k] === v;
+        return (
+          <PressScale
+            key={v || "any"}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            onPress={() => {
+              hapticSelection();
+              set(k)(v);
+            }}
+            style={[s.chip, on && s.chipOn]}
+          >
+            <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
+          </PressScale>
+        );
+      })}
+    </View>
+  );
+
+  const Field = ({ k, label, placeholder, upper, numeric }: { k: keyof DiscoverFilterState; label: string; placeholder: string; upper?: boolean; numeric?: boolean }) => (
+    <TextInput
+      accessibilityLabel={label}
+      value={draft[k]}
+      onChangeText={numeric ? (t) => set(k)(t.replace(/[^0-9.]/g, "")) : set(k)}
+      placeholder={placeholder}
+      placeholderTextColor={theme.muted}
+      autoCapitalize={upper ? "characters" : "none"}
+      keyboardType={numeric ? "numeric" : "default"}
+      returnKeyType="done"
+      style={s.input}
+    />
   );
 
   return (
     <>
-      <Pressable
+      <PressScale
         accessibilityRole="button"
-        accessibilityLabel="Open job filters"
-        onPress={openSheet}
-        style={styles.trigger}
+        accessibilityLabel={active ? `Filters, ${active} active` : "Filters"}
+        onPress={() => {
+          setDraft(value);
+          setCount(null);
+          setOpen(true);
+        }}
+        style={s.trigger}
       >
-        <Text style={styles.triggerText}>Filters{active ? ` · ${active}` : ""}</Text>
-      </Pressable>
+        <Text style={s.triggerText}>Filters</Text>
+        {active ? (
+          <View style={s.badge}>
+            <Text style={s.badgeText}>{active}</Text>
+          </View>
+        ) : null}
+      </PressScale>
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <View style={styles.backdrop}>
-          <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>Filters</Text>
-            <ScrollView contentContainerStyle={styles.sheetBody}>
-              <Text style={styles.label}>Country code</Text>
-              <TextInput
-                accessibilityLabel="Country code"
-                value={draft.country_code}
-                onChangeText={(t) => setDraft((d) => ({ ...d, country_code: t }))}
-                placeholder="e.g. SG"
-                autoCapitalize="characters"
-                style={styles.input}
-              />
+        <Pressable style={s.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Close filters" />
+        <View style={[s.sheet, { paddingBottom: insets.bottom + 12 }]} accessibilityViewIsModal>
+          <View style={s.grabber} />
+          <Text style={s.sheetTitle} accessibilityRole="header">
+            Filters
+          </Text>
+          <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+            <Text style={s.label}>Role keywords</Text>
+            {Field({ k: "q", label: "Role keywords", placeholder: "Product manager, data" })}
+            <Text style={s.label}>Location</Text>
+            <View style={s.pair}>
+              <View style={s.pairSmall}>{Field({ k: "country_code", label: "Country code", placeholder: "SG", upper: true })}</View>
+              <View style={s.pairBig}>{Field({ k: "city", label: "City", placeholder: "City" })}</View>
+            </View>
+            <Text style={s.label}>Workplace</Text>
+            <Chips k="workplace_type" opts={WORKPLACE} />
+            <Text style={s.label}>Seniority</Text>
+            <Chips k="seniority" opts={SENIORITY} />
+            <Text style={s.label}>Minimum salary</Text>
+            <Text style={s.hint}>Roles that don't show pay stay visible unless you set a minimum.</Text>
+            <View style={s.pair}>
+              <View style={s.pairBig}>{Field({ k: "salary_min", label: "Minimum salary", placeholder: "Optional", numeric: true })}</View>
+              <View style={s.pairSmall}>{Field({ k: "salary_currency", label: "Salary currency", placeholder: "USD", upper: true })}</View>
+            </View>
+            <Text style={s.label}>Posted within</Text>
+            <Chips k="posted_within" opts={POSTED} />
+            <Text style={s.label}>Industry</Text>
+            {Field({ k: "industry", label: "Industry", placeholder: "Fintech" })}
+            <Text style={s.label}>Job type</Text>
+            <Chips k="employment_type" opts={EMPLOYMENT} />
+            <Text style={s.label}>Skills</Text>
+            {Field({ k: "skills", label: "Skills, comma separated", placeholder: "python, sql" })}
+            <Text style={s.label}>Company</Text>
+            {Field({ k: "company", label: "Company", placeholder: "Optional" })}
+            <Text style={s.label}>Sort</Text>
+            <Chips k="sort" opts={SORTS} />
+          </ScrollView>
 
-              <Text style={styles.label}>Workplace</Text>
-              <View style={styles.row}>
-                {WORKPLACE.map((w) => (
-                  <Chip
-                    key={`w-${w || "any"}`}
-                    label={w || "Any"}
-                    selected={draft.workplace_type === w}
-                    onPress={() => setDraft((d) => ({ ...d, workplace_type: w }))}
-                  />
-                ))}
-              </View>
-
-              <Text style={styles.label}>Employment</Text>
-              <View style={styles.row}>
-                {EMPLOYMENT.map((w) => (
-                  <Chip
-                    key={`e-${w || "any"}`}
-                    label={w || "Any"}
-                    selected={draft.employment_type === w}
-                    onPress={() => setDraft((d) => ({ ...d, employment_type: w }))}
-                  />
-                ))}
-              </View>
-
-              <Text style={styles.label}>Seniority</Text>
-              <View style={styles.row}>
-                {SENIORITY.map((w) => (
-                  <Chip
-                    key={`s-${w || "any"}`}
-                    label={w || "Any"}
-                    selected={draft.seniority === w}
-                    onPress={() => setDraft((d) => ({ ...d, seniority: w }))}
-                  />
-                ))}
-              </View>
-
-              <Text style={styles.label}>Min salary</Text>
-              <Text style={styles.hint}>
-                Roles that do not disclose pay stay visible unless you set a minimum. Missing salary
-                is never counted as a match — it is a data limit, not a fit signal.
-              </Text>
-              <TextInput
-                accessibilityLabel="Minimum salary"
-                value={draft.salary_min}
-                onChangeText={(t) => setDraft((d) => ({ ...d, salary_min: t.replace(/[^0-9.]/g, "") }))}
-                keyboardType="numeric"
-                placeholder="Optional"
-                style={styles.input}
-              />
-              <Text style={styles.label}>Currency</Text>
-              <TextInput
-                accessibilityLabel="Salary currency"
-                value={draft.salary_currency}
-                onChangeText={(t) => setDraft((d) => ({ ...d, salary_currency: t }))}
-                placeholder="USD"
-                autoCapitalize="characters"
-                style={styles.input}
-              />
-
-              <Text style={styles.label}>Skills (comma-separated)</Text>
-              <TextInput
-                accessibilityLabel="Skills"
-                value={draft.skills}
-                onChangeText={(t) => setDraft((d) => ({ ...d, skills: t }))}
-                placeholder="python, sql"
-                style={styles.input}
-              />
-
-              <Text style={styles.label}>Company</Text>
-              <TextInput
-                accessibilityLabel="Company"
-                value={draft.company}
-                onChangeText={(t) => setDraft((d) => ({ ...d, company: t }))}
-                placeholder="Optional"
-                style={styles.input}
-              />
-
-              <Text style={styles.label}>Sort</Text>
-              <View style={styles.row}>
-                {SORTS.map((w) => (
-                  <Chip
-                    key={`sort-${w}`}
-                    label={w}
-                    selected={draft.sort === w}
-                    onPress={() => setDraft((d) => ({ ...d, sort: w }))}
-                  />
-                ))}
-              </View>
-            </ScrollView>
-
-            <View style={styles.actions}>
-              <Pressable
+          <View style={s.footer}>
+            <View style={s.footerReset}>
+              <Button label="Reset" variant="ghost" size="md" onPress={() => setDraft(EMPTY_FILTERS)} />
+            </View>
+            <View style={s.footerApply}>
+              <PressScale
                 accessibilityRole="button"
-                onPress={() => {
-                  setDraft(EMPTY_FILTERS);
-                  onApply(EMPTY_FILTERS);
-                  setOpen(false);
-                }}
-                style={styles.clearBtn}
-              >
-                <Text style={styles.clearText}>Clear</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
+                accessibilityLabel={count === null ? "Show roles" : `Show ${count >= COUNT_CAP ? "100 plus" : count} roles`}
                 onPress={() => {
                   onApply(draft);
                   setOpen(false);
                 }}
-                style={styles.applyBtn}
+                style={s.apply}
               >
-                <Text style={styles.applyText}>Apply</Text>
-              </Pressable>
+                <Text style={s.applyText}>Show </Text>
+                {count === null ? null : (
+                  <CountUp value={Math.min(count, COUNT_CAP)} duration={420} style={[s.applyText, s.num]} />
+                )}
+                <Text style={s.applyText}>
+                  {count !== null && count >= COUNT_CAP ? "+" : ""} {count === 1 ? "role" : "roles"}
+                </Text>
+              </PressScale>
             </View>
           </View>
         </View>
@@ -244,82 +172,46 @@ export function DiscoverFilters({ value, onApply }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  trigger: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: radii.button,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-  },
-  triggerText: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
-  sheet: {
-    maxHeight: "88%",
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingBottom: 24,
-  },
-  sheetTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.heading,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 16,
-    paddingBottom: 8,
-    color: colors.ink,
-  },
-  sheetBody: { paddingHorizontal: parseInt(space.screenX, 10), gap: 8, paddingBottom: 16 },
-  label: { marginTop: 8, fontSize: fontSizes.label, fontWeight: "600", color: colors.muted, textTransform: "uppercase" },
-  hint: { fontSize: fontSizes.small, lineHeight: 19, color: colors.muted, marginBottom: 4 },
-  input: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.button,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surface,
-    color: colors.ink,
-  },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    minHeight: 36,
-    paddingHorizontal: 10,
-    borderRadius: radii.tag,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-  },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontSize: fontSizes.small, color: colors.ink },
-  chipTextOn: { color: colors.surface },
-  actions: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: parseInt(space.screenX, 10),
-    paddingTop: 8,
-  },
-  clearBtn: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radii.button,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface,
-  },
-  clearText: { fontWeight: "600", color: colors.ink },
-  applyBtn: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radii.button,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.jade,
-  },
-  applyText: { fontWeight: "600", color: colors.surface },
-});
+function makeStyles(t: ThemeColors) {
+  return StyleSheet.create({
+    trigger: {
+      minHeight: 44,
+      paddingHorizontal: 14,
+      borderRadius: 22,
+      backgroundColor: t.surface,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      shadowColor: "#14171A",
+      shadowOpacity: 0.06,
+      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 2,
+    },
+    triggerText: { fontSize: 15, fontFamily: "Inter_600SemiBold", fontWeight: "600", color: t.ink },
+    badge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: t.jade, alignItems: "center", justifyContent: "center" },
+    badgeText: { fontSize: 12, fontWeight: "700", color: t.surface, fontVariant: ["tabular-nums"] },
+    backdrop: { flex: 1, backgroundColor: "rgba(20,23,26,0.4)" },
+    sheet: { maxHeight: "88%", backgroundColor: t.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+    grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: t.line, marginTop: 8 },
+    sheetTitle: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 22, fontWeight: "700", color: t.ink, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 },
+    body: { paddingHorizontal: 20, paddingBottom: 16, gap: 8 },
+    label: { marginTop: 14, fontSize: 13, fontFamily: "Inter_600SemiBold", fontWeight: "600", color: t.ink },
+    hint: { fontSize: 13, lineHeight: 18, color: t.muted },
+    input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: 14, fontSize: 16, color: t.ink },
+    pair: { flexDirection: "row", gap: 8 },
+    pairSmall: { width: 96 },
+    pairBig: { flex: 1 },
+    row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.divider, justifyContent: "center" },
+    chipOn: { backgroundColor: t.ink },
+    chipText: { fontSize: 14, fontFamily: "Inter_500Medium", color: t.ink },
+    chipTextOn: { color: t.paper },
+    footer: { flexDirection: "row", gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line },
+    footerReset: { width: 104 },
+    footerApply: { flex: 1 },
+    apply: { minHeight: 48, borderRadius: 24, backgroundColor: t.jade, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+    applyText: { fontSize: 16, fontFamily: "Inter_600SemiBold", fontWeight: "600", color: t.surface },
+    num: { fontVariant: ["tabular-nums"] },
+  });
+}

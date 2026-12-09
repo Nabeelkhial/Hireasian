@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { EnterUp } from "@/components/job/EnterUp";
 import { apiGet, apiPost } from "@/lib/api";
 import { hapticLight } from "@/lib/haptics";
@@ -178,7 +179,7 @@ export default function CareerScreen() {
           },
         ]);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Assistant unavailable";
+        const msg = userFacingApiError(e, "Assistant unavailable");
         setMessages((m) =>
           m.map((x) => (x.id === userId ? { ...x, error: msg } : x)),
         );
@@ -216,7 +217,7 @@ export default function CareerScreen() {
       ]);
     } catch (e) {
       setBanner({
-        message: e instanceof Error ? e.message : "Could not load recommendations",
+        message: userFacingApiError(e, "Could not load recommendations"),
         retry: () => void loadRecsRef.current(),
       });
     }

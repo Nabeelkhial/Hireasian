@@ -8,3 +8,8 @@ export function hapticLight() {
 export function hapticSuccess() {
   void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 }
+
+/** Chip toggles, segmented changes, slider detents. */
+export function hapticSelection() {
+  void Haptics.selectionAsync().catch(() => undefined);
+}

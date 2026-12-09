@@ -1,0 +1,65 @@
+[
+ {
+  "id": "01-tab-indicator",
+  "note": "Tab pill slides 250ms ease-in-out; screens do not slide",
+  "frame_step_ms": 64,
+  "strip": "01-tab-indicator.png",
+  "clip": "01-tab-indicator.mp4"
+ },
+ {
+  "id": "02-today-first-load",
+  "note": "First load: sections enter, counters count, week bars grow (stagger 30ms)",
+  "frame_step_ms": 185,
+  "strip": "02-today-first-load.png",
+  "clip": "02-today-first-load.mp4"
+ },
+ {
+  "id": "03-discover-swipe-commit",
+  "note": "Drag right: card follows finger and rotates, commits on distance or velocity, flies out 200ms",
+  "frame_step_ms": 128,
+  "strip": "03-discover-swipe-commit.png",
+  "clip": "03-discover-swipe-commit.mp4"
+ },
+ {
+  "id": "04-discover-undo",
+  "note": "Undo flies the passed card back from the side it left",
+  "frame_step_ms": 128,
+  "strip": "04-discover-undo.png",
+  "clip": "04-discover-undo.mp4"
+ },
+ {
+  "id": "05-save-expanding-button",
+  "note": "Save square expands to 'Saved', bookmark icon morphs to filled",
+  "frame_step_ms": 85,
+  "strip": "05-save-expanding-button.png",
+  "clip": "05-save-expanding-button.mp4"
+ },
+ {
+  "id": "06-paywall-plan-switch",
+  "note": "Plan card colours spring, selected card expands, price counts to new value",
+  "frame_step_ms": 99,
+  "strip": "06-paywall-plan-switch.png",
+  "clip": "06-paywall-plan-switch.mp4"
+ },
+ {
+  "id": "07-segmented-control",
+  "note": "Segmented indicator slides 250ms",
+  "frame_step_ms": 71,
+  "strip": "07-segmented-control.png",
+  "clip": "07-segmented-control.mp4"
+ },
+ {
+  "id": "08-saved-remove-undo-toast",
+  "note": "Row leaves, list closes the gap, Undo toast enters from bottom",
+  "frame_step_ms": 99,
+  "strip": "08-saved-remove-undo-toast.png",
+  "clip": "08-saved-remove-undo-toast.mp4"
+ },
+ {
+  "id": "09-button-press",
+  "note": "Press-in scale 0.97 in 120ms, release springs back",
+  "frame_step_ms": 64,
+  "strip": "09-button-press.png",
+  "clip": "09-button-press.mp4"
+ }
+]

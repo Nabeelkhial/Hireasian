@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
@@ -204,7 +205,7 @@ export default function ApplyScreen() {
         router.replace({ pathname: "/apply/ai-failed", params: { id: id || "" } });
         return;
       }
-      const message = e instanceof Error ? e.message : "Couldn’t save application";
+      const message = userFacingApiError(e, "Couldn’t save application");
       if (message.toLowerCase().includes("resume")) {
         router.push("/resume");
         return;

@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { Glance } from "@/components/ui/Glance";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { humanEnum, joinMeta, postedAge } from "@/lib/jobs/format";
@@ -172,7 +173,7 @@ export default function ApplicationDetailScreen() {
       hapticSuccess();
       await load();
     } catch (e) {
-      Alert.alert("Couldn’t update", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update", userFacingApiError(e, "Try again"));
     } finally {
       setConfirming(false);
     }

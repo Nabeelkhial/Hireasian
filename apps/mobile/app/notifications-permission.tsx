@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { Button } from "@/components/ui/Button";
 import { DataState } from "@/components/ui/DataState";
@@ -47,7 +48,7 @@ export default function NotificationsPermissionScreen() {
       setPrefs(normalizePrefs(res.data));
     } catch (e) {
       setPrefs(null);
-      setError(e instanceof Error ? e.message : "Could not load your preferences");
+      setError(userFacingApiError(e, "Could not load your preferences"));
     } finally {
       setLoading(false);
     }
@@ -71,7 +72,7 @@ export default function NotificationsPermissionScreen() {
       capture("notification_pref_updated", { key, enabled: next });
     } catch (e) {
       setPrefs(previous);
-      setSaveError(e instanceof Error ? e.message : "Couldn’t save that preference. Try again.");
+      setSaveError(userFacingApiError(e, "Couldn’t save that preference. Try again."));
     } finally {
       setSaving(null);
     }

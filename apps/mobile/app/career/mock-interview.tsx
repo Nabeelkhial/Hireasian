@@ -44,6 +44,7 @@ export default function MockInterviewScreen() {
   const [feedback, setFeedback] = useState<StarEvaluation | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<string | null>(null);
+  const [noQuestions, setNoQuestions] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const start = useCallback(async () => {
@@ -71,6 +72,13 @@ export default function MockInterviewScreen() {
         return;
       }
       const s = await createMockSession(jid);
+      if (!s.question_count) {
+        // Never show "Question 1 of 0": no questions is its own empty state.
+        setNoQuestions(true);
+        setStatus("empty");
+        return;
+      }
+      setNoQuestions(false);
       setSession(s);
       setFeedback(null);
       setAnswer("");
@@ -163,8 +171,12 @@ export default function MockInterviewScreen() {
       {status === "empty" ? (
         <DataState
           kind="empty"
-          title="Pick a role to practise"
-          body="Open a job first, or add skills so we can choose a practice role from your best matches."
+          title={noQuestions ? "No practice questions yet" : "Pick a role to practise"}
+          body={
+            noQuestions
+              ? "We couldn't build questions for this role. Try another job from your matches."
+              : "Open a job first, or add skills so we can choose a practice role from your best matches."
+          }
           actionLabel="Browse jobs"
           onAction={() => router.push("/(tabs)/discover")}
           secondaryLabel="Add skills to your resume"

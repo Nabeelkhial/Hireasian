@@ -13,4 +13,12 @@ describe("userFacingApiError", () => {
       "Invalid email or password",
     );
   });
+
+  it("hides 5xx and network text behind the screen's copy", () => {
+    expect(userFacingApiError({ status: 500, message: "Internal error" }, "Couldn't load jobs. Try again.")).toBe(
+      "Couldn't load jobs. Try again.",
+    );
+    expect(userFacingApiError(new TypeError("Failed to fetch"), "x")).toMatch(/offline/);
+    expect(userFacingApiError(new Error("boom"), "Couldn't save.")).toBe("Couldn't save.");
+  });
 });

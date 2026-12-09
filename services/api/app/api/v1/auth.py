@@ -299,6 +299,106 @@ def login(
     )
 
 
+class SupabaseIn(BaseModel):
+    access_token: str = Field(min_length=20, max_length=4096)
+
+
+def _supabase_user(access_token: str) -> dict[str, Any]:
+    """Ask Supabase Auth who this token belongs to — Supabase verifies signature + expiry.
+
+    ponytail: one network hop per OAuth sign-in instead of local JWKS verification;
+    move to JWKS if sign-in volume makes the hop matter.
+    """
+    import os
+
+    import httpx
+
+    url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key = os.getenv("SUPABASE_ANON_KEY") or ""
+    if not url or not key:
+        raise HTTPException(status_code=503, detail="Google and Apple sign-in are not configured")
+    try:
+        r = httpx.get(
+            f"{url}/auth/v1/user",
+            headers={"apikey": key, "Authorization": f"Bearer {access_token}"},
+            timeout=10,
+        )
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Sign-in provider unavailable") from None
+    if r.status_code != 200:
+        raise HTTPException(status_code=401, detail="Sign-in expired or invalid — try again")
+    return r.json()
+
+
+@router.post("/auth/supabase", response_model=AuthResponse)
+def supabase_sign_in(
+    body: SupabaseIn,
+    request: Request,
+    session: Session = Depends(get_session),
+) -> AuthResponse:
+    """Google / Apple sign-in: exchange a Supabase session for a HireAsian session."""
+    check_rate_limit(f"candidate_oauth:{client_ip(request)}", limit=30, window_seconds=900)
+    user = _supabase_user(body.access_token)
+    sub = f"supabase:{user.get('id')}"
+    email = (user.get("email") or "").lower().strip()
+    if not user.get("id") or not email:
+        raise HTTPException(status_code=400, detail="Your account didn't share an email address")
+    confirmed = bool(user.get("email_confirmed_at") or user.get("confirmed_at"))
+    meta = user.get("user_metadata") or {}
+    provider = (user.get("app_metadata") or {}).get("provider") or "oauth"
+
+    row = session.scalar(select(Candidate).where(Candidate.auth_sub == sub))
+    if row is None:
+        by_email = session.scalar(select(Candidate).where(Candidate.email == email))
+        if by_email is not None:
+            # Link only when the provider vouches for the address, or anyone could claim an account.
+            if not confirmed:
+                raise HTTPException(status_code=409, detail="Email already registered — log in with your password")
+            # Keep auth_sub: live password sessions carry it. The confirmed-email path finds this row again.
+            row = by_email
+            if row.email_verified_at is None:
+                row.email_verified_at = datetime.now(timezone.utc)
+        else:
+            name = str(meta.get("full_name") or meta.get("name") or "").split()
+            cid = uuid4()
+            row = Candidate(
+                id=cid,
+                auth_sub=sub,
+                email=email,
+                password_hash=None,
+                first=sanitize_plain_text(name[0] if name else "", field="first"),
+                last=sanitize_plain_text(" ".join(name[1:]), field="last"),
+                profile={"attribution": {"acquisition_source": provider}},
+                resume_facts=[],
+                plan="",
+                email_verified_at=datetime.now(timezone.utc) if confirmed else None,
+            )
+            session.add(row)
+            enqueue_outbox(
+                session,
+                event_type="candidate.registered",
+                aggregate_type="candidate",
+                aggregate_id=str(cid),
+                payload={"candidate_id": str(cid)},
+            )
+            session.flush()
+    if row.deleted_at is not None:
+        row.deleted_at = None
+        row.deletion_purge_at = None
+    access = mint_access_token(candidate_id=row.id, email=row.email, auth_sub=row.auth_sub)
+    refresh_raw, _ = issue_refresh_session(session, subject_type="candidate", subject_id=row.id)
+    session.commit()
+    session.refresh(row)
+    from app.auth import JWT_ACCESS_HOURS
+
+    return AuthResponse(
+        access_token=access,
+        refresh_token=refresh_raw,
+        expires_in=JWT_ACCESS_HOURS * 3600,
+        candidate=_to_out(row),
+    )
+
+
 class RefreshIn(BaseModel):
     refresh_token: str = Field(min_length=20, max_length=512)
 

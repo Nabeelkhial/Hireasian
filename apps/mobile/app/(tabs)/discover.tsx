@@ -1,3 +1,5 @@
+import { LiveDot } from "@/components/ui/LiveDot";
+import { userFacingApiError } from "@/lib/apiErrors";
 import { DiscoverSkeleton } from "@/components/discover/DiscoverSkeleton";
 import {
   DiscoverFilters,
@@ -75,7 +77,7 @@ export default function DiscoverScreen() {
         setStatus("offline");
         return;
       }
-      setError(e instanceof Error ? e.message : "Network error");
+      setError(userFacingApiError(e, "Couldn't load jobs. Try again."));
       setStatus("error");
     }
   }, [filters, gate.phase]);
@@ -114,7 +116,10 @@ export default function DiscoverScreen() {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: theme.ink }]}>Discover</Text>
+            <View style={styles.titleRow}>
+              <Text style={[styles.title, { color: theme.ink }]}>Discover</Text>
+              <LiveDot />
+            </View>
             <Text style={[styles.sub, { color: theme.muted }]}>
               Right to save, left to pass.
             </Text>
@@ -194,6 +199,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: parseInt(space.screenX, 10),
     marginBottom: 4,
   },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",

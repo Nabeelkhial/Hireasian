@@ -43,7 +43,7 @@ appId: ${APP_ID}
 - tapOn:
     id: job-prepare-application
 
-# Honesty: paywall when no plan — no fake checkout / no hardcoded US$9.99.
+# Paywall when no plan: list prices shown per month, no fake checkout.
 - extendedWaitUntil:
     visible:
       id: paywall-screen
@@ -54,17 +54,11 @@ appId: ${APP_ID}
     id: paywall-mode-label
 - assertVisible:
     id: paywall-primary-cta
-- assertNotVisible:
-    text: "US$9.99"
+- assertVisible:
+    id: paywall-plan-monthly
+- assertVisible:
+    id: paywall-total
 - assertNotVisible:
     text: "Activate Yearly (lab)"
-- scrollUntilVisible:
-    element:
-      id: paywall-unavailable-note
-    direction: DOWN
-    timeout: 8000
-    visibilityPercentage: 20
-- assertVisible:
-    id: paywall-unavailable-note
 - tapOn:
     id: paywall-browse-secondary

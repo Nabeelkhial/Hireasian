@@ -1,3 +1,5 @@
+import { LiveProvider } from "@/lib/live/LiveProvider";
+import { ToastHost } from "@/components/ui/Toast";
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -138,6 +140,8 @@ export default function RootLayout() {
         <Stack.Screen name="job/report" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="apply/ai-failed" options={{ headerShown: false, presentation: "modal" }} />
       </Stack>
+      <ToastHost />
+      <LiveProvider />
     </GestureHandlerRootView>
   );
 }

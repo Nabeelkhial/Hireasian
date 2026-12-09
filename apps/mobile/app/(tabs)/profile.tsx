@@ -1,8 +1,11 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { humanEnum } from "@/lib/jobs/format";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DataState } from "@/components/ui/DataState";
 import { apiGet, apiPatch } from "@/lib/api";
+import { Card, Meter } from "@/components/dashboard/Dashboard";
+import { Icon } from "@/components/ui/Icon";
 import { betaModeEnabled } from "@/lib/billing/honesty";
 import { companyInitials } from "@/lib/jobs/initials";
 import { useOnboardingStore } from "@/stores/onboarding";
@@ -49,6 +52,7 @@ export default function ProfileScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activationError, setActivationError] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState(false);
+  const [completion, setCompletion] = useState<number | null>(null);
   const [activationNext, setActivationNext] = useState<{
     id: string;
     label: string;
@@ -99,7 +103,9 @@ export default function ProfileScreen() {
             }>;
           };
         }>("/api/v1/marketplace/me/activation");
-        const next = (act.data?.steps || []).find((s) => s.required && !s.done) || null;
+        const steps = act.data?.steps || [];
+        setCompletion(steps.length ? Math.round((steps.filter((x) => x.done).length / steps.length) * 100) : null);
+        const next = steps.find((s) => s.required && !s.done) || null;
         setActivationNext(next);
       } catch {
         setActivationNext(null);
@@ -107,7 +113,7 @@ export default function ProfileScreen() {
       }
     } catch (e) {
       setMe(null);
-      setLoadError(e instanceof Error ? e.message : "Network error");
+      setLoadError(userFacingApiError(e, "Couldn't load your profile. Try again."));
     } finally {
       setLoading(false);
     }
@@ -129,7 +135,7 @@ export default function ProfileScreen() {
       await load();
     } catch (e) {
       setMe(previous);
-      Alert.alert("Couldn’t update privacy", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update privacy", userFacingApiError(e, "Try again"));
     } finally {
       setPrivacyBusy(false);
     }
@@ -177,14 +183,32 @@ export default function ProfileScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <EnterUp style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
-          <View style={styles.identityText}>
-            <Text style={styles.name}>{displayName}</Text>
-            <Text style={styles.meta}>{subtitle}</Text>
-          </View>
+        <EnterUp>
+          <Card style={styles.identityCard}>
+            <View style={styles.identity}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{initials}</Text>
+              </View>
+              <View style={styles.identityText}>
+                <Text style={styles.name}>{displayName}</Text>
+                <Text style={styles.meta} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+                <View style={styles.badges}>
+                  <View style={[styles.badge, plan ? styles.badgeOn : null]}>
+                    <Text style={[styles.badgeText, plan ? styles.badgeTextOn : null]}>{humanEnum(plan) ?? "Free"}</Text>
+                  </View>
+                  {discoverable ? (
+                    <View style={styles.badge}>
+                      <Icon name="eye" size={12} color={theme.muted} />
+                      <Text style={styles.badgeText}>Visible to employers</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            </View>
+            {completion != null ? <Meter label="Profile strength" value={completion} /> : null}
+          </Card>
         </EnterUp>
 
         {profileFailed ? (
@@ -431,7 +455,7 @@ function makeStyles(theme: ThemeColors) {
   },
   title: {
     fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: fontSizes.title,
+    fontSize: 28,
     fontWeight: "700",
     letterSpacing: -0.72,
     color: theme.ink,
@@ -450,10 +474,16 @@ function makeStyles(theme: ThemeColors) {
     gap: 16,
   },
   stateBleed: { marginHorizontal: -parseInt(space.screenX, 10), flexShrink: 0 },
-  identity: { flexDirection: "row", alignItems: "center", gap: 14, flexShrink: 0 },
+  identityCard: { gap: 16, flexShrink: 0 },
+  identity: { flexDirection: "row", alignItems: "center", gap: 14 },
+  badges: { flexDirection: "row", gap: 6, marginTop: 6, flexWrap: "wrap" },
+  badge: { flexDirection: "row", alignItems: "center", gap: 4, height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: theme.divider },
+  badgeOn: { backgroundColor: theme.ink },
+  badgeText: { fontSize: 12, fontWeight: "600", color: theme.muted },
+  badgeTextOn: { color: theme.surface },
   avatar: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     borderRadius: radii.tag,
     backgroundColor: theme["tint-green"],
     alignItems: "center",

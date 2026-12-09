@@ -1,10 +1,13 @@
-import { BrandLoader } from "@/components/brand/BrandLoader";
+import { useLive, useLiveStore } from "@/lib/live/useLive";
+import { OFFLINE_USER_MESSAGE, userFacingApiError } from "@/lib/apiErrors";
+import { TodaySkeleton } from "@/components/ui/Skeleton";
 import { EnterUp } from "@/components/job/EnterUp";
 import { CountUp } from "@/components/motion/CountUp";
 import { PressScale } from "@/components/motion/PressScale";
-import { Spotlight } from "@/components/motion/Spotlight";
 import { DataState } from "@/components/ui/DataState";
-import { MatchPill } from "@/components/ui/MatchPill";
+import { Card, DARK, Funnel, JADE_BRIGHT, Meter, ON_DARK, SectionHead, WeekBars } from "@/components/dashboard/Dashboard";
+import { Icon } from "@/components/ui/Icon";
+import { lastSevenDays } from "@/lib/today/week";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { apiGet } from "@/lib/api";
 import { fetchResumeIntelligence, userFacingRiError, type RiAnalysis } from "@/lib/resume/intelligence";
@@ -13,21 +16,11 @@ import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { space } from "@hireasian/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useCallback, useMemo, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fontSizes, radii } from "@/lib/theme/type";
+import { fontSizes } from "@/lib/theme/type";
 import { joinMeta, postedAge } from "@/lib/jobs/format";
-import { easeOutStrong } from "@/lib/motion/easing";
-import { SymbolView } from "expo-symbols";
 
 type RecJob = {
   id: string;
@@ -53,6 +46,11 @@ type RecApi = {
   potential_concerns?: string[];
 };
 
+type AppLite = { id: string; status: string; created_at?: string | null };
+
+const IN_PROGRESS = ["preparing", "queued", "submitting", "awaiting_approval", "approved", "ready"];
+const NEEDS_YOU = ["needs_candidate_review", "requires_human", "submitted_unconfirmed"];
+
 type MeLite = {
   first?: string;
   resume_ready?: boolean;
@@ -61,6 +59,21 @@ type MeLite = {
   applications_daily_cap?: number;
   plan?: string;
 };
+
+const monogram = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+
+function greeting(d = new Date()): string {
+  const h = d.getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+const todayLabel = (d = new Date()) =>
+  d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
 /**
  * Candidate “Today” — one composition (Linear Ask / home lesson):
@@ -71,12 +84,6 @@ export default function TodayScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
-  const [expanded, setExpanded] = useState<string | null>(null);
-  // Expanding cards: the row's frame springs open; detail text fades in/out.
-  const rowLayout = reduceMotion ? undefined : LinearTransition.duration(220).easing(easeOutStrong);
-  const detailIn = reduceMotion ? undefined : FadeIn.duration(180);
-  const detailOut = reduceMotion ? undefined : FadeOut.duration(120);
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
   const candidate = useSessionStore((s) => s.candidate);
@@ -87,8 +94,11 @@ export default function TodayScreen() {
   const [riError, setRiError] = useState<string | null>(null);
   const [recsError, setRecsError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [apps, setApps] = useState<AppLite[] | null>(null);
+  const [savedCount, setSavedCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const unread = useLiveStore((st) => st.unread);
   const load = useCallback(async () => {
     if (!accessToken) {
       setLoading(false);
@@ -104,11 +114,15 @@ export default function TodayScreen() {
     setRiError(null);
     setRecsError(false);
     try {
-      const [meBody, recRes, riRes] = await Promise.allSettled([
+      const [meBody, recRes, riRes, appsRes, savedRes] = await Promise.allSettled([
         apiGet<MeLite>("/api/v1/auth/me"),
-        apiGet<{ data: RecApi[] }>("/api/v1/recommendations?mode=best&limit=3"),
+        apiGet<{ data: RecApi[] }>("/api/v1/recommendations?mode=best&limit=5"),
         fetchResumeIntelligence(),
+        apiGet<{ data: AppLite[] }>("/api/v1/applications"),
+        apiGet<{ data: unknown[] }>("/api/v1/saved"),
       ]);
+      setApps(appsRes.status === "fulfilled" ? (appsRes.value.data ?? []) : null);
+      setSavedCount(savedRes.status === "fulfilled" ? (savedRes.value.data ?? []).length : null);
       if (meBody.status === "rejected") throw meBody.reason;
       setMe(meBody.value);
       if (recRes.status === "fulfilled") {
@@ -137,7 +151,7 @@ export default function TodayScreen() {
         setRiError(userFacingRiError(riRes.reason));
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t load Today");
+      setError(userFacingApiError(e, "Couldn't load Today. Try again."));
     } finally {
       setLoading(false);
     }
@@ -148,414 +162,328 @@ export default function TodayScreen() {
       void load();
     }, [load]),
   );
+  // Live: counts and the week chart move to new values in place (CountUp retargets).
+  useLive("application.status_changed", () => void load());
+  useLive("saved.changed", () => void load());
 
   const first = me?.first || candidate?.first || "there";
   const resumeReady = Boolean(me?.resume_ready ?? candidate?.resume_ready);
   const riScore = typeof ri?.resume_quality?.score === "number" ? ri.resume_quality.score : null;
+  const riDims = (ri?.resume_quality?.dimensions ?? []).filter((d) => typeof d.score === "number" && d.max > 0).slice(0, 4);
   const nextAction = deriveNextAction({
     signedIn: Boolean(accessToken),
     resumeReady,
     ri,
     topRec: recs[0] ? { id: recs[0].id, title: recs[0].title, company_name: recs[0].company_name, reason: recs[0].reason } : null,
   });
+  const week = lastSevenDays((apps ?? []).map((a) => a.created_at));
+  const applied = (apps ?? []).filter((a) => a.status === "applied").length;
+  const inProgress = (apps ?? []).filter((a) => IN_PROGRESS.includes(a.status)).length;
+  const needsYou = (apps ?? []).filter((a) => NEEDS_YOU.includes(a.status)).length;
+  const prepUsed = me?.applications_count_day ?? candidate?.applications_count_day ?? 0;
+  const prepCap = me?.applications_daily_cap ?? candidate?.applications_daily_cap ?? 0;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <Text style={styles.greeting} accessibilityRole="header">
-          Today, {first}
-        </Text>
-        <Pressable
+        <View style={styles.headerLeft}>
+          <PressScale
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+            onPress={() => router.push("/(tabs)/profile")}
+            style={styles.avatar}
+          >
+            <Text style={styles.avatarText}>{monogram(first)}</Text>
+          </PressScale>
+          <View>
+            <Text style={styles.dateEyebrow}>{todayLabel()}</Text>
+            <Text style={styles.greeting} accessibilityRole="header" numberOfLines={1}>
+              {greeting()}, {first}
+            </Text>
+          </View>
+        </View>
+        <PressScale
           accessibilityRole="button"
           accessibilityLabel="Notifications"
           onPress={() => router.push("/notifications")}
           style={styles.iconBtn}
         >
-          <SymbolView name={{ ios: "bell", android: "notifications" }} tintColor={colors.ink} size={22} />
-        </Pressable>
+          <Icon name="bell" color={colors.ink} />
+          {unread > 0 ? <View style={styles.bellBadge} /> : null}
+        </PressScale>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          // Pull to refresh keeps the content up; only a first load shows the skeleton.
+          <RefreshControl refreshing={loading && Boolean(me)} onRefresh={() => void load()} tintColor={colors.jade} />
+        }
       >
-        {loading ? (
-          <BrandLoader
-            variant="screen"
-            label="Personalizing Today…"
-            style={styles.centerPad}
-          />
-        ) : null}
+        {loading && !me ? <TodaySkeleton /> : null}
 
-        {error ? (
+        {/* Nothing loaded: one error state, no empty hero. */}
+        {error && !me ? (
           <DataState
-            kind="error"
-            title="Couldn’t load Today"
+            kind={error === OFFLINE_USER_MESSAGE ? "offline" : "error"}
+            title={error === OFFLINE_USER_MESSAGE ? "You're offline" : "Couldn't load Today"}
             body={error}
             actionLabel="Retry"
             onAction={() => void load()}
           />
         ) : null}
+        {/* Earlier data still on screen: keep it, say so. */}
+        {error && me ? (
+          <PressScale accessibilityRole="button" accessibilityLabel="Some data didn't load. Retry" onPress={() => void load()}>
+            <Text style={styles.partialBar}>
+              {error === OFFLINE_USER_MESSAGE ? "You're offline. Showing saved data." : "Some data didn't load"} · Retry
+            </Text>
+          </PressScale>
+        ) : null}
 
-        {!loading ? (
-          <EnterUp delayMs={40}>
-            <Spotlight radius={radii.card}>
-            <PressScale
-              accessibilityRole="button"
-              accessibilityLabel={nextAction.cta}
-              onPress={() => router.push(nextAction.href)}
-              style={styles.nextCard}
-            >
-              <View style={styles.nextRow}>
-                <View style={styles.nextCopy}>
-                  <Text style={styles.nextEyebrow}>Next</Text>
-                  <Text style={styles.nextTitle}>{nextAction.title}</Text>
-                  <Text style={styles.nextBody}>{nextAction.body}</Text>
-                  <Text style={styles.nextCta}>{nextAction.cta} →</Text>
+        {(!loading && !error) || me ? (
+          <>
+            {/* Hero: this week's activity. Dark, one per screen. */}
+            {accessToken ? (
+              <EnterUp>
+                <View style={styles.hero}>
+                  <View style={styles.heroTop}>
+                    <View>
+                      <Text style={styles.heroEyebrow}>This week</Text>
+                      <View style={styles.heroNumRow}>
+                        <CountUp value={week.total} style={styles.heroNum} />
+                        <Text style={styles.heroUnit}>{week.total === 1 ? "application" : "applications"}</Text>
+                      </View>
+                    </View>
+                    {prepCap > 0 ? (
+                      <View style={styles.capPill} accessibilityLabel={`${prepUsed} of ${prepCap} prepared today`}>
+                        <Icon name="zap" size={14} color={JADE_BRIGHT} />
+                        <Text style={styles.capText}>
+                          {prepUsed}/{prepCap} today
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <WeekBars values={week.counts} labels={week.labels} onDark />
+                  <View style={styles.heroStats}>
+                    {[
+                      { label: "Saved", value: savedCount ?? 0 },
+                      { label: "In progress", value: inProgress },
+                      { label: "Needs you", value: needsYou },
+                    ].map((st, i) => (
+                      <View key={st.label} style={[styles.heroStat, i > 0 && styles.heroStatDivider]}>
+                        <CountUp value={st.value} style={[styles.heroStatNum, st.label === "Needs you" && st.value > 0 && { color: JADE_BRIGHT }]} />
+                        <Text style={styles.heroStatLabel}>{st.label}</Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
-                {nextAction.score != null ? (
-                  <ScoreRing
-                    score={nextAction.score}
-                    size={72}
-                    strokeWidth={6}
-                    caption={nextAction.kind === "ri" ? "Quality" : "Resume"}
-                  />
-                ) : null}
-              </View>
-            </PressScale>
-            </Spotlight>
-          </EnterUp>
-        ) : null}
+              </EnterUp>
+            ) : null}
 
-        {accessToken && resumeReady ? (
-          <EnterUp delayMs={80}>
-            <PressScale
-              accessibilityRole="button"
-              onPress={() => router.push("/resume/intelligence")}
-              style={styles.riRow}
-            >
-              {riScore != null ? (
-                <ScoreRing
-                  score={riScore}
-                  size={72}
-                  strokeWidth={6}
-                  caption="Quality"
+            {/* Next best action */}
+            <EnterUp delayMs={60}>
+              <PressScale
+                accessibilityRole="button"
+                accessibilityLabel={`${nextAction.title}. ${nextAction.cta}`}
+                onPress={() => router.push(nextAction.href)}
+              >
+                <Card style={styles.nextCard}>
+                  <View style={styles.nextIcon}>
+                    <Icon name="sparkles" color={colors.jade} size={22} />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.nextEyebrow}>Next best step</Text>
+                    <Text style={styles.nextTitle} numberOfLines={2}>
+                      {nextAction.title}
+                    </Text>
+                    <Text style={styles.nextBody} numberOfLines={2}>
+                      {nextAction.body}
+                    </Text>
+                  </View>
+                  <Icon name="chevronRight" color={colors.muted} />
+                </Card>
+              </PressScale>
+            </EnterUp>
+
+            {/* Top matches: horizontal, the next card peeks so the scroll is obvious. */}
+            {accessToken && recsError ? (
+              <DataState kind="error" title="Couldn’t load your matches" body="Check your connection and try again." actionLabel="Retry" onAction={() => void load()} />
+            ) : null}
+            {recs.length > 0 ? (
+              <EnterUp delayMs={100}>
+                <SectionHead
+                  title="Top matches"
+                  right={
+                    <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/discover")} hitSlop={8}>
+                      <Text style={styles.seeAll}>See all</Text>
+                    </Pressable>
+                  }
                 />
-              ) : null}
-              <View style={{ flex: 1 }}>
-                <Text style={styles.riLabel}>Resume Intelligence</Text>
-                <Text style={styles.riMeta}>
-                  {riScore != null
-                    ? "Evidence-backed quality — not a hire chance"
-                    : riError
-                      ? "Couldn’t load insights — tap to open and retry"
-                      : "Open studio to review detected facts and suggestions"}
-                </Text>
-              </View>
-              <Text style={styles.chevron}>›</Text>
-            </PressScale>
-          </EnterUp>
-        ) : null}
-
-        {/* Hide the counter until there is something to count — "0 · free" is noise. */}
-        {accessToken && (me?.applications_count_day ?? candidate?.applications_count_day ?? 0) > 0 ? (
-          <EnterUp delayMs={100}>
-            <Text style={styles.sectionLabel}>Applications today</Text>
-            <Text style={styles.sectionMeta}>
-              <CountUp value={me?.applications_count_day ?? candidate?.applications_count_day ?? 0} />
-              {me?.applications_daily_cap || candidate?.applications_daily_cap
-                ? ` / ${me?.applications_daily_cap ?? candidate?.applications_daily_cap} prep cap`
-                : ""}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/(tabs)/applications")}
-            >
-              <Text style={styles.link}>Open tracker</Text>
-            </Pressable>
-          </EnterUp>
-        ) : null}
-
-        {accessToken && recsError && !loading ? (
-          <View style={styles.inlineError} accessibilityRole="alert">
-            <Text style={styles.inlineErrorText}>
-              We couldn’t load your matches right now.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Retry loading matches"
-              onPress={() => void load()}
-              style={styles.retryBtn}
-            >
-              <Text style={styles.retryText}>Retry</Text>
-            </Pressable>
-          </View>
-        ) : null}
-
-        {recs.length > 0 ? (
-          <EnterUp delayMs={120}>
-            <Text style={styles.sectionLabel}>Picked for you</Text>
-            <View style={styles.recList}>
-              {recs.map((r) => {
-                const open = expanded === r.id;
-                return (
-                  <Animated.View key={r.id} layout={rowLayout}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  snapToInterval={MATCH_W + 12}
+                  decelerationRate="fast"
+                  contentContainerStyle={styles.matchRow}
+                  style={styles.bleed}
+                >
+                  {recs.map((r) => (
                     <PressScale
+                      key={r.id}
                       accessibilityRole="button"
-                      accessibilityState={{ expanded: open }}
-                      accessibilityHint={open ? "Collapses the reasons" : "Shows why this job fits"}
-                      onPress={() => setExpanded(open ? null : r.id)}
-                      style={styles.recRow}
+                      accessibilityLabel={`${r.title} at ${r.company_name}${typeof r.match_score === "number" ? `, ${r.match_score} fit` : ""}`}
+                      onPress={() => router.push(`/job/${r.id}`)}
                     >
-                      <View style={styles.recTop}>
-                        <Text style={[styles.recTitle, { flex: 1 }]} numberOfLines={1}>
+                      <Card style={styles.matchCard}>
+                        <View style={styles.matchTop}>
+                          <View style={styles.logo}>
+                            <Text style={styles.logoText}>{monogram(r.company_name)}</Text>
+                          </View>
+                          {typeof r.match_score === "number" ? (
+                            <ScoreRing score={r.match_score} size={48} strokeWidth={4} caption="" />
+                          ) : null}
+                        </View>
+                        <Text style={styles.matchTitle} numberOfLines={2}>
                           {r.title}
                         </Text>
-                        {typeof r.match_score === "number" ? (
-                          <MatchPill score={r.match_score} />
-                        ) : null}
-                      </View>
-                      <Text style={styles.recCompany} numberOfLines={1}>
-                        {r.meta || r.company_name}
-                      </Text>
-                      {r.reason ? (
-                        <Text style={styles.recReason} numberOfLines={open ? undefined : 2}>
-                          {r.reason}
+                        <Text style={styles.matchMeta} numberOfLines={1}>
+                          {r.meta || r.company_name}
                         </Text>
-                      ) : null}
-                      {open ? (
-                        <Animated.View entering={detailIn} exiting={detailOut} style={styles.recMore}>
-                          {(r.positive_signals ?? []).map((t) => (
-                            <Text key={`+${t}`} style={styles.recPlus}>+ {t}</Text>
+                        <View style={styles.signals}>
+                          {(r.positive_signals ?? []).slice(0, 2).map((t) => (
+                            <View key={t} style={styles.signal}>
+                              <Icon name="check" size={12} color={colors.jade} strokeWidth={2.4} />
+                              <Text style={styles.signalText} numberOfLines={1}>
+                                {t}
+                              </Text>
+                            </View>
                           ))}
-                          {(r.potential_concerns ?? []).map((t) => (
-                            <Text key={`-${t}`} style={styles.recMinus}>– {t}</Text>
-                          ))}
-                          <Pressable
-                            accessibilityRole="button"
-                            onPress={() => router.push(`/job/${r.id}`)}
-                            hitSlop={8}
-                          >
-                            <Text style={styles.link}>Open job →</Text>
-                          </Pressable>
-                        </Animated.View>
-                      ) : null}
+                        </View>
+                      </Card>
                     </PressScale>
-                  </Animated.View>
-                );
-              })}
-            </View>
-          </EnterUp>
-        ) : null}
+                  ))}
+                </ScrollView>
+              </EnterUp>
+            ) : null}
 
-        {!accessToken && !loading ? (
-          <Text style={styles.emptyHint}>
-            Sign in to see personalized matches and resume insights.
-          </Text>
+            {/* Pipeline */}
+            {apps && apps.length > 0 ? (
+              <EnterUp delayMs={140}>
+                <Card>
+                  <SectionHead
+                    title="Pipeline"
+                    right={
+                      <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/applications")} hitSlop={8}>
+                        <Text style={styles.seeAll}>Tracker</Text>
+                      </Pressable>
+                    }
+                  />
+                  <Funnel
+                    stages={[
+                      { label: "Saved", value: savedCount ?? 0 },
+                      { label: "In progress", value: inProgress },
+                      { label: "Needs you", value: needsYou },
+                      { label: "Applied", value: applied, hint: "Only counted after you confirm" },
+                    ]}
+                  />
+                </Card>
+              </EnterUp>
+            ) : null}
+
+            {/* Resume strength */}
+            {accessToken && resumeReady && riScore != null ? (
+              <EnterUp delayMs={180}>
+                <PressScale accessibilityRole="button" onPress={() => router.push("/resume/intelligence")}>
+                  <Card>
+                    <SectionHead title="Resume strength" right={<Icon name="chevronRight" color={colors.muted} />} />
+                    <View style={styles.resumeRow}>
+                      <ScoreRing score={riScore} size={92} strokeWidth={8} caption="Quality" />
+                      <View style={styles.meters}>
+                        {riDims.map((d) => (
+                          <Meter key={d.key} label={titleCase(d.key)} value={((d.score ?? 0) / d.max) * 100} />
+                        ))}
+                      </View>
+                    </View>
+                  </Card>
+                </PressScale>
+              </EnterUp>
+            ) : null}
+
+            {!accessToken ? (
+              <Text style={styles.emptyHint}>Sign in to see personalized matches and resume insights.</Text>
+            ) : null}
+          </>
         ) : null}
       </ScrollView>
     </View>
   );
 }
 
+const MATCH_W = 236;
+const titleCase = (k: string) => k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ");
+
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  nextRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  nextCopy: { flex: 1, gap: 4 },
-  inlineError: {
-    gap: 8,
-    padding: 12,
-    borderRadius: radii.button,
-    backgroundColor: colors["tint-amber"],
-    alignItems: "flex-start",
-  },
-  inlineErrorText: { fontSize: fontSizes.small, lineHeight: 19, color: colors["on-tint-amber"] },
-  retryBtn: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: radii.button,
-    backgroundColor: colors.ink,
-    justifyContent: "center",
-  },
-  retryText: { color: colors.surface, fontWeight: "600" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: parseInt(space.screenX, 10),
-    minHeight: 44,
-    marginBottom: 8,
-  },
-  brand: {
-    fontFamily: "SpaceGrotesk_700Bold",
-    fontSize: fontSizes.heading,
-    fontWeight: "700",
-    color: colors.ink,
-    letterSpacing: -0.4,
-  },
-  iconBtn: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconBtnText: { fontSize: fontSizes.heading, color: colors.muted },
-  body: {
-    paddingHorizontal: parseInt(space.screenX, 10),
-    gap: 20,
-  },
-  greeting: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.headline,
-    fontWeight: "600",
-    color: colors.ink,
-    letterSpacing: -0.4,
-  },
-  lead: {
-    marginTop: 8,
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.body,
-    lineHeight: 22,
-    color: colors.muted,
-    maxWidth: 340,
-  },
-  centerPad: { minHeight: 280, flex: 0, paddingVertical: 12 },
-  errorBox: {
-    padding: 16,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: 8,
-  },
-  errorText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.body,
-    color: colors.ink,
-  },
-  retry: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: fontSizes.body,
-    color: colors.jade,
-    fontWeight: "600",
-  },
-  nextCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 20,
-    gap: 8,
-  },
-  nextEyebrow: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: fontSizes.label,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: colors.jade,
-    fontWeight: "600",
-  },
-  nextTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.heading,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  nextBody: {
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.body,
-    lineHeight: 20,
-    color: colors.muted,
-  },
-  nextCta: {
-    marginTop: 4,
-    fontFamily: "Inter_600SemiBold",
-    fontSize: fontSizes.body,
-    fontWeight: "600",
-    color: colors.jade,
-  },
-  riRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-    gap: 12,
-  },
-  riLabel: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.lead,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  riMeta: {
-    marginTop: 4,
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.small,
-    lineHeight: 18,
-    color: colors.muted,
-  },
-  chevron: { fontSize: fontSizes.headline, color: colors.muted, lineHeight: 36 },
-  sectionLabel: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.lead,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  sectionMeta: {
-    marginTop: 4,
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.small,
-    color: colors.muted,
-    lineHeight: 18,
-  },
-  link: {
-    marginTop: 8,
-    fontFamily: "Inter_600SemiBold",
-    fontSize: fontSizes.body,
-    fontWeight: "600",
-    color: colors.jade,
-  },
-  recList: { marginTop: 12, gap: 10 },
-  recRow: {
-    padding: 14,
-    borderRadius: radii.input,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    gap: 4,
-  },
-  recTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  recTitle: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: fontSizes.body,
-    fontWeight: "600",
-    color: colors.ink,
-  },
-  recCompany: {
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.small,
-    color: colors.muted,
-  },
-  recMore: { marginTop: 6, gap: 4 },
-  recPlus: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, lineHeight: 18, color: colors.jade },
-  recMinus: { fontFamily: "Inter_400Regular", fontSize: fontSizes.small, lineHeight: 18, color: colors.muted },
-  recReason: {
-    marginTop: 4,
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.small,
-    lineHeight: 18,
-    color: colors.ink,
-  },
-  emptyHint: {
-    fontFamily: "Inter_400Regular",
-    fontSize: fontSizes.body,
-    color: colors.muted,
-    lineHeight: 20,
-  },
-});
+    screen: { flex: 1, backgroundColor: colors.paper },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: parseInt(space.screenX, 10),
+      minHeight: 52,
+      marginBottom: 12,
+    },
+    headerLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+    avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors["tint-green"], alignItems: "center", justifyContent: "center" },
+    avatarText: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 15, fontWeight: "600", color: colors["on-tint-green"] },
+    dateEyebrow: { fontSize: 12, fontWeight: "600", color: colors.muted },
+    greeting: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 22, fontWeight: "600", color: colors.ink },
+    bellBadge: { position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.jade },
+    iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+    body: { paddingHorizontal: parseInt(space.screenX, 10), gap: 22 },
+    partialBar: {
+      backgroundColor: colors.ink,
+      color: colors.paper,
+      borderRadius: 12,
+      overflow: "hidden",
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+    },
+    hero: { backgroundColor: DARK, borderRadius: 28, padding: 20, gap: 18 },
+    heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+    heroEyebrow: { fontSize: 13, fontWeight: "600", color: "rgba(255,255,255,0.6)" },
+    heroNumRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 2 },
+    heroNum: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 44, lineHeight: 50, fontWeight: "700", color: ON_DARK, fontVariant: ["tabular-nums"] },
+    heroUnit: { fontSize: 15, fontWeight: "500", color: "rgba(255,255,255,0.7)" },
+    capPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: "rgba(63,191,147,0.14)" },
+    capText: { fontSize: 12, fontWeight: "700", color: JADE_BRIGHT, fontVariant: ["tabular-nums"] },
+    heroStats: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)", paddingTop: 14 },
+    heroStat: { flex: 1, alignItems: "center", gap: 2 },
+    heroStatDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: "rgba(255,255,255,0.14)" },
+    heroStatNum: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 22, fontWeight: "700", color: ON_DARK, fontVariant: ["tabular-nums"] },
+    heroStatLabel: { fontSize: 12, color: "rgba(255,255,255,0.6)" },
+    nextCard: { flexDirection: "row", alignItems: "center", gap: 14 },
+    nextIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors["tint-green"], alignItems: "center", justifyContent: "center" },
+    nextEyebrow: { fontSize: 12, fontWeight: "700", color: colors.jade, textTransform: "uppercase", letterSpacing: 0.6 },
+    nextTitle: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 16, lineHeight: 21, fontWeight: "600", color: colors.ink },
+    nextBody: { fontSize: 13, lineHeight: 18, color: colors.muted },
+    seeAll: { fontSize: 14, fontWeight: "600", color: colors.jade },
+    bleed: { marginHorizontal: -parseInt(space.screenX, 10) },
+    matchRow: { paddingHorizontal: parseInt(space.screenX, 10), gap: 12, paddingBottom: 8 },
+    matchCard: { width: MATCH_W, gap: 8 },
+    matchTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
+    logo: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
+    logoText: { color: colors.surface, fontSize: 14, fontWeight: "700" },
+    matchTitle: { fontFamily: "SpaceGrotesk_600SemiBold", fontSize: 16, lineHeight: 21, fontWeight: "600", color: colors.ink, minHeight: 42 },
+    matchMeta: { fontSize: 13, color: colors.muted },
+    signals: { gap: 6, marginTop: 4 },
+    signal: { flexDirection: "row", alignItems: "center", gap: 6 },
+    signalText: { fontSize: 12, color: colors.ink, flex: 1 },
+    resumeRow: { flexDirection: "row", alignItems: "center", gap: 18 },
+    meters: { flex: 1, gap: 10 },
+    emptyHint: { fontSize: fontSizes.body, color: colors.muted, lineHeight: 20 },
+  });

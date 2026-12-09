@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { Button } from "@/components/ui/Button";
 import { apiPost } from "@/lib/api";
 import { RESUME_TEMPLATES, type ResumeTemplateId } from "@/lib/resume/templates";
@@ -131,7 +132,7 @@ export default function ResumeBuilderScreen() {
       }
       router.replace("/paywall");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t save resume");
+      setError(userFacingApiError(e, "Couldn’t save resume"));
     } finally {
       setBusy(false);
     }

@@ -10,6 +10,8 @@ type Props = Omit<PressableProps, "style"> & {
   style?: StyleProp<ViewStyle>;
   /** Pressed scale; default 0.97 (emil-design-eng) */
   pressedScale?: number;
+  /** Style for the touch target itself (e.g. flex: 1 in a row). `style` styles the scaled view. */
+  pressableStyle?: StyleProp<ViewStyle>;
 };
 
 /**
@@ -20,6 +22,7 @@ export function PressScale({
   children,
   style,
   pressedScale = 0.97,
+  pressableStyle,
   onPressIn,
   onPressOut,
   ...rest
@@ -31,6 +34,7 @@ export function PressScale({
     <Pressable
       hitSlop={8}
       pressRetentionOffset={16}
+      style={pressableStyle}
       {...rest}
       onPressIn={(e) => {
         setPressed(true);

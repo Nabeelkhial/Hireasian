@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
 import { shareExportPayload } from "@/lib/settings/exportShare";
@@ -77,7 +78,7 @@ export default function SettingsScreen() {
       await refreshMe();
     } catch (e) {
       setVisible(previous);
-      Alert.alert("Couldn’t update privacy", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update privacy", userFacingApiError(e, "Try again"));
     }
   };
 
@@ -92,7 +93,7 @@ export default function SettingsScreen() {
       await refreshMe();
     } catch (e) {
       setShareResume(previous);
-      Alert.alert("Couldn’t update privacy", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t update privacy", userFacingApiError(e, "Try again"));
     }
   };
 
@@ -152,7 +153,7 @@ export default function SettingsScreen() {
       await clearSession();
       router.replace("/session-expired");
     } catch (e) {
-      Alert.alert("Couldn’t delete", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t delete", userFacingApiError(e, "Try again"));
     } finally {
       setBusy(false);
     }

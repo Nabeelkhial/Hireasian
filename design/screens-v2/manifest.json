@@ -1,0 +1,1005 @@
+{
+ "doc": "https://claude.ai/artifact/StGKdTnbzty7qr1fkXW58u",
+ "viewport": {
+  "width": 390,
+  "height": 844,
+  "device_scale": 2
+ },
+ "status_legend": {
+  "target": "Build exactly as shown.",
+  "baseline: restyle to its prompt": "Current look; restyle to the premium system using the named prompt in the doc.",
+  "state: implement per States section": "Correct behaviour; match the States table copy and layout.",
+  "fix: see note": "Screenshot shows a defect; the note says what to build instead."
+ },
+ "screens": [
+  {
+   "id": "01-welcome",
+   "image": "screens/01-welcome.png",
+   "full_page": null,
+   "route": "/welcome",
+   "file": "apps/mobile/app/welcome.tsx",
+   "prompt": "S2",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "02-sign-in",
+   "image": "screens/02-sign-in.png",
+   "full_page": null,
+   "route": "/sign-in",
+   "file": "apps/mobile/app/sign-in.tsx",
+   "prompt": "S3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "03-forgot-password",
+   "image": "screens/03-forgot-password.png",
+   "full_page": null,
+   "route": "/forgot-password",
+   "file": "apps/mobile/app/forgot-password.tsx",
+   "prompt": "S3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "04-reset-password",
+   "image": "screens/04-reset-password.png",
+   "full_page": null,
+   "route": "/reset-password",
+   "file": "apps/mobile/app/reset-password.tsx",
+   "prompt": "S3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "05-onboarding-step-1",
+   "image": "screens/05-onboarding-step-1.png",
+   "full_page": "screens/05-onboarding-step-1--full.png",
+   "route": "/onboarding/1",
+   "file": "apps/mobile/app/onboarding/[step].tsx",
+   "prompt": "S4",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "06-onboarding-step-2",
+   "image": "screens/06-onboarding-step-2.png",
+   "full_page": null,
+   "route": "/onboarding/2",
+   "file": "apps/mobile/app/onboarding/[step].tsx",
+   "prompt": "S4 + S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "07-onboarding-step-3",
+   "image": "screens/07-onboarding-step-3.png",
+   "full_page": "screens/07-onboarding-step-3--full.png",
+   "route": "/onboarding/3",
+   "file": "apps/mobile/app/onboarding/[step].tsx",
+   "prompt": "S4 + S5",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "08-onboarding-step-4",
+   "image": "screens/08-onboarding-step-4.png",
+   "full_page": null,
+   "route": "/onboarding/4",
+   "file": "apps/mobile/app/onboarding/[step].tsx",
+   "prompt": "S4 + S7",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "09-session-expired",
+   "image": "screens/09-session-expired.png",
+   "full_page": null,
+   "route": "/session-expired",
+   "file": "apps/mobile/app/session-expired.tsx",
+   "prompt": "States: session expired",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "10-employer-web",
+   "image": "screens/10-employer-web.png",
+   "full_page": null,
+   "route": "/employer-web",
+   "file": "apps/mobile/app/employer-web.tsx",
+   "prompt": "R1",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed out"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "11-today",
+   "image": "screens/11-today.png",
+   "full_page": "screens/11-today--full.png",
+   "route": "/ (Today tab)",
+   "file": "apps/mobile/app/(tabs)/index.tsx",
+   "prompt": "T1",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "12-discover",
+   "image": "screens/12-discover.png",
+   "full_page": null,
+   "route": "/discover",
+   "file": "apps/mobile/app/(tabs)/discover.tsx",
+   "prompt": "T2",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "13-applied",
+   "image": "screens/13-applied.png",
+   "full_page": "screens/13-applied--full.png",
+   "route": "/applications",
+   "file": "apps/mobile/app/(tabs)/applications.tsx",
+   "prompt": "T4",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Tab switch shows a blank screen for ~300ms before the loader appears (see motion/01). Show the skeleton immediately."
+  },
+  {
+   "id": "14-saved",
+   "image": "screens/14-saved.png",
+   "full_page": null,
+   "route": "/saved",
+   "file": "apps/mobile/app/(tabs)/saved.tsx",
+   "prompt": "T5",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "15-profile",
+   "image": "screens/15-profile.png",
+   "full_page": "screens/15-profile--full.png",
+   "route": "/profile",
+   "file": "apps/mobile/app/(tabs)/profile.tsx",
+   "prompt": "T6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "17-job-detail",
+   "image": "screens/17-job-detail.png",
+   "full_page": "screens/17-job-detail--full.png",
+   "route": "/job/j1",
+   "file": "apps/mobile/app/job/[id].tsx",
+   "prompt": "J1",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "18-job-closed",
+   "image": "screens/18-job-closed.png",
+   "full_page": null,
+   "route": "/job/closed",
+   "file": "apps/mobile/app/job/closed.tsx",
+   "prompt": "J1 (closed)",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "19-job-report",
+   "image": "screens/19-job-report.png",
+   "full_page": "screens/19-job-report--full.png",
+   "route": "/job/report?id=j1",
+   "file": "apps/mobile/app/job/report.tsx",
+   "prompt": "J1 (report)",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "20-resume-analysis",
+   "image": "screens/20-resume-analysis.png",
+   "full_page": "screens/20-resume-analysis--full.png",
+   "route": "/job/resume-analysis/j1",
+   "file": "apps/mobile/app/job/resume-analysis/[id].tsx",
+   "prompt": "J2",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "21-resume-tailor",
+   "image": "screens/21-resume-tailor.png",
+   "full_page": null,
+   "route": "/job/resume-tailor/j1",
+   "file": "apps/mobile/app/job/resume-tailor/[id].tsx",
+   "prompt": "J3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "22-apply",
+   "image": "screens/22-apply.png",
+   "full_page": "screens/22-apply--full.png",
+   "route": "/apply/j1",
+   "file": "apps/mobile/app/apply/[id].tsx",
+   "prompt": "J4",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "23-apply-preview",
+   "image": "screens/23-apply-preview.png",
+   "full_page": "screens/23-apply-preview--full.png",
+   "route": "/apply/preview/a1",
+   "file": "apps/mobile/app/apply/preview/[id].tsx",
+   "prompt": "J4 step 4",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "24-apply-assisted",
+   "image": "screens/24-apply-assisted.png",
+   "full_page": null,
+   "route": "/apply/assisted/j1",
+   "file": "apps/mobile/app/apply/assisted/[id].tsx",
+   "prompt": "J4 assisted submit",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Embedded employer page (WebView) cannot render in a web preview; on device it shows the employer form."
+  },
+  {
+   "id": "25-apply-ai-failed",
+   "image": "screens/25-apply-ai-failed.png",
+   "full_page": null,
+   "route": "/apply/ai-failed",
+   "file": "apps/mobile/app/apply/ai-failed.tsx",
+   "prompt": "J4 errors",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "26-application-detail",
+   "image": "screens/26-application-detail.png",
+   "full_page": "screens/26-application-detail--full.png",
+   "route": "/application/a1",
+   "file": "apps/mobile/app/application/[id].tsx",
+   "prompt": "T4 row detail",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "27-autonomous-apply",
+   "image": "screens/27-autonomous-apply.png",
+   "full_page": "screens/27-autonomous-apply--full.png",
+   "route": "/autonomous-apply",
+   "file": "apps/mobile/app/autonomous-apply/index.tsx",
+   "prompt": "O3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "28-autonomous-consent",
+   "image": "screens/28-autonomous-consent.png",
+   "full_page": "screens/28-autonomous-consent--full.png",
+   "route": "/autonomous-apply/consent",
+   "file": "apps/mobile/app/autonomous-apply/consent.tsx",
+   "prompt": "O3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "29-autonomous-campaigns",
+   "image": "screens/29-autonomous-campaigns.png",
+   "full_page": null,
+   "route": "/autonomous-apply/campaigns",
+   "file": "apps/mobile/app/autonomous-apply/campaigns.tsx",
+   "prompt": "O3",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "30-autonomous-queue",
+   "image": "screens/30-autonomous-queue.png",
+   "full_page": "screens/30-autonomous-queue--full.png",
+   "route": "/autonomous-apply/queue",
+   "file": "apps/mobile/app/autonomous-apply/queue.tsx",
+   "prompt": "O3 + live patterns",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "31-career-potential",
+   "image": "screens/31-career-potential.png",
+   "full_page": "screens/31-career-potential--full.png",
+   "route": "/career-potential",
+   "file": "apps/mobile/app/career-potential/index.tsx",
+   "prompt": "J6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "32-career-history",
+   "image": "screens/32-career-history.png",
+   "full_page": null,
+   "route": "/career-potential/history",
+   "file": "apps/mobile/app/career-potential/history.tsx",
+   "prompt": "J6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "33-mock-interview",
+   "image": "screens/33-mock-interview.png",
+   "full_page": null,
+   "route": "/career/mock-interview",
+   "file": "apps/mobile/app/career/mock-interview.tsx",
+   "prompt": "J5",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Shows 'Question 1 of 0' when no questions load: fix the counter and add an empty state."
+  },
+  {
+   "id": "34-notifications",
+   "image": "screens/34-notifications.png",
+   "full_page": null,
+   "route": "/notifications",
+   "file": "apps/mobile/app/notifications.tsx",
+   "prompt": "O7",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "35-notifications-permission",
+   "image": "screens/35-notifications-permission.png",
+   "full_page": null,
+   "route": "/notifications-permission",
+   "file": "apps/mobile/app/notifications-permission.tsx",
+   "prompt": "O2",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "36-paywall",
+   "image": "screens/36-paywall.png",
+   "full_page": "screens/36-paywall--full.png",
+   "route": "/paywall",
+   "file": "apps/mobile/app/paywall.tsx",
+   "prompt": "P1",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "37-purchased",
+   "image": "screens/37-purchased.png",
+   "full_page": null,
+   "route": "/purchased?plan=quarterly",
+   "file": "apps/mobile/app/purchased.tsx",
+   "prompt": "P2",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "38-payment-failed",
+   "image": "screens/38-payment-failed.png",
+   "full_page": null,
+   "route": "/payment-failed",
+   "file": "apps/mobile/app/payment-failed.tsx",
+   "prompt": "P1 errors",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "39-resume",
+   "image": "screens/39-resume.png",
+   "full_page": null,
+   "route": "/resume",
+   "file": "apps/mobile/app/resume/index.tsx",
+   "prompt": "S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "40-resume-builder",
+   "image": "screens/40-resume-builder.png",
+   "full_page": null,
+   "route": "/resume/builder",
+   "file": "apps/mobile/app/resume/builder.tsx",
+   "prompt": "S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "41-resume-intelligence",
+   "image": "screens/41-resume-intelligence.png",
+   "full_page": "screens/41-resume-intelligence--full.png",
+   "route": "/resume/intelligence",
+   "file": "apps/mobile/app/resume/intelligence.tsx",
+   "prompt": "J2 / T1 resume strength",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "42-resume-preview",
+   "image": "screens/42-resume-preview.png",
+   "full_page": null,
+   "route": "/resume/preview",
+   "file": "apps/mobile/app/resume/preview.tsx",
+   "prompt": "S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Resume preview uses WebView; blank in the web preview, renders on device."
+  },
+  {
+   "id": "43-resume-review",
+   "image": "screens/43-resume-review.png",
+   "full_page": null,
+   "route": "/resume/review",
+   "file": "apps/mobile/app/resume/review.tsx",
+   "prompt": "S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "44-resume-templates",
+   "image": "screens/44-resume-templates.png",
+   "full_page": "screens/44-resume-templates--full.png",
+   "route": "/resume/templates",
+   "file": "apps/mobile/app/resume/templates.tsx",
+   "prompt": "S6",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "45-settings",
+   "image": "screens/45-settings.png",
+   "full_page": "screens/45-settings--full.png",
+   "route": "/settings",
+   "file": "apps/mobile/app/settings.tsx",
+   "prompt": "O1",
+   "state": {
+    "data": "normal",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "baseline: restyle to its prompt",
+   "note": null
+  },
+  {
+   "id": "50-today-empty",
+   "image": "screens/50-today-empty.png",
+   "full_page": null,
+   "route": "/ (Today tab)",
+   "file": "apps/mobile/app/(tabs)/index.tsx",
+   "prompt": "T1",
+   "state": {
+    "data": "empty",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "51-discover-empty",
+   "image": "screens/51-discover-empty.png",
+   "full_page": null,
+   "route": "/discover",
+   "file": "apps/mobile/app/(tabs)/discover.tsx",
+   "prompt": "T2",
+   "state": {
+    "data": "empty",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "52-applied-empty",
+   "image": "screens/52-applied-empty.png",
+   "full_page": null,
+   "route": "/applications",
+   "file": "apps/mobile/app/(tabs)/applications.tsx",
+   "prompt": "T4",
+   "state": {
+    "data": "empty",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "53-saved-empty",
+   "image": "screens/53-saved-empty.png",
+   "full_page": null,
+   "route": "/saved",
+   "file": "apps/mobile/app/(tabs)/saved.tsx",
+   "prompt": "T5",
+   "state": {
+    "data": "empty",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "54-notifications-empty",
+   "image": "screens/54-notifications-empty.png",
+   "full_page": null,
+   "route": "/notifications",
+   "file": "apps/mobile/app/notifications.tsx",
+   "prompt": "O7",
+   "state": {
+    "data": "empty",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "state: implement per States section",
+   "note": null
+  },
+  {
+   "id": "60-today-error",
+   "image": "screens/60-today-error.png",
+   "full_page": null,
+   "route": "/ (Today tab)",
+   "file": "apps/mobile/app/(tabs)/index.tsx",
+   "prompt": "T1",
+   "state": {
+    "data": "error",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Today keeps the hero at 0 when everything failed. Target: hide the hero and show one error state."
+  },
+  {
+   "id": "61-discover-error",
+   "image": "screens/61-discover-error.png",
+   "full_page": null,
+   "route": "/discover",
+   "file": "apps/mobile/app/(tabs)/discover.tsx",
+   "prompt": "T2",
+   "state": {
+    "data": "error",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Shows the raw server message 'Internal error'. Target copy: 'Couldn't load jobs. Try again.'"
+  },
+  {
+   "id": "62-applied-error",
+   "image": "screens/62-applied-error.png",
+   "full_page": null,
+   "route": "/applications",
+   "file": "apps/mobile/app/(tabs)/applications.tsx",
+   "prompt": "T4",
+   "state": {
+    "data": "error",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Raw 'Internal error' copy. Target: 'Couldn't load applications. Try again.'"
+  },
+  {
+   "id": "63-saved-error",
+   "image": "screens/63-saved-error.png",
+   "full_page": null,
+   "route": "/saved",
+   "file": "apps/mobile/app/(tabs)/saved.tsx",
+   "prompt": "T5",
+   "state": {
+    "data": "error",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Raw 'Internal error' copy. Target: 'Couldn't load saved jobs. Try again.'"
+  },
+  {
+   "id": "64-job-detail-error",
+   "image": "screens/64-job-detail-error.png",
+   "full_page": null,
+   "route": "/job/j1",
+   "file": "apps/mobile/app/job/[id].tsx",
+   "prompt": "J1",
+   "state": {
+    "data": "error",
+    "network": "ok",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Raw 'Internal error' copy. Target: 'Couldn't load this job. Try again.'"
+  },
+  {
+   "id": "70-today-offline",
+   "image": "screens/70-today-offline.png",
+   "full_page": null,
+   "route": "/ (Today tab)",
+   "file": "apps/mobile/app/(tabs)/index.tsx",
+   "prompt": "T1",
+   "state": {
+    "data": "normal",
+    "network": "offline",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Offline shows a generic error above an empty hero. Target: offline banner + cached data."
+  },
+  {
+   "id": "71-discover-offline",
+   "image": "screens/71-discover-offline.png",
+   "full_page": null,
+   "route": "/discover",
+   "file": "apps/mobile/app/(tabs)/discover.tsx",
+   "prompt": "T2",
+   "state": {
+    "data": "normal",
+    "network": "offline",
+    "auth": "signed in"
+   },
+   "status": "target",
+   "note": null
+  },
+  {
+   "id": "72-applied-offline",
+   "image": "screens/72-applied-offline.png",
+   "full_page": null,
+   "route": "/applications",
+   "file": "apps/mobile/app/(tabs)/applications.tsx",
+   "prompt": "T4",
+   "state": {
+    "data": "normal",
+    "network": "offline",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Offline shows 'Failed to fetch'. Target: offline banner + cached list, actions disabled with a reason."
+  },
+  {
+   "id": "80-today-loading",
+   "image": "screens/80-today-loading.png",
+   "full_page": null,
+   "route": "/ (Today tab)",
+   "file": "apps/mobile/app/(tabs)/index.tsx",
+   "prompt": "T1",
+   "state": {
+    "data": "normal",
+    "network": "hang",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Uses BrandLoader. Target (C6): a structural skeleton of the Today screen."
+  },
+  {
+   "id": "81-discover-loading",
+   "image": "screens/81-discover-loading.png",
+   "full_page": null,
+   "route": "/discover",
+   "file": "apps/mobile/app/(tabs)/discover.tsx",
+   "prompt": "T2",
+   "state": {
+    "data": "normal",
+    "network": "hang",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Uses BrandLoader. Target (C6): skeleton card deck."
+  },
+  {
+   "id": "82-applied-loading",
+   "image": "screens/82-applied-loading.png",
+   "full_page": null,
+   "route": "/applications",
+   "file": "apps/mobile/app/(tabs)/applications.tsx",
+   "prompt": "T4",
+   "state": {
+    "data": "normal",
+    "network": "hang",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Uses BrandLoader. Target (C6): stats strip + row skeletons."
+  },
+  {
+   "id": "83-job-detail-loading",
+   "image": "screens/83-job-detail-loading.png",
+   "full_page": null,
+   "route": "/job/j1",
+   "file": "apps/mobile/app/job/[id].tsx",
+   "prompt": "J1",
+   "state": {
+    "data": "normal",
+    "network": "hang",
+    "auth": "signed in"
+   },
+   "status": "fix: see note",
+   "note": "Uses BrandLoader. Target (C6): title, chips and fit hero skeleton."
+  }
+ ],
+ "motion": [
+  {
+   "id": "01-tab-indicator",
+   "note": "Tab pill slides 250ms ease-in-out; screens do not slide",
+   "frame_step_ms": 64,
+   "strip": "motion/01-tab-indicator.png",
+   "clip": "motion/01-tab-indicator.mp4",
+   "implementation": "TabBar: absolute childless jade pill, translateX withTiming 250ms bezier(0.77,0,0.175,1); Haptics.selectionAsync on press-in; tab screens animation 'none'."
+  },
+  {
+   "id": "02-today-first-load",
+   "note": "First load: sections enter, counters count, week bars grow (stagger 30ms)",
+   "frame_step_ms": 185,
+   "strip": "motion/02-today-first-load.png",
+   "clip": "motion/02-today-first-load.mp4",
+   "implementation": "EnterUp 220-300ms bezier(0.23,1,0.32,1) translateY 12->0 + opacity, stagger 40ms; CountUp 420-600ms; WeekBars scaleY 0.04->1 over 420ms, stagger 30ms, transformOrigin bottom. First load only."
+  },
+  {
+   "id": "03-discover-swipe-commit",
+   "note": "Drag right: card follows finger and rotates, commits on distance or velocity, flies out 200ms",
+   "frame_step_ms": 128,
+   "strip": "motion/03-discover-swipe-commit.png",
+   "clip": "motion/03-discover-swipe-commit.mp4",
+   "implementation": "Gesture.Pan activeOffsetX [-10,10]; rotate up to 8deg with x; commit when x + project(velocityX) > 120 or |velocity| > 800; fly out withTiming 200ms ease-out; otherwise withSpring {duration 400, dampingRatio 0.8, velocity}."
+  },
+  {
+   "id": "04-discover-undo",
+   "note": "Undo flies the passed card back from the side it left",
+   "frame_step_ms": 128,
+   "strip": "motion/04-discover-undo.png",
+   "clip": "motion/04-discover-undo.mp4",
+   "implementation": "Toast FadeInDown 300 / FadeOutDown 240; Undo re-enters the card from its exit side with withSpring {duration 400, dampingRatio 0.8}."
+  },
+  {
+   "id": "05-save-expanding-button",
+   "note": "Save square expands to 'Saved', bookmark icon morphs to filled",
+   "frame_step_ms": 85,
+   "strip": "motion/05-save-expanding-button.png",
+   "clip": "motion/05-save-expanding-button.mp4",
+   "implementation": "Animated.View layout LinearTransition 220ms ease-out, width 56 -> 112; MorphIcon cross-fade + scale 0.5->1 + quarter turn; label FadeIn 160."
+  },
+  {
+   "id": "06-paywall-plan-switch",
+   "note": "Plan card colours spring, selected card expands, price counts to new value",
+   "frame_step_ms": 99,
+   "strip": "motion/06-paywall-plan-switch.png",
+   "clip": "motion/06-paywall-plan-switch.mp4",
+   "implementation": "PlanCard border/background interpolateColor driven by withSpring SPRING_SNAP; selected detail FadeIn 220; LinearTransition.springify().damping(18); hero price CountUp 480ms, retargets mid-count."
+  },
+  {
+   "id": "07-segmented-control",
+   "note": "Segmented indicator slides 250ms",
+   "frame_step_ms": 71,
+   "strip": "motion/07-segmented-control.png",
+   "clip": "motion/07-segmented-control.mp4",
+   "implementation": "SegmentedControl indicator translateX withTiming 250ms easeInOutStrong; selection haptic."
+  },
+  {
+   "id": "08-saved-remove-undo-toast",
+   "note": "Row leaves, list closes the gap, Undo toast enters from bottom",
+   "frame_step_ms": 99,
+   "strip": "motion/08-saved-remove-undo-toast.png",
+   "clip": "motion/08-saved-remove-undo-toast.mp4",
+   "implementation": "Row removal with list LinearTransition 250ms closing the gap; toast FadeInDown 200 / FadeOutDown 140; Undo restores the row at its original index."
+  },
+  {
+   "id": "09-button-press",
+   "note": "Press-in scale 0.97 in 120ms, release springs back",
+   "frame_step_ms": 64,
+   "strip": "motion/09-button-press.png",
+   "clip": "motion/09-button-press.mp4",
+   "implementation": "PressScale: scale 0.97 via Reanimated CSS transition 120ms cubic-bezier(0.23,1,0.32,1); feedback on press-in, commit on release."
+  }
+ ]
+}

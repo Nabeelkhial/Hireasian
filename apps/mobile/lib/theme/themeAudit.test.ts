@@ -38,8 +38,8 @@ describe("theme audit — apps/mobile/app", () => {
       .filter((f) => {
         const src = readFileSync(f.abs, "utf8");
         if (/\buse(ThemeColors|ThemedStyles)\b/.test(src)) return false;
-        // Screens with no styles of their own that render the themed DataState are themed too.
-        return !(/<DataState\b/.test(src) && !/StyleSheet|style=/.test(src));
+        // No styles of their own (pure layouts, DataState-only screens): nothing to theme here.
+        return /StyleSheet|style=/.test(src);
       })
       .map((f) => f.rel);
     expect(missing).toEqual([]);

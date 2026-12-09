@@ -1,3 +1,6 @@
+import { JobDetailSkeleton } from "@/components/ui/Skeleton";
+import { userFacingApiError } from "@/lib/apiErrors";
+import Svg, { Path } from "react-native-svg";
 import { easeOutStrong } from "@/lib/motion/easing";
 import { EnterUp } from "@/components/job/EnterUp";
 import { FitBars } from "@/components/job/FitBars";
@@ -24,7 +27,6 @@ import { space } from "@hireasian/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -101,6 +103,14 @@ type MatchExplain = {
   potential_concerns?: string[];
 };
 
+function BookmarkIcon({ color, filled }: { color: string; filled: boolean }) {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24">
+      <Path d="M6.5 3.5h11v17.5L12 17l-5.5 4z" fill={filled ? color : "none"} stroke={color} strokeWidth={1.9} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 export default function JobDetailScreen() {
   const colors = useThemeColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -154,7 +164,7 @@ export default function JobDetailScreen() {
         });
         return;
       }
-      setError(e instanceof Error ? e.message : "Network error");
+      setError(userFacingApiError(e, "Couldn't load this job. Try again."));
       setStatus("error");
     }
   }, [id, loadMatch, router]);
@@ -221,7 +231,7 @@ export default function JobDetailScreen() {
       });
       setSaved(next);
     } catch (e) {
-      Alert.alert("Couldn’t save", e instanceof Error ? e.message : "Try again");
+      Alert.alert("Couldn’t save", userFacingApiError(e, "Try again"));
     } finally {
       setSaving(false);
     }
@@ -259,9 +269,7 @@ export default function JobDetailScreen() {
       </View>
 
       {status === "loading" ? (
-        <View style={styles.center} accessibilityLabel="Loading job">
-          <ActivityIndicator color={colors.jade} />
-        </View>
+        <JobDetailSkeleton />
       ) : null}
 
       {status === "error" ? (
@@ -524,7 +532,7 @@ export default function JobDetailScreen() {
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
             <View style={styles.footerRow}>
-              <Animated.View layout={reduceMotion ? undefined : footerLayout} style={saved ? styles.grow : styles.saveSlot}>
+              <Animated.View layout={reduceMotion ? undefined : footerLayout} style={saved ? styles.saveSlotOn : styles.saveSlot}>
               <PressScale
                 accessibilityRole="button"
                 accessibilityLabel={saved ? "Remove from saved" : "Save job"}
@@ -535,8 +543,8 @@ export default function JobDetailScreen() {
               >
                 <MorphIcon
                   on={saved}
-                  offIcon={<Text style={styles.footerBtnText}>☆</Text>}
-                  onIcon={<Text style={[styles.footerBtnText, styles.footerBtnTextOn]}>★</Text>}
+                  offIcon={<BookmarkIcon color={colors.ink} filled={false} />}
+                  onIcon={<BookmarkIcon color={colors.surface} filled />}
                 />
                 {saved ? (
                   <Animated.Text
@@ -550,24 +558,7 @@ export default function JobDetailScreen() {
                 ) : null}
               </PressScale>
               </Animated.View>
-              <Animated.View layout={reduceMotion ? undefined : footerLayout} style={styles.grow}>
-              <PressScale
-                accessibilityRole="button"
-                accessibilityLabel="Tailor resume for this job"
-                onPress={() => {
-                  if (!accessToken) {
-                    router.push("/welcome");
-                    return;
-                  }
-                  router.push({ pathname: "/job/resume-tailor/[id]", params: { id: job.id } });
-                }}
-                style={styles.footerBtn}
-              >
-                <Text style={styles.footerBtnText}>Tailor Resume</Text>
-              </PressScale>
-              </Animated.View>
-            </View>
-            <Pressable
+            <PressScale
               testID="job-prepare-application"
               accessibilityRole="button"
               accessibilityLabel="Prepare application"
@@ -586,6 +577,7 @@ export default function JobDetailScreen() {
                 }
                 router.push({ pathname: "/apply/[id]", params: { id: job.id } });
               }}
+              pressableStyle={styles.grow}
               style={styles.applyBtn}
             >
               <Text style={styles.applyText}>
@@ -597,7 +589,8 @@ export default function JobDetailScreen() {
                       ? "Subscribe to prepare"
                       : "Prepare application"}
               </Text>
-            </Pressable>
+            </PressScale>
+            </View>
           </View>
         </>
       ) : null}
@@ -748,16 +741,16 @@ const makeStyles = (colors: ThemeColors) =>
   footer: {
     paddingHorizontal: parseInt(space.screenX, 10),
     paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
     gap: 8,
     backgroundColor: colors.paper,
   },
-  footerRow: { flexDirection: "row", gap: 8 },
+  footerRow: { flexDirection: "row", gap: 10, alignItems: "stretch" },
   footerBtn: {
     flex: 1,
-    minHeight: 44,
-    borderRadius: radii.button,
+    minHeight: 56,
+    borderRadius: 28,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -767,7 +760,8 @@ const makeStyles = (colors: ThemeColors) =>
   },
   saveBtn: { flexDirection: "row", gap: 6 },
   grow: { flex: 1 },
-  saveSlot: { width: 52 },
+  saveSlot: { width: 56 },
+  saveSlotOn: { width: 112 },
   footerBtnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   footerBtnText: { fontWeight: "600", fontSize: fontSizes.body, color: colors.ink },
   footerBtnTextOn: { color: colors.surface },
@@ -808,7 +802,7 @@ const makeStyles = (colors: ThemeColors) =>
   passText: { fontWeight: "600", fontSize: fontSizes.body, color: colors.ink },
   applyBtn: {
     height: 56,
-    borderRadius: radii.button,
+    borderRadius: 28,
     backgroundColor: colors.jade,
     alignItems: "center",
     justifyContent: "center",

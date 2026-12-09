@@ -13,6 +13,7 @@ from app.modules.billing.plans import (
     LOCALIZED_PRICES,
     PLAN_CAPS,
     PLAN_DIAMOND,
+    PLAN_MONTHLY,
     PLAN_QUARTERLY,
     PLAN_YEARLY,
     daily_cap_for,
@@ -59,7 +60,7 @@ class EntitlementResponse(BaseModel):
 
 
 class ActivatePlanIn(BaseModel):
-    plan: str = Field(description="quarterly | yearly | diamond")
+    plan: str = Field(description="monthly | quarterly | yearly | diamond")
 
 
 def _out(candidate: Candidate) -> EntitlementOut:
@@ -81,6 +82,7 @@ def _out(candidate: Candidate) -> EntitlementOut:
         resume_ready=ready,
         localized_price=price,
         plans={
+            PLAN_MONTHLY: {"cap": PLAN_CAPS[PLAN_MONTHLY], "price": LOCALIZED_PRICES[PLAN_MONTHLY]},
             PLAN_QUARTERLY: {"cap": PLAN_CAPS[PLAN_QUARTERLY], "price": LOCALIZED_PRICES[PLAN_QUARTERLY]},
             PLAN_YEARLY: {"cap": PLAN_CAPS[PLAN_YEARLY], "price": LOCALIZED_PRICES[PLAN_YEARLY]},
             PLAN_DIAMOND: {"cap": PLAN_CAPS[PLAN_DIAMOND], "price": LOCALIZED_PRICES[PLAN_DIAMOND]},

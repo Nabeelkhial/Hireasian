@@ -1,12 +1,12 @@
 // from design/tokens/tokens.json
 export const colors = {
   ink: "#14171A",
-  paper: "#F6F4EF",
+  paper: "#F5F5F3",
   surface: "#FFFFFF",
   surfaceElevated: "#FFFFFF",
   muted: "#5B6168",
-  line: "#DCD7CC",
-  divider: "#EFECE5",
+  line: "#E4E4E0",
+  divider: "#EDEDEA",
   jade: "#0F7A5C",
   "jade-dark": "#0B5C45",
   "jade-bright": "#3FBF93",

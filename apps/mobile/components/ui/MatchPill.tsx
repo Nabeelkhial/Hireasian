@@ -12,7 +12,8 @@ type Props = {
 export function MatchPill({ score, label = "Match" }: Props) {
   const theme = useThemeColors();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const strong = clamped >= 90;
+  // One accent per view: strong fits get the jade tint, the rest stay neutral (amber read as a warning).
+  const strong = clamped >= 80;
   return (
     <View
       accessibilityRole="text"
@@ -20,14 +21,14 @@ export function MatchPill({ score, label = "Match" }: Props) {
       style={[
         styles.pill,
         {
-          backgroundColor: strong ? theme["tint-green"] : theme["tint-amber"],
+          backgroundColor: strong ? theme["tint-green"] : theme.divider,
         },
       ]}
     >
       <Text
         style={[
           styles.value,
-          { color: strong ? theme["on-tint-green"] : theme["on-tint-amber"] },
+          { color: strong ? theme["on-tint-green"] : theme.muted },
         ]}
       >
         {clamped}%
@@ -35,7 +36,7 @@ export function MatchPill({ score, label = "Match" }: Props) {
       <Text
         style={[
           styles.label,
-          { color: strong ? theme["on-tint-green"] : theme["on-tint-amber"] },
+          { color: strong ? theme["on-tint-green"] : theme.muted },
         ]}
       >
         {label}

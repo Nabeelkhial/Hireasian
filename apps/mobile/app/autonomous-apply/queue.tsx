@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { JobListRow } from "@/components/list/JobListRow";
 import { DataState } from "@/components/ui/DataState";
 import { Glance } from "@/components/ui/Glance";
@@ -67,7 +68,7 @@ export default function AutonomousQueueScreen() {
       setItems(res.data || []);
       setPaused(Boolean(res.paused));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t load queue");
+      setError(userFacingApiError(e, "Couldn’t load queue"));
     } finally {
       setLoading(false);
     }
@@ -93,7 +94,7 @@ export default function AutonomousQueueScreen() {
               await cancelApplication(item.id);
               await load();
             } catch (e) {
-              Alert.alert("Couldn’t cancel", e instanceof Error ? e.message : "Try again");
+              Alert.alert("Couldn’t cancel", userFacingApiError(e, "Try again"));
             }
           },
         },

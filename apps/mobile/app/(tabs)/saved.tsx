@@ -1,4 +1,8 @@
-import { BrandLoader } from "@/components/brand/BrandLoader";
+import { useLive } from "@/lib/live/useLive";
+import { toast } from "@/stores/toast";
+import { userFacingApiError } from "@/lib/apiErrors";
+import Svg, { Path } from "react-native-svg";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { JobListRow } from "@/components/list/JobListRow";
 import { EnterUp } from "@/components/job/EnterUp";
 import { DragList } from "@/components/motion/DragList";
@@ -15,15 +19,13 @@ import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { space } from "@hireasian/tokens";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 // GH ScrollView so a long-press drag on a row can take over from scrolling.
 import { ScrollView } from "react-native-gesture-handler";
 import Animated, {
   FadeIn,
-  FadeInDown,
   FadeOut,
-  FadeOutDown,
   LinearTransition,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -56,7 +58,6 @@ type Removed = {
   pending: Promise<unknown>;
 };
 
-const UNDO_MS = 6000;
 const ORDER_KEY = "hireasian.saved-order.v1";
 type Sort = "mine" | "fit";
 
@@ -104,31 +105,6 @@ export default function SavedScreen() {
     },
     [items, order],
   );
-  const [toast, setToast] = useState<{ message: string; removed: Removed | null } | null>(
-    null,
-  );
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearToastTimer = useCallback(() => {
-    if (toastTimer.current) {
-      clearTimeout(toastTimer.current);
-      toastTimer.current = null;
-    }
-  }, []);
-
-  const showToast = useCallback(
-    (message: string, removed: Removed | null) => {
-      clearToastTimer();
-      setToast({ message, removed });
-      toastTimer.current = setTimeout(() => {
-        setToast(null);
-        toastTimer.current = null;
-      }, UNDO_MS);
-    },
-    [clearToastTimer],
-  );
-
-  useEffect(() => clearToastTimer, [clearToastTimer]);
 
   const gatePhase = gate.phase;
   const load = useCallback(async () => {
@@ -148,7 +124,7 @@ export default function SavedScreen() {
       setItems(body.data);
       setStatus("ready");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error");
+      setError(userFacingApiError(e, "Couldn't load saved jobs. Try again."));
       setStatus("error");
     }
   }, [gatePhase]);
@@ -156,6 +132,8 @@ export default function SavedScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+  // Live: a save in Discover (or another device) shows up here without a remount.
+  useLive("saved.changed", () => void load());
 
   const priority = useMemo(
     () => ordered.filter((j) => j.decision === "priority"),
@@ -210,8 +188,6 @@ export default function SavedScreen() {
     : undefined;
   const rowIn = animateRows ? FadeIn.duration(180) : undefined;
   const rowOut = animateRows ? FadeOut.duration(140) : undefined;
-  const toastIn = reduceMotion || Platform.OS === "web" ? undefined : FadeInDown.duration(200);
-  const toastOut = reduceMotion || Platform.OS === "web" ? undefined : FadeOutDown.duration(140);
 
   const removeJob = useCallback(
     (job: SavedJob) => {
@@ -226,18 +202,18 @@ export default function SavedScreen() {
             ? cur
             : [...cur.slice(0, index), job, ...cur.slice(index)],
         );
-        showToast("Couldn’t remove — it’s still saved.", null);
+        toast("Couldn't remove. It's still saved.", { kind: "error", aboveTabBar: true });
       });
-      showToast(`Removed ${job.title}`, { job, index, pending });
+      toast(`Removed ${job.title}`, {
+        aboveTabBar: true,
+        action: { label: "Undo", onPress: () => void undoRemove({ job, index, pending }) },
+      });
     },
-    [items, showToast],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- undoRemove is declared below and stable
+    [items],
   );
 
-  const undoRemove = useCallback(async () => {
-    const removed = toast?.removed;
-    if (!removed) return;
-    clearToastTimer();
-    setToast(null);
+  async function undoRemove(removed: Removed) {
     hapticSuccess();
     const { job, index } = removed;
     // Restore locally right away (optimistic), then re-save on the server.
@@ -251,9 +227,9 @@ export default function SavedScreen() {
       await apiPost("/api/v1/swipes", { job_id: job.id, decision: job.decision });
     } catch {
       setItems((cur) => cur.filter((j) => j.id !== job.id));
-      showToast("Couldn’t restore — try saving it again from Discover.", null);
+      toast("Couldn't restore. Save it again from Discover.", { kind: "error", aboveTabBar: true });
     }
-  }, [clearToastTimer, showToast, toast]);
+  }
 
   const filterEmpty = status === "ready" && items.length > 0 && sections.length === 0;
 
@@ -266,7 +242,7 @@ export default function SavedScreen() {
       </View>
 
       {status === "loading" ? (
-        <BrandLoader variant="screen" label="Loading saved jobs…" />
+        <ListSkeleton label="Loading saved jobs" />
       ) : null}
 
       {status === "error" ? (
@@ -303,7 +279,7 @@ export default function SavedScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingBottom: insets.bottom + (toast ? 96 : 24) },
+            { paddingBottom: insets.bottom + 96 },
           ]}
           showsVerticalScrollIndicator={false}
         >
@@ -388,7 +364,10 @@ export default function SavedScreen() {
                           hitSlop={4}
                           style={styles.removeBtn}
                         >
-                          <Text style={styles.removeText}>Remove</Text>
+                          {/* Filled bookmark = saved; tapping unsaves (with Undo), like every bookmark UI. */}
+                          <Svg width={20} height={20} viewBox="0 0 24 24">
+                            <Path d="M6.5 3.5h11v17.5L12 17l-5.5 4z" fill={theme.jade} stroke={theme.jade} strokeWidth={1.8} strokeLinejoin="round" />
+                          </Svg>
                         </Pressable>
                       }
                     />
@@ -398,30 +377,6 @@ export default function SavedScreen() {
             </RowWrap>
           ))}
         </ScrollView>
-      ) : null}
-
-      {toast ? (
-        <Animated.View
-          entering={toastIn}
-          exiting={toastOut}
-          style={[styles.toast, { bottom: insets.bottom + 16 }]}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-        >
-          <Text style={styles.toastText} numberOfLines={2}>
-            {toast.message}
-          </Text>
-          {toast.removed ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Undo remove"
-              onPress={() => void undoRemove()}
-              style={styles.undoBtn}
-            >
-              <Text style={styles.undoText}>Undo</Text>
-            </Pressable>
-          ) : null}
-        </Animated.View>
       ) : null}
     </View>
   );
@@ -438,7 +393,7 @@ function makeStyles(theme: ThemeColors) {
     },
     title: {
       fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: fontSizes.title,
+      fontSize: 28,
       fontWeight: "700",
       letterSpacing: -0.72,
       color: theme.ink,
@@ -473,34 +428,5 @@ function makeStyles(theme: ThemeColors) {
     sortBtn: { alignSelf: "flex-start", marginTop: 12, minHeight: 32, justifyContent: "center" },
     sortText: { fontSize: fontSizes.small, fontWeight: "600", color: theme.jade },
     sortHint: { fontSize: fontSizes.label, color: theme.muted, marginTop: 2 },
-    toast: {
-      position: "absolute",
-      left: screenX,
-      right: screenX,
-      minHeight: 56,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      paddingLeft: 16,
-      paddingRight: 8,
-      borderRadius: radii.button,
-      backgroundColor: theme.surfaceElevated,
-      borderWidth: 1,
-      borderColor: theme.line,
-      shadowColor: "#000000",
-      shadowOpacity: 0.2,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 6 },
-      elevation: 6,
-    },
-    toastText: { flex: 1, fontSize: fontSizes.body, color: theme.ink },
-    undoBtn: {
-      minWidth: 44,
-      minHeight: 44,
-      paddingHorizontal: 12,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    undoText: { fontSize: fontSizes.body, fontWeight: "700", color: theme.jade },
   });
 }

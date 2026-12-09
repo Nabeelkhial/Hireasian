@@ -8,7 +8,12 @@ import { Text, type TextProps } from "react-native";
  * is interruptible. Reduced motion: jumps straight to the value.
  * ponytail: JS rAF + setState — fine for a handful of stat numbers, not for lists.
  */
-export function CountUp({ value, duration = 600, ...text }: TextProps & { value: number; duration?: number }) {
+export function CountUp({
+  value,
+  duration = 600,
+  format = String,
+  ...text
+}: TextProps & { value: number; duration?: number; format?: (n: number) => string }) {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(0);
   const shownRef = useRef(0);
@@ -33,8 +38,8 @@ export function CountUp({ value, duration = 600, ...text }: TextProps & { value:
   }, [value, duration, reduceMotion]);
 
   return (
-    <Text accessibilityLabel={String(value)} {...text}>
-      {shown}
+    <Text accessibilityLabel={format(value)} {...text}>
+      {format(shown)}
     </Text>
   );
 }

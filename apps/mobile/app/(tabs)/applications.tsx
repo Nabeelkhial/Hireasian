@@ -1,4 +1,8 @@
-import { BrandLoader } from "@/components/brand/BrandLoader";
+import { useLive } from "@/lib/live/useLive";
+import { OFFLINE_USER_MESSAGE, userFacingApiError } from "@/lib/apiErrors";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
+import { ListSkeleton } from "@/components/ui/Skeleton";
+import { isLikelyOfflineError } from "@/lib/network";
 import { JobListRow } from "@/components/list/JobListRow";
 import { joinMeta, postedAge } from "@/lib/jobs/format";
 import { EnterUp } from "@/components/job/EnterUp";
@@ -48,6 +52,8 @@ type ApplicationListResponse = {
 
 type ViewMode = "list" | "pipeline";
 
+const NEEDS_YOU: TrackerStatus[] = ["needs_candidate_review", "requires_human", "awaiting_approval", "submitted_unconfirmed"];
+
 const VIEW_OPTIONS: readonly SegmentOption<ViewMode>[] = [
   { key: "list", label: "List", accessibilityLabel: "List view" },
   { key: "pipeline", label: "Pipeline", accessibilityLabel: "Pipeline view" },
@@ -70,6 +76,7 @@ export default function ApplicationsScreen() {
     "loading",
   );
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const [view, setView] = useState<ViewMode>("list");
 
   const gatePhase = gate.phase;
@@ -83,14 +90,23 @@ export default function ApplicationsScreen() {
       setItems([]);
       return;
     }
-    setStatus("loading");
+    // Refocus keeps the list on screen; only a first load shows the skeleton.
+    setStatus((s) => (s === "ready" ? s : "loading"));
     setError(null);
     try {
       const body = await apiGet<ApplicationListResponse>("/api/v1/applications");
       setItems(body.data);
+      setOffline(false);
       setStatus(body.data.length ? "ready" : "empty");
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Network error";
+      if (isLikelyOfflineError(e)) {
+        // Offline keeps whatever list we already have, read-only.
+        setOffline(true);
+        setStatus((s) => (s === "ready" ? s : "error"));
+        setError(OFFLINE_USER_MESSAGE);
+        return;
+      }
+      const message = userFacingApiError(e, "Couldn't load applications. Try again.");
       if (message.toLowerCase().includes("authorization") || message.includes("401")) {
         setStatus("signed_out");
         return;
@@ -105,9 +121,17 @@ export default function ApplicationsScreen() {
       void load();
     }, [load]),
   );
+  // Live: refetch in place; the list stays mounted and re-sorts.
+  useLive("application.status_changed", () => void load());
 
   const activeCount = useMemo(
     () => items.filter((a) => TRACKER_ACTIVE.includes(a.status)).length,
+    [items],
+  );
+
+  const appliedCount = useMemo(() => items.filter((a) => a.status === "applied").length, [items]);
+  const needsYouCount = useMemo(
+    () => items.filter((a) => NEEDS_YOU.includes(a.status)).length,
     [items],
   );
 
@@ -141,6 +165,10 @@ export default function ApplicationsScreen() {
       return;
     }
     if (app.status === "submitted_unconfirmed") {
+      if (offline) {
+        Alert.alert("You're offline", "Confirming needs a connection. Your list is read-only until you're back.");
+        return;
+      }
       Alert.alert(
         "Confirm you applied",
         "We only mark Applied after you confirm or a confirmation email arrives.",
@@ -181,7 +209,7 @@ export default function ApplicationsScreen() {
     } catch (e) {
       Alert.alert(
         "Couldn’t update",
-        e instanceof Error ? e.message : "Try again",
+        userFacingApiError(e, "Try again"),
       );
     }
   };
@@ -196,7 +224,7 @@ export default function ApplicationsScreen() {
     } catch (e) {
       Alert.alert(
         "Couldn’t update",
-        e instanceof Error ? e.message : "Try again",
+        userFacingApiError(e, "Try again"),
       );
     }
   };
@@ -210,13 +238,13 @@ export default function ApplicationsScreen() {
       </View>
 
       {status === "loading" ? (
-        <BrandLoader variant="screen" label="Loading your applications…" />
+        <ListSkeleton label="Loading your applications" />
       ) : null}
 
       {status === "error" ? (
         <DataState
-          kind="error"
-          title="Couldn’t load applications"
+          kind={offline ? "offline" : "error"}
+          title={offline ? "You're offline" : "Couldn’t load applications"}
           body={error || "Something went wrong."}
           actionLabel="Try again"
           onAction={() => void load()}
@@ -247,25 +275,19 @@ export default function ApplicationsScreen() {
 
       {status === "ready" ? (
         <>
+          {offline ? <OfflineBanner /> : null}
           <EnterUp>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open autonomous apply consent and audit"
-              onPress={() => router.push("/autonomous-apply")}
-              style={styles.auditBanner}
-            >
-              <Text style={styles.auditTitle}>Autonomous apply audit</Text>
-              <Text style={styles.auditBody}>
-                Consent, work authorisation you stated, pause/revoke — never inferred.
-              </Text>
-            </Pressable>
-          </EnterUp>
-          <EnterUp delayMs={stagger(1)}>
             <View style={styles.statsRow}>
-              <View style={styles.statCard}>
-                <CountUp style={styles.statNum} value={activeCount} />
-                <Text style={styles.statLabel}>Active</Text>
-              </View>
+              {[
+                { label: "Active", value: activeCount },
+                { label: "Applied", value: appliedCount },
+                { label: "Needs you", value: needsYouCount },
+              ].map((st, i) => (
+                <View key={st.label} style={[styles.statCard, i > 0 && styles.statDivider]}>
+                  <CountUp style={[styles.statNum, st.label === "Needs you" && st.value > 0 && { color: theme.jade }]} value={st.value} />
+                  <Text style={styles.statLabel}>{st.label}</Text>
+                </View>
+              ))}
             </View>
           </EnterUp>
 
@@ -334,6 +356,18 @@ export default function ApplicationsScreen() {
                   </View>
                 </EnterUp>
               ))}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open autonomous apply consent and audit"
+                onPress={() => router.push("/autonomous-apply")}
+                style={styles.auditBanner}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.auditTitle}>Autonomous apply</Text>
+                  <Text style={styles.auditBody}>Consent, pause and audit trail</Text>
+                </View>
+                <Text style={styles.auditChevron}>›</Text>
+              </Pressable>
             </ScrollView>
           ) : (
             <ScrollView
@@ -386,13 +420,7 @@ function makeStyles(theme: ThemeColors) {
       paddingHorizontal: screenX,
       justifyContent: "center",
     },
-    title: {
-      fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: fontSizes.title,
-      fontWeight: "700",
-      letterSpacing: -0.72,
-      color: theme.ink,
-    },
+    title: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 28, fontWeight: "700", color: theme.ink },
     nudgeBanner: {
       marginTop: 12,
       marginHorizontal: screenX,
@@ -415,18 +443,7 @@ function makeStyles(theme: ThemeColors) {
       justifyContent: "center",
     },
     nudgeCtaText: { color: theme.paper, fontWeight: "600", fontSize: fontSizes.body },
-    auditBanner: {
-      marginHorizontal: screenX,
-      marginBottom: 12,
-      padding: 14,
-      minHeight: 44,
-      borderRadius: radii.input,
-      borderWidth: 1,
-      borderColor: theme.line,
-      backgroundColor: theme.surface,
-      gap: 4,
-      flexShrink: 0,
-    },
+    auditBanner: { flexDirection: "row", alignItems: "center", marginTop: 8, padding: 16, borderRadius: 20, backgroundColor: theme.surface },
     auditTitle: {
       fontFamily: "SpaceGrotesk_600SemiBold",
       fontSize: fontSizes.body,
@@ -434,25 +451,12 @@ function makeStyles(theme: ThemeColors) {
       color: theme.ink,
     },
     auditBody: { fontSize: fontSizes.small, lineHeight: 18, color: theme.muted },
-    statsRow: {
-      flexDirection: "row",
-      paddingHorizontal: screenX,
-      gap: 12,
-    },
-    statCard: {
-      flex: 1,
-      maxWidth: 120,
-      padding: 16,
-      borderRadius: radii.button,
-      backgroundColor: theme.surface,
-    },
-    statNum: {
-      fontFamily: "SpaceGrotesk_700Bold",
-      fontSize: fontSizes.headline,
-      fontWeight: "700",
-      color: theme.ink,
-    },
-    statLabel: { fontSize: fontSizes.label, color: theme.muted, marginTop: 2 },
+    statsRow: { flexDirection: "row", marginHorizontal: screenX, marginTop: 4, paddingVertical: 16, borderRadius: 20, backgroundColor: theme.surface },
+    statCard: { flex: 1, alignItems: "center" },
+    statNum: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 28, lineHeight: 32, fontWeight: "700", color: theme.ink, fontVariant: ["tabular-nums"] },
+    statDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.line },
+    auditChevron: { fontSize: 24, color: theme.muted },
+    statLabel: { fontSize: fontSizes.small, color: theme.muted, marginTop: 2 },
     viewToggle: {
       marginTop: 16,
       marginHorizontal: screenX,
@@ -474,7 +478,7 @@ function makeStyles(theme: ThemeColors) {
       color: theme.muted,
     },
     card: {
-      borderRadius: radii.button,
+      borderRadius: 20,
       backgroundColor: theme.surface,
       overflow: "hidden",
       flexShrink: 0,

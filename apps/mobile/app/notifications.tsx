@@ -1,3 +1,4 @@
+import { userFacingApiError } from "@/lib/apiErrors";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { DataState } from "@/components/ui/DataState";
 import { capture } from "@/lib/analytics";
@@ -137,7 +138,7 @@ export default function NotificationsScreen() {
       }
       setUnread(count);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load notifications");
+      setError(userFacingApiError(e, "Could not load notifications"));
       setItems([]);
     } finally {
       setLoading(false);
@@ -164,7 +165,7 @@ export default function NotificationsScreen() {
     } catch (e) {
       setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: null } : n)));
       setUnread((c) => c + 1);
-      setActionError(e instanceof Error ? e.message : "Couldn’t mark as read. Try again.");
+      setActionError(userFacingApiError(e, "Couldn’t mark as read. Try again."));
     }
   };
 
@@ -180,7 +181,7 @@ export default function NotificationsScreen() {
     } catch (e) {
       setItems(snapshot);
       setUnread(snapshotUnread);
-      setActionError(e instanceof Error ? e.message : "Couldn’t mark all as read. Try again.");
+      setActionError(userFacingApiError(e, "Couldn’t mark all as read. Try again."));
     }
   };
 
