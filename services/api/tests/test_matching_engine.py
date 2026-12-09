@@ -184,3 +184,14 @@ def test_legacy_fit_wrapper_still_works():
     assert result.fit_score > 40
     assert len(result.factors) == 5
     assert not (PROTECTED_KEYS & {"skills", "roles"})
+
+
+def test_skill_evidence_from_titles_and_listed_skills():
+    from app.modules.matching.engine import _has_evidence
+
+    skills = "Model refinement with ML teams\nJira"
+    resume = "Senior Product Manager | Vaultrix\nShipped a go-to-market plan."
+    assert _has_evidence("product management", skills, resume)  # stem: manager ~ management
+    assert _has_evidence("ML", skills, resume)  # short token, from listed skills
+    assert not _has_evidence("go", skills, resume)  # prose "go-to-market" is not Go
+    assert not _has_evidence("rust", skills, resume)

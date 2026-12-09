@@ -154,20 +154,24 @@ def normalize_location_parts(location: str | None) -> tuple[str | None, str | No
     return geo.country, geo.country_code, geo.city, geo.region
 
 
+# Short skill names that are also everyday words: only the capitalised form counts
+# ("Go", "ML", "Rust"), never "go-to-market", "go live", "html" or "trust".
+_CASED_SKILLS = {
+    "go": re.compile(r"(?<![\w-])Go(?![\w-])(?! (?:to|live|above|beyond|deep)\b)"),
+    "ml": re.compile(r"(?<![\w-])ML(?![\w-])"),
+    "rust": re.compile(r"(?<![\w-])Rust(?![\w-])"),
+    "swift": re.compile(r"(?<![\w-])Swift(?![\w-])(?!\s+(?:code|transfer|payment))"),
+}
+_SKILL_PATTERNS = {
+    skill: _CASED_SKILLS.get(skill) or re.compile(rf"(?<![\w-]){re.escape(skill)}(?![\w-])", re.I)
+    for skill in _SKILL_LEXICON
+}
+
+
 def extract_skills(title: str, description: str | None) -> list[str]:
-    blob = f"{title} {description or ''}".lower()
-    found: list[str] = []
-    for skill in _SKILL_LEXICON:
-        if skill in blob:
-            found.append(skill)
-    # Preserve order, unique
-    seen: set[str] = set()
-    out: list[str] = []
-    for s in found:
-        if s not in seen:
-            seen.add(s)
-            out.append(s)
-    return out
+    """Whole-word skill mentions, in lexicon order, unique."""
+    blob = f"{title} {description or ''}"
+    return [skill for skill, pattern in _SKILL_PATTERNS.items() if pattern.search(blob)]
 
 
 def parse_salary(text: str | None) -> tuple[float | None, float | None, str | None, str | None]:

@@ -13,7 +13,7 @@ import type { SwipeCardJob } from "@/components/discover/SwipeCard";
 import { DataState } from "@/components/ui/DataState";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { capture } from "@/lib/analytics";
-import type { Decision } from "@/lib/discover/deck";
+import { autoApplyToast, type AutoResult, type Decision } from "@/lib/discover/deck";
 import { isBrowserOffline, isLikelyOfflineError } from "@/lib/network";
 import { useSessionGate } from "@/lib/session/hydration";
 import { useThemeColors } from "@/lib/theme/colors";
@@ -88,8 +88,12 @@ export default function DiscoverScreen() {
 
   const onDecision = useCallback(async (jobId: string, decision: Decision) => {
     try {
-      await apiPost("/api/v1/swipes", { job_id: jobId, decision });
+      const res = await apiPost<{ autonomous_apply?: AutoResult; data?: { autonomous_apply?: AutoResult } }>(
+        "/api/v1/swipes",
+        { job_id: jobId, decision },
+      );
       capture("job_decision", { job_id: jobId, decision, input: "swipe_or_button" });
+      return autoApplyToast(res?.data?.autonomous_apply ?? res?.autonomous_apply);
     } catch {
       // Local deck already advanced; retry later.
     }

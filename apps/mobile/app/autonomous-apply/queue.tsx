@@ -118,7 +118,7 @@ export default function AutonomousQueueScreen() {
       <Text style={styles.title}>Application queue</Text>
       <Text style={styles.body}>
         {paused
-          ? "Autonomous apply is paused — queued work won’t submit until you resume."
+          ? "Autonomous apply is paused. Nothing queued will send until you resume."
           : "Live statuses from the server. Evidence appears only when it exists."}
       </Text>
 

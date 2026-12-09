@@ -55,6 +55,7 @@ _LABEL_MAP: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"phone|mobile", re.I), "phone"),
     (re.compile(r"linkedin", re.I), "linkedin"),
     (re.compile(r"(current )?(location|city)", re.I), "location"),
+    (re.compile(r"\bcountry\b", re.I), "country"),
     (re.compile(r"full\s*name|^\s*name\b", re.I), "full_name"),
 )
 _RESUME_LABEL = re.compile(r"r[ée]sum[ée]|\bcv\b", re.I)
@@ -77,6 +78,7 @@ def value_for(label: str, snapshot: dict[str, Any], answers: dict[str, Any]) -> 
         "phone": snapshot.get("phone"),
         "linkedin": profile.get("linkedin") or profile.get("linkedin_url"),
         "location": profile.get("location") or snapshot.get("country"),
+        "country": profile.get("country") or snapshot.get("country"),
         "full_name": f"{snapshot.get('first') or ''} {snapshot.get('last') or ''}".strip(),
     }
     for pattern, key in _LABEL_MAP:
@@ -143,6 +145,7 @@ class BrowserFormAdapter:
         finally:
             if resume is not None:
                 resume.unlink(missing_ok=True)
+                resume.parent.rmdir()
 
     def retrieve_submission_status(self, reference: str, session: Any) -> dict[str, Any]:
         return {"found": False}
@@ -215,11 +218,11 @@ def _resume_file(candidate: Any) -> Path | None:
         data, name = load_resume_file(candidate.id, candidate.resume_file_path), candidate.resume_file_name or "resume.pdf"
     else:
         data, name = render_pdf_bytes(candidate, candidate.resume_document or {}), "resume.pdf"
-    suffix = Path(name).suffix or ".pdf"
-    fd, path = tempfile.mkstemp(prefix="cv_", suffix=suffix)
-    os.write(fd, data)
-    os.close(fd)
-    return Path(path)
+    # The employer sees this filename, so name it after the candidate, not a temp token.
+    who = re.sub(r"[^\w .-]+", "", f"{candidate.first or ''} {candidate.last or ''}").strip()
+    path = Path(tempfile.mkdtemp(prefix="cv_")) / f"{who + ' ' if who else ''}Resume{Path(name).suffix or '.pdf'}"
+    path.write_bytes(data)
+    return path
 
 
 def _label_of(page: Any, el: Any) -> str:
@@ -254,7 +257,9 @@ def fill_and_submit(
     resume_path: Path | None,
     ask: Callable[[str], str | None] | None = None,
     timeout_ms: int = 30000,
+    dry_run: bool = False,
 ) -> SubmitResult:
+    """Fill the employer's form and submit it. dry_run fills, screenshots and stops before Submit."""
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 
@@ -266,7 +271,12 @@ def fill_and_submit(
         page = context.new_page()
         page.set_default_timeout(timeout_ms)
         try:
-            resp = page.goto(form_url, wait_until="networkidle")
+            # Job boards keep analytics requests open, so "networkidle" can never arrive.
+            resp = page.goto(form_url, wait_until="domcontentloaded")
+            try:
+                page.wait_for_selector("form input, form textarea", timeout=timeout_ms)
+            except PlaywrightError:
+                pass  # no form: the field scan finds nothing and the blocker/unknown checks decide
             if resp is not None and resp.status == 429:
                 return SubmitResult(ok=False, confirmation="unknown", error_class="rate_limited", detail="429 on form", evidence=evidence)
             if resp is not None and resp.status >= 400:
@@ -282,8 +292,12 @@ def fill_and_submit(
                     continue
                 label = _label_of(page, el)
                 required = el.evaluate("e => e.required || e.getAttribute('aria-required') === 'true'")
+                ident = f"{el.get_attribute('id') or ''} {el.get_attribute('name') or ''}".lower()
+                if kind != "file" and not label and not ident.strip():
+                    continue  # nameless validation proxy behind a custom dropdown (react-select)
                 if kind == "file":
-                    if _RESUME_LABEL.search(label) or "resume" in (el.get_attribute("name") or "").lower():
+                    # Greenhouse labels the button "Attach"; the field id says what it is.
+                    if _RESUME_LABEL.search(label) or "resume" in ident or re.search(r"\bcv\b", ident):
                         if resume_path is None:
                             unknown.append(label or "resume")
                         else:
@@ -297,6 +311,12 @@ def fill_and_submit(
                 if value is None:
                     if required:
                         unknown.append(label or (el.get_attribute("name") or "field"))
+                    continue
+                if el.get_attribute("role") == "combobox":
+                    # Type-to-search dropdown: type, then take the highlighted option.
+                    el.fill(value)
+                    page.wait_for_timeout(600)
+                    page.keyboard.press("Enter")
                     continue
                 if kind == "select":
                     try:
@@ -312,6 +332,23 @@ def fill_and_submit(
                     unknown.append(_label_of(page, el) or "choice")
             if unknown:
                 evidence["unresolved"] = sorted(set(unknown))
+            if dry_run:
+                # What the employer would receive, field by field, for the candidate to approve.
+                evidence["filled"] = page.evaluate("""() => [...document.querySelectorAll('form input, form textarea, form select')]
+                    .filter(e => !['hidden','submit','button'].includes(e.type))
+                    .map(e => {
+                        const lab = (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e.closest('label');
+                        const shown = e.getAttribute('role') === 'combobox'
+                            ? (e.closest('[class*=container]')?.innerText || e.value) : e.value;
+                        const val = e.type === 'file' ? [...e.files].map(f => f.name).join(', ')
+                            : (e.type === 'checkbox' || e.type === 'radio') ? (e.checked ? 'checked' : '') : shown;
+                        return [(lab && lab.innerText || e.getAttribute('aria-label') || e.name || e.id || '').trim().slice(0, 90), (val || '').trim().slice(0, 300)];
+                    }).filter(([l]) => l)""")
+                shot = Path(tempfile.gettempdir()) / f"preview_{abs(hash(form_url))}.png"
+                page.screenshot(path=str(shot), full_page=True)
+                evidence["screenshot_path"] = str(shot)
+                return SubmitResult(ok=not unknown, confirmation="dry_run", evidence=evidence)
+            if unknown:
                 return SubmitResult(ok=False, confirmation="unknown", error_class="needs_human",
                                     detail="unknown_required_field", evidence=evidence)
 

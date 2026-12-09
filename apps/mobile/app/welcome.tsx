@@ -84,7 +84,7 @@ export default function WelcomeScreen() {
         Find work{"\n"}that fits you.
       </Text>
       <Text style={[styles.sub, { color: theme.muted }]}>
-        Global roles, one at a time — London to Singapore to Remote. Every match
+        Global roles, one at a time, from London to Singapore to Remote. Every match
         explained. Every application approved by you.
       </Text>
 

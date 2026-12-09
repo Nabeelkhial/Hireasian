@@ -119,9 +119,9 @@ export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState
               <View style={s.pairBig}>{Field({ k: "city", label: "City", placeholder: "City" })}</View>
             </View>
             <Text style={s.label}>Workplace</Text>
-            <Chips k="workplace_type" opts={WORKPLACE} />
+            {Chips({ k: "workplace_type", opts: WORKPLACE })}
             <Text style={s.label}>Seniority</Text>
-            <Chips k="seniority" opts={SENIORITY} />
+            {Chips({ k: "seniority", opts: SENIORITY })}
             <Text style={s.label}>Minimum salary</Text>
             <Text style={s.hint}>Roles that don't show pay stay visible unless you set a minimum.</Text>
             <View style={s.pair}>
@@ -129,17 +129,17 @@ export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState
               <View style={s.pairSmall}>{Field({ k: "salary_currency", label: "Salary currency", placeholder: "USD", upper: true })}</View>
             </View>
             <Text style={s.label}>Posted within</Text>
-            <Chips k="posted_within" opts={POSTED} />
+            {Chips({ k: "posted_within", opts: POSTED })}
             <Text style={s.label}>Industry</Text>
             {Field({ k: "industry", label: "Industry", placeholder: "Fintech" })}
             <Text style={s.label}>Job type</Text>
-            <Chips k="employment_type" opts={EMPLOYMENT} />
+            {Chips({ k: "employment_type", opts: EMPLOYMENT })}
             <Text style={s.label}>Skills</Text>
             {Field({ k: "skills", label: "Skills, comma separated", placeholder: "python, sql" })}
             <Text style={s.label}>Company</Text>
             {Field({ k: "company", label: "Company", placeholder: "Optional" })}
             <Text style={s.label}>Sort</Text>
-            <Chips k="sort" opts={SORTS} />
+            {Chips({ k: "sort", opts: SORTS })}
           </ScrollView>
 
           <View style={s.footer}>
@@ -156,7 +156,7 @@ export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState
                 }}
                 style={s.apply}
               >
-                <Text style={s.applyText}>Show </Text>
+                <Text style={s.applyText}>{count === null ? "Show" : "Show "}</Text>
                 {count === null ? null : (
                   <CountUp value={Math.min(count, COUNT_CAP)} duration={420} style={[s.applyText, s.num]} />
                 )}

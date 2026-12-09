@@ -133,7 +133,7 @@ export default function AutonomousCampaignsScreen() {
       </Pressable>
       <Text style={styles.title}>Campaigns</Text>
       <Text style={styles.body}>
-        Stored filters and limits only — job selection still respects consent and authorized channels.
+        Saved filters and limits. Every job still has to pass your consent and country checks.
       </Text>
 
       {loading ? (

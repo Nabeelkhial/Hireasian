@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.v1.autonomous_apply import _candidate_action_hint
 from app.auth import (
     consume_application_quota,
     get_current_candidate,
@@ -84,6 +85,7 @@ class ApplicationOut(BaseModel):
 class ApplicationDetailOut(ApplicationOut):
     job: ApplicationJobSummary
     resume_markdown: str = ""
+    next_step: str | None = None  # why autonomous apply handed this back, in plain words
 
 
 class ApplicationListItem(ApplicationOut):
@@ -366,6 +368,7 @@ def get_application(
                 apply_url=job.apply_url,
             ),
             resume_markdown=resume_md,
+            next_step=_candidate_action_hint(app.status, app.execution) if app.status == "requires_human" else None,
         )
     )
 

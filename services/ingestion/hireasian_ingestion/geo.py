@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-GEO_EXTRACTION_VERSION = "geo-1.2"
+GEO_EXTRACTION_VERSION = "geo-1.3"
 
 # Longer aliases first when matching substrings.
 _COUNTRY_ALIASES: list[tuple[str, str, str]] = [
@@ -201,25 +201,68 @@ def _parse_city_region(location: str, country_code: str | None) -> tuple[str | N
     return city, region
 
 
-def extract_remote_eligibility(text: str) -> tuple[str | None, list[str] | None]:
-    """Return (remote_scope, eligible_country_codes). Never invents countries."""
-    if _REMOTE_WORLD.search(text):
-        return "worldwide", None
-    m = _REMOTE_COUNTRY_LIST.search(text)
-    if not m:
-        if re.search(r"\bremote\b", text, re.I):
-            return "unspecified", None
-        return None, None
-    chunk = m.group(1)
+# ponytail: Europe as the job posts mean it (EU + EEA + UK, CH and the rest of geographic Europe).
+_EUROPE = [
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
+    "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+    "AL", "BA", "ME", "MK", "RS", "MD", "UA",
+]
+_US_CITIZEN = re.compile(
+    r"\b(?:u\.?s\.?|united states)\s+citizen(?:ship)?\b[^.]{0,40}?\b(?:required|only|must)\b"
+    r"|\bmust\s+be\s+(?:an?\s+)?(?:u\.?s\.?|united states)\s+citizen",
+    re.I,
+)
+_AUTHORIZED_IN = re.compile(
+    r"\b(?:must|need to|required to)\s+be\s+(?:legally\s+)?(?:authori[sz]ed|eligible|permitted)\s+to\s+work\s+"
+    r"in\s+(?:the\s+)?([A-Za-z][A-Za-z .]{1,30}?)(?=\s*(?:[,;:()]|\.(?:\s|$)|\swithout\b|\sand\b|$))",
+    re.I,
+)
+_REMOTE_PAREN = re.compile(r"\bremote\s*\(\s*([A-Za-z][A-Za-z .,/&]{1,40}?)\s*(?:only\s*)?\)", re.I)
+_EUROPE_ONLY = re.compile(
+    r"\b(?:anywhere|based|located|reside|living)\s+(?:in|within|across)\s+(?:the\s+)?(?:europe|eu|eea|european union)\b"
+    r"|\bremote\s*(?:\(|[-–—,:]|\bin\b|\bwithin\b|\bacross\b)?\s*(?:the\s+)?(?:europe|eu|eea)\b",
+    re.I,
+)
+
+
+def _codes(chunk: str) -> list[str]:
     codes: list[str] = []
-    # Split list segment
     for piece in re.split(r"[,/|&+]| and ", chunk):
         piece = piece.strip()
         if not piece or len(piece) > 40:
             continue
-        cname, code, _ = _match_country(piece)
+        _, code, _ = _match_country(piece)
         if code and code not in codes:
             codes.append(code)
+    return codes
+
+
+def _hard_limit(text: str) -> list[str] | None:
+    """Explicit 'only these countries' statements. They beat any 'work from anywhere' line."""
+    if _US_CITIZEN.search(text):
+        return ["US"]
+    for pattern in (_AUTHORIZED_IN, _REMOTE_PAREN):
+        for m in pattern.finditer(text):
+            codes = _codes(m.group(1))
+            if codes:
+                return codes
+    m = _EUROPE_ONLY.search(text)
+    if m:
+        # "anywhere in Europe, the USA, and Canada": keep the rest of that sentence's list too.
+        tail = re.split(r"[.;!?]\s", text[m.end(): m.end() + 80], maxsplit=1)[0]
+        return list(dict.fromkeys(_EUROPE + _codes(tail)))
+    return None
+
+
+def extract_remote_eligibility(text: str) -> tuple[str | None, list[str] | None]:
+    """Return (remote_scope, eligible_country_codes). Never invents countries."""
+    limited = _hard_limit(text)
+    if limited:
+        return "country_list", limited
+    if _REMOTE_WORLD.search(text):
+        return "worldwide", None
+    m = _REMOTE_COUNTRY_LIST.search(text)
+    codes = _codes(m.group(1)) if m else []
     if codes:
         return "country_list", codes
     if re.search(r"\bremote\b", text, re.I):

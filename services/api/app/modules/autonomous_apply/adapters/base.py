@@ -35,7 +35,7 @@ class Capability:
 @dataclass
 class SubmitResult:
     ok: bool
-    confirmation: str  # accepted | pending | unknown
+    confirmation: str  # accepted | pending | unknown | dry_run
     evidence: dict[str, Any] = field(default_factory=dict)
     error_class: str | None = None
     detail: str | None = None

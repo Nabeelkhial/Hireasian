@@ -117,7 +117,7 @@ export default function AutonomousConsentScreen() {
         <Text style={styles.item}>• Job preferences and limits control selection; missing salary never counts as meeting a salary floor.</Text>
         <Text style={styles.item}>• Sensitive or unclear questions still need your review.</Text>
         <Text style={styles.item}>• You can pause or revoke anytime. Revocation cannot undo an application already accepted by an employer.</Text>
-        <Text style={styles.item}>• Employer career sites (Greenhouse, Lever, Ashby) are off unless you turn them on below. Anything we can't complete stays in your list to finish yourself — we will not fake success.</Text>
+        <Text style={styles.item}>• Employer career sites (Greenhouse, Lever, Ashby) are off unless you turn them on below. Anything we can't complete stays in your list to finish yourself. We never mark it sent without the employer's confirmation.</Text>
       </View>
 
       <View style={styles.card}>
@@ -147,7 +147,7 @@ export default function AutonomousConsentScreen() {
       </View>
       <View style={styles.row}>
         <Text style={styles.rowLabel}>
-          Also apply on employer career sites (Greenhouse, Lever, Ashby) — we fill only your saved
+          Also apply on employer career sites (Greenhouse, Lever, Ashby). We fill only your saved
           answers and stop at CAPTCHAs or unknown questions
         </Text>
         <Switch

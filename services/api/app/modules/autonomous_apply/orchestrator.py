@@ -46,6 +46,7 @@ HANDOFF_REASONS = frozenset({
     "quota_exhausted",
     "adapter_unsupported",
     "adapter_submission_blocked",
+    "work_country_unverified",  # we can't tell if they may work there: they decide
 })
 
 
@@ -457,10 +458,14 @@ def _submit(
         row.status = "failed_retryable"
     elif err == "duplicate":
         row.status = "duplicate_prevented"
-    elif err in ("needs_human",):
-        row.status = "requires_human"
-    elif err in ("blocked_by_provider", "auth_missing"):
-        row.status = "blocked_by_provider" if err == "blocked_by_provider" else "requires_human"
+    elif err in ("needs_human", "auth_missing"):
+        # CAPTCHA, login or an unknown question: park it in "Finish these" with the details ready.
+        row.execution = {**(row.execution or {}), "last_error": result.as_dict()}
+        reason = (result.detail or err) if err == "needs_human" else "adapter_submission_blocked"
+        handoff(session, candidate=candidate, job=job, reasons=[reason], row=row)
+        return {"ok": False, "status": row.status, "error": result.as_dict()}
+    elif err == "blocked_by_provider":
+        row.status = "blocked_by_provider"
     else:
         row.status = "failed_permanent"
     if err != "ambiguous_timeout":

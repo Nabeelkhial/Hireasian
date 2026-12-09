@@ -165,8 +165,8 @@ export default function AutonomousApplyHome() {
       </Pressable>
       <Text style={styles.title}>Autonomous apply</Text>
       <Text style={styles.body}>
-        Assisted apply is the default. Autonomous apply only runs after you opt in, and only for
-        jobs and channels HireAsian is authorised to submit to.
+        When you swipe right on a good match, we fill in the application for you. Where the
+        employer's site allows it, we send it too. Otherwise it waits in Applied for you to finish.
       </Text>
 
       {loading ? (
@@ -192,17 +192,16 @@ export default function AutonomousApplyHome() {
         <>
           <View style={styles.card}>
             <Text style={styles.label}>Current mode</Text>
-            <Text style={styles.value}>{mode === "autonomous" ? "Autonomous" : "Assisted"}</Text>
+            <Text style={styles.value}>{mode === "autonomous" ? (paused ? "Paused" : "On") : "Off"}</Text>
             <Text style={styles.meta}>
-              Consent: {activeConsent ? "Active" : "Not granted"}
-              {paused ? " · Paused" : ""}
+              {activeConsent ? "You've given consent" : "Consent not given yet"}
             </Text>
             {state?.data?.granted_at ? (
-              <Text style={styles.meta}>Granted {new Date(state.data.granted_at).toLocaleString()}</Text>
+              <Text style={styles.meta}>Since {new Date(state.data.granted_at).toLocaleDateString()}</Text>
             ) : null}
             {state?.data ? (
               <Text style={styles.meta}>
-                Limits: {state.data.daily_limit}/day · {state.data.monthly_limit}/month
+                Up to {state.data.daily_limit} a day, {state.data.monthly_limit} a month
               </Text>
             ) : null}
           </View>
@@ -210,25 +209,24 @@ export default function AutonomousApplyHome() {
           <View style={styles.card}>
             <Text style={styles.label}>What it does</Text>
             <Text style={styles.body}>
-              For eligible HireAsian employer jobs (and other channels you explicitly authorise), we
-              may prepare and submit using your approved resume snapshot and stated preferences.
+              Uses your approved resume and answers to apply to jobs you swipe right on, only when the
+              role is open to your country and fits your settings.
             </Text>
-            <Text style={[styles.body, { marginTop: CARD }]}>What it does not do</Text>
+            <Text style={[styles.label, { marginTop: CARD }]}>What it never does</Text>
             <Text style={styles.body}>
-              No CAPTCHA bypass, no invented work authorisation or experience, no silent success, and
-              no submission to Greenhouse/Lever/etc. without employer credentials.
+              Solve CAPTCHAs, invent experience or work authorisation, or mark something sent without
+              the employer's confirmation. If a site asks for a CAPTCHA, it comes back to you.
             </Text>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.label}>Supported channels</Text>
+            <Text style={styles.label}>Where it can send</Text>
             {caps.length === 0 ? (
-              <Text style={styles.meta}>Couldn’t load capabilities.</Text>
+              <Text style={styles.meta}>Couldn’t load this list.</Text>
             ) : (
               caps.map((c) => (
                 <Text key={c.adapter_id} style={styles.meta}>
-                  {c.provider}: {c.submission ? "submission available" : "not available for auto-submit"}
-                  {c.notes ? ` — ${c.notes}` : ""}
+                  {c.provider}: {c.submission ? "sends for you" : "we fill it, you finish"}
                 </Text>
               ))
             )}
@@ -241,24 +239,24 @@ export default function AutonomousApplyHome() {
               onPress={() => router.push("/autonomous-apply/consent")}
               accessibilityRole="button"
             >
-              <Text style={styles.btnPrimaryText}>Review consent & enable</Text>
+              <Text style={styles.btnPrimaryText}>Review and turn on</Text>
             </Pressable>
           ) : (
             <>
               {paused ? (
                 <Pressable style={styles.btnPrimary} disabled={busy} onPress={() => void onResume()}>
-                  <Text style={styles.btnPrimaryText}>Resume autonomous apply</Text>
+                  <Text style={styles.btnPrimaryText}>Resume</Text>
                 </Pressable>
               ) : (
                 <Pressable style={styles.btnSecondary} disabled={busy} onPress={() => void onPause()}>
-                  <Text style={styles.btnSecondaryText}>Pause all</Text>
+                  <Text style={styles.btnSecondaryText}>Pause</Text>
                 </Pressable>
               )}
               <Pressable
                 style={styles.btnSecondary}
                 onPress={() => router.push("/autonomous-apply/queue")}
               >
-                <Text style={styles.btnSecondaryText}>View application queue</Text>
+                <Text style={styles.btnSecondaryText}>See what's queued</Text>
               </Pressable>
               <Pressable
                 style={styles.btnSecondary}
@@ -267,7 +265,7 @@ export default function AutonomousApplyHome() {
                 <Text style={styles.btnSecondaryText}>Manage campaigns</Text>
               </Pressable>
               <Pressable style={styles.btnSecondary} disabled={busy} onPress={() => void switchAssisted()}>
-                <Text style={styles.btnSecondaryText}>Switch back to assisted</Text>
+                <Text style={styles.btnSecondaryText}>Turn off</Text>
               </Pressable>
               <Pressable style={styles.btnDanger} disabled={busy} onPress={onRevoke}>
                 <Text style={styles.btnDangerText}>Revoke consent</Text>

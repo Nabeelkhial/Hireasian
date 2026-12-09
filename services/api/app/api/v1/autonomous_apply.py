@@ -267,7 +267,7 @@ def get_queue(
                 "confirmed": r.confirmed,
                 "created_at": r.created_at.isoformat() if r.created_at else None,
                 "updated_at": r.updated_at.isoformat() if r.updated_at else None,
-                "candidate_action": _candidate_action_hint(r.status),
+                "candidate_action": _candidate_action_hint(r.status, r.execution),
                 "attempts": attempt_rows,
                 "attempt_count": len(attempt_rows),
             }
@@ -279,7 +279,25 @@ def get_queue(
     }
 
 
-def _candidate_action_hint(status: str) -> str:
+_HANDOFF_HINTS = {
+    "captcha": "The employer's site asks for a CAPTCHA. Open it and submit; your answers are ready to copy.",
+    "captcha_after_submit": "We filled the form, then the site asked for a CAPTCHA. Nothing was sent. Open it to finish.",
+    "login": "The employer's site needs you to sign in. Open it to finish; your answers are ready to copy.",
+    "unknown_required_field": "The form asks a question we can't answer for you. Open it to finish.",
+    "validation_error_after_submit": "The form rejected an answer. Nothing was sent. Open it to check and finish.",
+    "country_not_eligible": "This role is limited to countries you didn't list.",
+    "work_country_unverified": "This role is limited to certain countries. Check you can work there, then apply.",
+    "plan_inactive": "Autonomous apply needs an active plan. You can still apply yourself.",
+    "consent_daily_limit": "You hit today's autonomous limit. Apply yourself or wait until tomorrow.",
+}
+
+
+def _candidate_action_hint(status: str, execution: dict | None = None) -> str:
+    if status == "requires_human":
+        for reason in (execution or {}).get("handoff_reasons") or []:
+            if reason in _HANDOFF_HINTS:
+                return _HANDOFF_HINTS[reason]
+        return "We couldn't send this one for you. Open it to finish; your answers are ready to copy."
     return {
         "queued": "Waiting in queue — you can cancel before submission.",
         "preparing": "Preparing your package.",
@@ -358,7 +376,7 @@ def get_application_detail(
             },
             "execution": row.execution or {},
             "updated_at": row.updated_at.isoformat() if row.updated_at else None,
-            "candidate_action": _candidate_action_hint(row.status),
+            "candidate_action": _candidate_action_hint(row.status, row.execution),
         },
         "note": "Attempt rows reflect server audit only — not employer hiring decisions",
     }

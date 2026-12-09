@@ -834,3 +834,38 @@ def ingestion_coverage(session: Session = Depends(get_session)) -> CoverageOut:
         active_jobs=active_jobs,
         note="Board count is not job supply. Prefer active_jobs and jobs_by_*.",
     )
+
+
+@router.get("/ops/autonomous-apply/outcomes")
+def autonomous_apply_outcomes(session: Session = Depends(get_session)) -> dict[str, Any]:
+    """The number that matters: of autonomous attempts, how many the employer confirmed, per site."""
+    from app.models.application import Application
+
+    rows = session.execute(
+        select(Job.source, Application.status, func.count())
+        .join(Job, Job.id == Application.job_id)
+        .where(Application.application_mode == "autonomous")
+        .group_by(Job.source, Application.status)
+    ).all()
+    return {"data": outcome_summary(rows)}
+
+
+_SENT = {"applied"}
+_HANDED_OFF = {"requires_human", "blocked_by_provider", "needs_candidate_review"}
+_IN_FLIGHT = {"queued", "preparing", "ready", "submitting", "submitted_unconfirmed", "submission_unknown"}
+
+
+def outcome_summary(rows) -> dict[str, Any]:
+    """rows: (source, status, count). Rates are over finished attempts only (in-flight excluded)."""
+    by_source: dict[str, dict[str, int]] = {}
+    for source, status, count in rows:
+        b = by_source.setdefault(source or "unknown", {"sent": 0, "handed_off": 0, "in_flight": 0, "other": 0})
+        key = "sent" if status in _SENT else "handed_off" if status in _HANDED_OFF else "in_flight" if status in _IN_FLIGHT else "other"
+        b[key] += int(count)
+    for b in by_source.values():
+        done = b["sent"] + b["handed_off"] + b["other"]
+        b["sent_rate"] = round(b["sent"] / done, 3) if done else None
+    total = {k: sum(b[k] for b in by_source.values()) for k in ("sent", "handed_off", "in_flight", "other")}
+    done = total["sent"] + total["handed_off"] + total["other"]
+    total["sent_rate"] = round(total["sent"] / done, 3) if done else None
+    return {"total": total, "by_source": by_source}

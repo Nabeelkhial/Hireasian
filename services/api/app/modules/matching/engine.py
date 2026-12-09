@@ -7,6 +7,8 @@ Protected characteristics are never used.
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
@@ -61,12 +63,30 @@ class MatchExplanation:
         return d
 
 
+_STOP = frozenset("and the with for from into that this our your are was were has have of to in on at by".split())
+
+
 def _tokens(text: str) -> set[str]:
     return {
         t
         for t in "".join(ch.lower() if ch.isalnum() else " " for ch in text).split()
-        if len(t) > 2
+        if len(t) > 2 and t not in _STOP
     }
+
+
+def _skill_pattern(skill: str) -> re.Pattern[str]:
+    """Whole-word phrase; words of 6+ letters match on their first 6 ("management" ~ "manager")."""
+    parts = [re.escape(w[:6]) + r"\w*" if len(w) >= 6 else re.escape(w) for w in skill.lower().split()]
+    return re.compile(r"(?<![\w+#.])" + r"\s+".join(parts) + r"(?![\w+#])", re.I)
+
+
+def _has_evidence(skill: str, skills_text: str, resume_text: str) -> bool:
+    # ponytail: regex phrase match, not semantic; short tokens ("go", "ml") only count from
+    # listed skills so "go-to-market" prose can't claim Go. Swap for embeddings if recall matters.
+    if skill.lower() in skills_text.lower().split("\n"):
+        return True
+    pat = _skill_pattern(skill)
+    return bool(pat.search(skills_text) or (len(skill) > 3 and pat.search(resume_text)))
 
 
 def _norm_skills(values: list[Any]) -> list[str]:
@@ -127,8 +147,14 @@ def match_job_to_candidate(
     required = _job_required_skills(job)
     preferred: list[str] = []  # reserved when job schema adds preferred_skills
 
-    skills_matched = [s for s in required if s.lower() in cand_skill_set]
-    skills_missing = [s for s in required if s.lower() not in cand_skill_set]
+    # Evidence comes from the candidate's own skills, titles and confirmed bullets.
+    skills_text = "\n".join(cand_skills)
+    resume_text = "\n".join(
+        str(f.get("value") or "") for f in (facts or [])
+        if isinstance(f, dict) and f.get("kind") in ("role", "experience", "summary", "skill", "project")
+    ) + "\n" + "\n".join(str(r) for r in intel.get("roles") or [])
+    skills_matched = [s for s in required if _has_evidence(s, skills_text, resume_text)]
+    skills_missing = [s for s in required if s not in skills_matched]
 
     # Token overlap for soft skill signal when job has no structured skills
     job_blob = " ".join(
@@ -214,8 +240,9 @@ def match_job_to_candidate(
 
     # --- Experience / seniority ---
     job_sen = _seniority_bucket(job.seniority or job.title)
-    cand_sen = _seniority_bucket(intel.get("seniority"))
     cand_roles = intel.get("roles") or []
+    # No stated seniority: read it from the most recent role title (listed first on a CV).
+    cand_sen = _seniority_bucket(intel.get("seniority") or (str(cand_roles[0]) if cand_roles else None))
     cand_has_core = bool(cand_skills or cand_roles)
     # Do not infer candidate seniority from job title alone on sparse profiles
     seniority_scorable = bool(intel.get("seniority")) or (

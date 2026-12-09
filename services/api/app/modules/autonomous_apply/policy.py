@@ -62,6 +62,26 @@ def _prefs_match(candidate: Candidate, consent: AutonomousApplyConsent, job: Job
     return reasons
 
 
+def _work_countries(candidate: Candidate) -> set[str]:
+    """ISO-2 codes the candidate said they can work from (never inferred from free text)."""
+    profile = candidate.profile or {}
+    codes = [profile.get("country_code"), *(profile.get("preferred_countries") or [])]
+    if len(str(candidate.country or "").strip()) == 2:
+        codes.append(candidate.country)
+    return {str(c).strip().upper() for c in codes if c and len(str(c).strip()) == 2}
+
+
+def _country_reason(candidate: Candidate, job: Job) -> str | None:
+    """Country-limited roles (e.g. remote, US only) need the candidate's country on the list."""
+    elig = {str(c).upper() for c in (job.eligible_countries or []) if c} if isinstance(job.eligible_countries, list) else set()
+    if not elig:
+        return None
+    mine = _work_countries(candidate)
+    if not mine:
+        return "work_country_unverified"
+    return None if mine & elig else "country_not_eligible"
+
+
 def evaluate(
     session: Session,
     *,
@@ -85,6 +105,9 @@ def evaluate(
         reasons.append("resume_not_ready")
     if not has_active_plan(candidate):
         reasons.append("plan_inactive")
+    country = _country_reason(candidate, job)
+    if country:
+        reasons.append(country)
 
     existing = session.scalar(
         select(Application).where(

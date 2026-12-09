@@ -63,3 +63,16 @@ export function undoDecision(state: DeckState): DeckState {
 export function isEmpty(state: DeckState): boolean {
   return state.index >= state.jobs.length;
 }
+
+export type AutoResult = { enqueued?: boolean; handoff?: boolean; reason?: string; policy?: { reasons?: string[] } } | null;
+
+/** What a right swipe actually did, once the server answers. Undefined keeps the deck's default. */
+export function autoApplyToast(r: AutoResult | undefined): string | undefined {
+  if (!r) return undefined;
+  if (r.enqueued) return "Applying for you. Track it in Applied";
+  if (r.handoff) return "Ready for you to finish. See Applied";
+  if (r.reason === "duplicate_or_in_flight") return "Already applying to this one";
+  if (r.policy?.reasons?.includes("country_not_eligible")) return "Saved. This role isn't open to your country";
+  if (r.reason === "ineligible") return "Saved. Not a fit for auto-apply";
+  return undefined;
+}

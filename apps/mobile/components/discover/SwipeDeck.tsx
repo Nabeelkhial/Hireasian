@@ -41,7 +41,8 @@ function hapticSuccess() {
 
 type Props = {
   jobs: SwipeCardJob[];
-  onDecision?: (jobId: string, decision: Decision) => void;
+  /** May resolve to a toast that replaces the default once the server says what happened. */
+  onDecision?: (jobId: string, decision: Decision) => void | Promise<string | void>;
   onUndo?: (jobId: string) => void;
   emptyTitle?: string;
   emptyBody?: string;
@@ -100,7 +101,9 @@ export function SwipeDeck({
       setState((prev) => {
         if (prev.index >= prev.jobs.length) return prev;
         const jobId = prev.jobs[prev.index].id;
-        onDecision?.(jobId, decision);
+        void Promise.resolve(onDecision?.(jobId, decision)).then((msg) => {
+          if (msg) setState((s) => (s.history.at(-1)?.jobId === jobId ? { ...s, toast: msg } : s));
+        });
         return applyDecision(prev, decision);
       });
       dx.value = 0;

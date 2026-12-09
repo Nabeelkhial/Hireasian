@@ -35,7 +35,13 @@ def build_snapshot(candidate: Candidate, job: Job) -> dict[str, Any]:
         "first": candidate.first,
         "last": candidate.last,
         "country": candidate.country,
-        "phone": candidate.phone,
+        # Phone typed on the CV counts when the account has none.
+        "phone": candidate.phone or next(
+            (str(f.get("value")) for f in candidate.resume_facts or []
+             if isinstance(f, dict) and f.get("kind") == "contact" and "@" not in str(f.get("value"))
+             and sum(c.isdigit() for c in str(f.get("value"))) >= 7),
+            None,
+        ),
         "resume_status": candidate.resume_status,
         "resume_file_name": candidate.resume_file_name,
         "resume_text_hash": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,

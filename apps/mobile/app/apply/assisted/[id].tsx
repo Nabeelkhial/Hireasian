@@ -179,7 +179,7 @@ export default function AssistedApplyScreen() {
 
   const runFillStep = useCallback(async () => {
     if (!ctx) {
-      setStatusPill("Autofill unavailable — retry context");
+      setStatusPill("Autofill unavailable. Retry context");
       return;
     }
     setBusy(true);
@@ -210,6 +210,16 @@ export default function AssistedApplyScreen() {
       setBusy(false);
     }
   }, [ctx, fillOnce, scanOnce]);
+
+  // Fill once on its own when the page and your answers are both ready: you only solve the
+  // CAPTCHA and press Submit. Later steps of multi-page forms still use "Fill Step".
+  const [pageLoaded, setPageLoaded] = useState(false);
+  const autoFilled = useRef(false);
+  useEffect(() => {
+    if (!pageLoaded || !ctx || autoFilled.current) return;
+    autoFilled.current = true;
+    void runFillStep();
+  }, [pageLoaded, ctx, runFillStep]);
 
   const saveAndFillOne = useCallback(
     async (item: FieldAssignment) => {
@@ -336,6 +346,7 @@ export default function AssistedApplyScreen() {
           source={{ uri: applyUrl }}
           style={styles.webview}
           onMessage={onMessage}
+          onLoadEnd={() => setPageLoaded(true)}
           startInLoadingState
           javaScriptEnabled
           // ATS session cookies stay in the WebView jar — we never read them.

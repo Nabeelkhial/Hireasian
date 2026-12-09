@@ -74,3 +74,36 @@ def test_tpm_pdf_layout_extracts_bullets_degree_cert_and_specificity():
     assert ach["score"] and ach["score"] > 0
     chrono_dim = next(d for d in quality["dimensions"] if d["key"] == "date_chronology_consistency")
     assert chrono_dim["score"] is not None and chrono_dim["score"] >= 3
+
+
+def test_pipe_separated_layout_with_running_header():
+    # Pipe-separated titles, a name repeated as a page header, wrapped skill rows.
+    from app.services.resume_parse import parse_resume_text
+
+    text = """Ada Tan
+Product Lead | Web3 and AI
+Core Skills
+Web3: Layer 1 and EVM ecosystems | DEX and NFT marketplaces | ERC-
+3643 security tokens | Solana
+AI: Model refinement with
+ML teams | RAG
+Experience
+Senior Product Manager | Vaultrix, Islamabad | Dec 2025 - Present
+Lead a 15-person team of engineers, designers and remote contributors. Set priorities,
+review work and coach the team.
+Ada Tan
+Page 1 of 2
+Head of Product (Consulting Engagement)| MalkiatX Technologies, Islamabad |
+Jun 2026 - Sep 2026
+Designed the product and system architecture with the co-founder: permissioned
+EVM chain and KYC rails.
+"""
+    facts = parse_resume_text(text)
+    roles = [f.value for f in facts if f.kind == "role" and not f.value.startswith("Likely targeting")]
+    skills = {f.value for f in facts if f.kind == "skill"}
+    assert roles == [
+        "Senior Product Manager | Vaultrix, Islamabad · Dec 2025 - Present",
+        "Head of Product (Consulting Engagement)| MalkiatX Technologies, Islamabad · Jun 2026 - Sep 2026",
+    ]
+    assert {"ERC-3643 security tokens", "DEX and NFT marketplaces", "Model refinement with ML teams"} <= skills
+    assert not any("Ada Tan" in f.value for f in facts if f.kind in ("role", "experience"))

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import re
 import uuid
 from dataclasses import dataclass, replace
@@ -29,7 +30,10 @@ class NormalizedJob:
 def strip_html(value: str | None) -> str | None:
     if not value:
         return None
-    text = _TAG_RE.sub(" ", value)
+    # Greenhouse sends entity-escaped HTML ("&lt;p&gt;"): decode, strip tags, then decode
+    # the text's own entities ("&amp;nbsp;" -> "&nbsp;" -> " ").
+    text = _TAG_RE.sub(" ", html.unescape(value))
+    text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"\s+", " ", text).strip()
     return text or None
 

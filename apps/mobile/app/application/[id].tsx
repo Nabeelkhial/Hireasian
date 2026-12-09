@@ -55,6 +55,7 @@ type Detail = {
     apply_url?: string | null;
   };
   resume_markdown?: string;
+  next_step?: string | null;
 };
 
 function fmt(iso?: string | null) {
@@ -256,6 +257,7 @@ export default function ApplicationDetailScreen() {
                   </View>
                 ))}
               </View>
+              {data.next_step ? <Text style={styles.inviteNote}>{data.next_step}</Text> : null}
               {data.status === "submitted_unconfirmed" ? (
                 <Text style={styles.inviteNote}>
                   Applied is only marked after you confirm or a confirmation email arrives.
@@ -373,6 +375,7 @@ export default function ApplicationDetailScreen() {
 
           {data.status === "awaiting_approval" ||
           data.status === "approved" ||
+          data.status === "requires_human" ||
           data.status === "submitted_unconfirmed" ? (
             <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
               {data.status === "awaiting_approval" ? (
@@ -384,10 +387,14 @@ export default function ApplicationDetailScreen() {
                   }
                 />
               ) : null}
-              {data.status === "approved" || data.status === "submitted_unconfirmed" ? (
+              {data.status === "approved" ||
+              data.status === "requires_human" ||
+              data.status === "submitted_unconfirmed" ? (
                 <Button
                   label={
-                    data.status === "approved" ? "Submit on employer site" : "Reopen employer form"
+                    data.status === "submitted_unconfirmed"
+                      ? "Reopen employer form"
+                      : "Finish on employer site"
                   }
                   variant="jade"
                   onPress={() =>

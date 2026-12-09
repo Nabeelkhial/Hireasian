@@ -209,7 +209,10 @@ def _looks_like_role_title(line: str) -> bool:
     # Long punctuated sentences are achievements (e.g. "Lead platform APIs….")
     if (s.endswith(".") or len(s) > 90) and _ACTION_START_RE.match(s):
         return False
-    if "—" in s or " – " in s or " - " in s:
+    # Wrapped achievement ("Lead a 15-person team of engineers, designers ...") vs a short title.
+    if _ACTION_START_RE.match(s) and (len(s) > 60 or ", " in s or ". " in s) and "|" not in s:
+        return False
+    if "—" in s or " – " in s or " - " in s or "|" in s:
         # Degree/cert lines also use em dashes — not employment titles.
         if _DEGREE_TOKEN_RE.search(s) or _CERT_TOKEN_RE.search(s):
             return False
@@ -217,7 +220,7 @@ def _looks_like_role_title(line: str) -> bool:
     # Common job-ish tokens without requiring a date on the same line
     return bool(
         re.search(
-            r"\b(intern|engineer|manager|designer|analyst|ambassador|lead|director|"
+            r"\b(intern|engineer|manager|designer|analyst|ambassador|lead|director|head|"
             r"developer|consultant|specialist|coordinator|associate|officer|founder)\b",
             low,
         )
@@ -370,15 +373,16 @@ def _emit_education_or_cert(facts: list[ResumeFact], line: str) -> None:
 def _emit_skill_tokens(facts: list[ResumeFact], line: str) -> None:
     """Pull explicit skill tokens from a skills-section line without inventing."""
     body = re.sub(r"^[^:]{1,40}:\s*", "", line.strip())
-    for tok in re.split(r"[,;]|·|•", body):
+    for tok in re.split(r"[,;|]|·|•", body):
         skill = tok.strip(" \t-–—/")
         if not skill or len(skill) < 2 or len(skill) > 48:
             continue
         words = skill.split()
         # Skip sentence fragments / metric phrases / ultra-generic tokens
-        if len(words) > 3:
+        if len(words) > 5:
             continue
-        if any(ch.isdigit() or ch == "$" for ch in skill):
+        # Metrics ("5 years", "$2M", "40%") are not skills; "ERC-3643" and "B2B" are.
+        if skill[0].isdigit() or "$" in skill or "%" in skill:
             continue
         if skill.lower() in {
             "discovery",
@@ -412,6 +416,10 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
     if phones:
         facts.append(ResumeFact("contact", phones[0].strip(), "resume", True, "regex:phone"))
 
+    # PDF exports repeat the name as a page header; drop it after its first line.
+    name_line = next((ln.strip() for ln in raw_lines if ln.strip()), "")
+    skill_carry = ""  # "ERC-" wrapped onto "3643 security tokens"
+
     section: str | None = None
     pending_role: str | None = None
     pending_bullet: str | None = None
@@ -431,7 +439,7 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
     def flush_role(title: str, dates: str = "") -> None:
         nonlocal role_count, active_role
         flush_bullet()
-        value = " · ".join(p for p in [title.strip(), dates.strip()] if p)
+        value = " · ".join(p for p in [title.strip(" |"), dates.strip()] if p)
         if not value:
             return
         facts.append(
@@ -465,8 +473,7 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         bullet_m = BULLET_RE.match(content) if level == 0 else None
         line = bullet_m.group(1).strip() if bullet_m else content
 
-        if _PAGE_FOOTER_RE.search(line):
-            flush_bullet()
+        if _PAGE_FOOTER_RE.search(line) or (section and name_line and line == name_line):
             continue
 
         if level == 1 and not section:
@@ -563,6 +570,10 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         if section == "skills":
             flush_bullet()
             if level == 0 and not bullet_m:
+                line, skill_carry = (skill_carry + ("" if skill_carry.endswith("-") else " ") + line).strip(), ""
+                if line.endswith("-") or re.search(r"\b(with|and|of|for|to|in)$", line):
+                    skill_carry = line
+                    continue
                 _emit_skill_tokens(facts, line)
             continue
 
