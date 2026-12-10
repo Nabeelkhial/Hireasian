@@ -13,6 +13,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from hireasian_ingestion.enrichment import SKILL_ALIASES, canonical_skill
+
 from app.models.job import Job
 from app.modules.intelligence.profile import build_candidate_intelligence
 from app.modules.profile.facts import PROTECTED_KEYS, scrubbed_profile_view
@@ -81,6 +83,12 @@ def _skill_pattern(skill: str) -> re.Pattern[str]:
 
 
 def _has_evidence(skill: str, skills_text: str, resume_text: str) -> bool:
+    # Any spelling counts: a resume saying "Golang" or "k8s" evidences "go" / "kubernetes".
+    names = (skill, *SKILL_ALIASES.get(skill.lower(), ()))
+    return any(_has_evidence_one(n, skills_text, resume_text) for n in names)
+
+
+def _has_evidence_one(skill: str, skills_text: str, resume_text: str) -> bool:
     # ponytail: regex phrase match, not semantic; short tokens ("go", "ml") only count from
     # listed skills so "go-to-market" prose can't claim Go. Swap for embeddings if recall matters.
     if skill.lower() in skills_text.lower().split("\n"):
@@ -103,9 +111,40 @@ def _norm_skills(values: list[Any]) -> list[str]:
 
 def _job_required_skills(job: Job) -> list[str]:
     if isinstance(job.skills, list) and job.skills:
-        return _norm_skills(job.skills)
+        # Older rows list "go" and "golang" separately; fold them into one requirement.
+        return _norm_skills([canonical_skill(str(v)) for v in job.skills])
     # Soft extract from title tokens only — not invented requirements
     return []
+
+
+# Title words that say nothing about the kind of work.
+_TITLE_NOISE = frozenset(
+    "senior sr junior jr lead staff principal head chief of and the for to in at with ii iii iv "
+    "intern internship associate remote hybrid onsite part time full contract temporary new "
+    "present jan feb mar apr may jun jul aug sep oct nov dec m f d w x mwd mfd".split()
+)
+# Generic job nouns: they count, but at half weight ("Account Manager" is not a "Product Manager").
+_TITLE_GENERIC = frozenset("manager management director officer specialist coordinator consultant".split())
+
+
+def _title_tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z]{2,}", (text or "").lower()) if t not in _TITLE_NOISE}
+
+
+def role_overlap(job_title: str, candidate_titles: list[Any]) -> tuple[float, bool] | None:
+    """(score 0..1, any core word shared) between a job title and the candidate's own titles.
+
+    ponytail: word overlap, so synonyms ("Product Owner" vs "Product Manager") only half-match.
+    Add a small synonym map if that shows up in real rankings.
+    """
+    job = _title_tokens(job_title)
+    # "Acme | Product Manager, Sonic AI Engine · 2024" -> "Product Manager": the title, not company or product.
+    cand = _title_tokens(" ".join(str(t).split("·")[0].split("|")[-1].split(",")[0] for t in candidate_titles))
+    if not job or not cand:
+        return None
+    core, generic = job - _TITLE_GENERIC, job & _TITLE_GENERIC
+    hit = len(core & cand) + 0.5 * len(generic & cand)
+    return hit / (len(core) + 0.5 * len(generic)), bool(core & cand) or not core
 
 
 def _seniority_bucket(text: str | None) -> str:
@@ -224,6 +263,15 @@ def match_job_to_candidate(
                 "required_skills", "Required skills", None, False, "Insufficient data", False
             )
         )
+
+    # --- Role: is this the same kind of work as the candidate's own titles? ---
+    # Not a weighted dimension: it only explains, and caps clearly different jobs below.
+    role = role_overlap(job.title, intel.get("roles") or [])
+    if role is not None:
+        if role[0] >= 0.5:
+            positives.append("Same kind of role as your past titles")
+        elif not role[1]:
+            concerns.append("Different kind of role from your past titles")
 
     if preferred and cand_skills:
         pref_hit = [s for s in preferred if s.lower() in cand_skill_set]
@@ -443,6 +491,8 @@ def match_job_to_candidate(
         weight_sum = sum(W[d.key] for d in available)
         raw = sum(W[d.key] * float(d.score) for d in available) / weight_sum
         overall = int(round(100 * raw))
+        if role is not None and not role[1]:
+            overall = min(overall, 59)  # skill keywords alone can't make a different job a top match
         if hard_fail:
             overall = min(overall, 35)
             concerns.append("Hard requirement concern flagged — review carefully")

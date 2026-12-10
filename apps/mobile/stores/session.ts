@@ -27,6 +27,8 @@ export type SessionCandidate = {
   email_verified?: boolean;
   discoverable_to_employers?: boolean;
   share_resume_on_apply?: boolean;
+  /** Server runs a free launch: every feature is free, so the app never sells a plan. */
+  free_launch?: boolean;
 };
 
 type SessionState = {
@@ -63,6 +65,7 @@ export function mapSessionCandidate(body: Record<string, unknown>): SessionCandi
     discoverable_to_employers: Boolean(body.discoverable_to_employers),
     share_resume_on_apply:
       body.share_resume_on_apply === undefined ? true : Boolean(body.share_resume_on_apply),
+    free_launch: Boolean(body.free_launch),
   };
 }
 

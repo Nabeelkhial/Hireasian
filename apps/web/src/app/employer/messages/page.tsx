@@ -103,7 +103,7 @@ function MotionSafeNote() {
       className="rounded-[var(--radius-card)] border border-[color:var(--color-line)] bg-[color:var(--color-surface)] p-4 text-[length:var(--fontSize-small)] text-[color:var(--color-muted)]"
       role="note"
     >
-      Messages stay on HireAsian. When you choose the email channel, delivery is{" "}
+      Messages stay on OpenJobClaw. When you choose the email channel, delivery is{" "}
       <strong className="font-semibold text-[color:var(--color-ink)]">queued</strong>, not sent — we
       do not claim delivery without ESP acknowledgement.
     </div>

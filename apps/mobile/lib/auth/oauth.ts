@@ -12,7 +12,7 @@ const SUPABASE_URL = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/,
 export const oauthConfigured = Boolean(SUPABASE_URL);
 
 /**
- * Google / Apple via Supabase Auth in the system browser, then exchanged for a HireAsian session.
+ * Google / Apple via Supabase Auth in the system browser, then exchanged for a OpenJobClaw session.
  * ponytail: web flow for both; native Sign in with Apple (expo-apple-authentication) is the iOS upgrade.
  * Returns null when the user closes the browser.
  */

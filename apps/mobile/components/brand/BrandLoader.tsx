@@ -26,7 +26,7 @@ type Props = {
 };
 
 /**
- * HireAsian branded loader — purpose: state indication + perceived speed.
+ * OpenJobClaw branded loader — purpose: state indication + perceived speed.
  * Signature: stacked job cards (product metaphor) + jade ring + mark.
  * Reduced motion: static mark + label, no loops.
  */
@@ -169,7 +169,7 @@ export function BrandLoader({
           style={[styles.wordmark, styles.wordmarkSplash]}
           accessibilityRole="header"
         >
-          HireAsian
+          OpenJobClaw
         </Text>
       ) : null}
 

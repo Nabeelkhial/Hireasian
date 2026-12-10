@@ -440,9 +440,9 @@ def occupation_pack_meta() -> dict[str, Any]:
         "occupation_pack_version": OCCUPATION_PACK_VERSION,
         "occupation_count": len(_OCCUPATIONS),
         "pathway_count": len(_PATHWAYS),
-        "note": "HireAsian native occupation seed — not ESCO/O*NET. Illustrative pathways only.",
+        "note": "OpenJobClaw native occupation seed — not ESCO/O*NET. Illustrative pathways only.",
         "attribution": {
-            "hireasian_native": "HireAsian canonical occupation pack (native).",
+            "hireasian_native": "OpenJobClaw canonical occupation pack (native).",
             "esco": None,
             "onet": None,
         },

@@ -5,7 +5,7 @@ export default function TermsPage() {
     <main className="mx-auto min-h-screen max-w-2xl px-6 py-12">
       <p className="text-sm text-[color:var(--color-muted)]">
         <Link href="/" className="underline-offset-2 hover:underline">
-          HireAsian
+          OpenJobClaw
         </Link>
       </p>
       <h1
@@ -19,7 +19,7 @@ export default function TermsPage() {
       </p>
       <div className="mt-8 space-y-4 text-[15px] leading-relaxed text-[color:var(--color-ink)]">
         <p>
-          HireAsian provides job discovery, matching, resume tools, and employer
+          OpenJobClaw provides job discovery, matching, resume tools, and employer
           hiring workflows for candidates and employers worldwide. Geographic
           corridors are go-to-market priorities, not platform restrictions.
         </p>
@@ -30,7 +30,7 @@ export default function TermsPage() {
         </p>
         <p>
           Assisted apply is the default. Autonomous apply, where available,
-          requires separate consent and only targets eligible HireAsian
+          requires separate consent and only targets eligible OpenJobClaw
           employer jobs. We do not claim an application was submitted without
           evidence.
         </p>

@@ -14,9 +14,11 @@ class GreenhouseAdapter:
         self._client = client
 
     def fetch_normalized(self, board: BoardRef) -> list[NormalizedJob]:
-        payload = fetch_greenhouse_board(board.board_identifier, client=self._client)
+        # EU-hosted boards ("slug@eu") are served by the same public API.
+        token = board.board_identifier.partition("@")[0]
+        payload = fetch_greenhouse_board(token, client=self._client)
         return parse_greenhouse_board(
             payload,
-            board_token=board.board_identifier,
+            board_token=token,
             company_name=board.company_name,
         )

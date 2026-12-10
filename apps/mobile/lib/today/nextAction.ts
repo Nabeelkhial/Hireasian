@@ -34,10 +34,12 @@ export const RI_ACTION_THRESHOLD = 70;
 export function deriveNextAction(input: {
   signedIn: boolean;
   resumeReady: boolean;
+  /** "draft": uploaded but not reviewed yet. */
+  resumeStatus?: string | null;
   ri: RiAnalysis | null;
   topRec: TopRec | null;
 }): NextAction {
-  const { signedIn, resumeReady, ri, topRec } = input;
+  const { signedIn, resumeReady, resumeStatus, ri, topRec } = input;
   if (!signedIn) {
     return {
       kind: "profile",
@@ -45,6 +47,16 @@ export function deriveNextAction(input: {
       body: "A few preferences unlock Discover. Ranking never uses name, photo, or nationality.",
       cta: "Continue",
       href: "/welcome",
+      score: null,
+    };
+  }
+  if (!resumeReady && resumeStatus === "draft") {
+    return {
+      kind: "resume",
+      title: "Review your resume",
+      body: "Confirm what we read from it. Only confirmed facts are used for matching and applications.",
+      cta: "Review",
+      href: "/resume",
       score: null,
     };
   }

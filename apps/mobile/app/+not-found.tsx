@@ -32,7 +32,7 @@ export default function NotFoundScreen() {
         title={employerish ? "Employer tools are on the web" : "We couldn’t find that screen"}
         body={
           employerish
-            ? "Hiring dashboards live on HireAsian for web. Candidates stay in the app."
+            ? "Hiring dashboards live on OpenJobClaw for web. Candidates stay in the app."
             : "The link may be old or mistyped. Head home and pick up where you left off."
         }
         actionLabel={employerish ? "See how to continue" : "Go home"}

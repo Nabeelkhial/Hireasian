@@ -3,6 +3,7 @@ import { userFacingApiError } from "@/lib/apiErrors";
 import Svg, { Path } from "react-native-svg";
 import { easeOutStrong } from "@/lib/motion/easing";
 import { EnterUp } from "@/components/job/EnterUp";
+import { JobListRow } from "@/components/list/JobListRow";
 import { FitBars } from "@/components/job/FitBars";
 import { MorphIcon } from "@/components/motion/MorphIcon";
 import { PressScale } from "@/components/motion/PressScale";
@@ -122,12 +123,25 @@ export default function JobDetailScreen() {
   const [match, setMatch] = useState<MatchExplain | null>(null);
   const [matchStatus, setMatchStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // Similar roles, already filtered server-side to ones open to this candidate's work country.
+  const [similar, setSimilar] = useState<{ id: string; title: string; company_name: string; location?: string | null }[]>([]);
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    apiGet<{ data: typeof similar }>(`/api/v1/jobs/${id}/related?limit=3`)
+      .then((b) => live && setSimilar(b.data))
+      .catch(() => live && setSimilar([])); // optional section: the Discover link below still works
+    return () => {
+      live = false;
+    };
+  }, [id]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const accessToken = useSessionStore((s) => s.accessToken);
   const canPrepare = useSessionStore((s) => s.candidate?.can_prepare);
   const resumeReady = useSessionStore((s) => s.candidate?.resume_ready);
+  const freeLaunch = useSessionStore((s) => s.candidate?.free_launch);
 
   const loadMatch = useCallback(async () => {
     if (!id || !accessToken) {
@@ -212,7 +226,7 @@ export default function JobDetailScreen() {
     if (!job) return null;
     const hint = job.application_channel_hint;
     if (hint === "hireasian_inplatform_possible") {
-      return "Apply on HireAsian — nothing is sent without your OK";
+      return "Apply on OpenJobClaw — nothing is sent without your OK";
     }
     if (hint === "external_assisted_or_blocked") {
       return "Applies on the company site — we help you fill it in";
@@ -518,6 +532,16 @@ export default function JobDetailScreen() {
 
             <EnterUp delayMs={280} style={styles.section}>
               <Text style={styles.sectionLabel}>Similar opportunities</Text>
+              {similar.map((j, i) => (
+                <JobListRow
+                  key={j.id}
+                  title={j.title}
+                  companyName={j.company_name}
+                  subtitle={joinMeta(j.company_name, j.location)}
+                  isLast={i === similar.length - 1}
+                  onPress={() => router.push({ pathname: "/job/[id]", params: { id: j.id } })}
+                />
+              ))}
               <Pressable
                 accessibilityRole="button"
                 onPress={() =>
@@ -586,7 +610,9 @@ export default function JobDetailScreen() {
                   : !resumeReady
                     ? "Add resume to prepare"
                     : !canPrepare
-                      ? "Subscribe to prepare"
+                      ? freeLaunch
+                        ? "Daily limit reached"
+                        : "Subscribe to prepare"
                       : "Prepare application"}
               </Text>
             </PressScale>

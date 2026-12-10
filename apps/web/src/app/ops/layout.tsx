@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Ops · HireAsian",
+  title: "Ops · OpenJobClaw",
   description: "Internal operations console",
 };
 

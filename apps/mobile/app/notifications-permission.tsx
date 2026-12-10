@@ -82,7 +82,7 @@ export default function NotificationsPermissionScreen() {
     {
       key: "in_app_enabled",
       title: "In-app alerts",
-      body: "Matches, replies and reminders in your HireAsian inbox. Active in this build.",
+      body: "Matches, replies and reminders in your OpenJobClaw inbox. Active in this build.",
     },
     {
       key: "email_enabled",

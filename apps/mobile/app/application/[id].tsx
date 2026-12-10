@@ -324,7 +324,7 @@ export default function ApplicationDetailScreen() {
                 <View style={styles.emptyCard} accessibilityRole="summary">
                   <Text style={styles.emptyTitle}>No interviews yet</Text>
                   <Text style={styles.emptyBody}>
-                    If the employer schedules one through HireAsian, it shows up here. We
+                    If the employer schedules one through OpenJobClaw, it shows up here. We
                     don’t guess interview dates from your status.
                   </Text>
                 </View>

@@ -1,4 +1,4 @@
-# HireAsian
+# OpenJobClaw
 
 AI-native job marketplace. Candidate mobile app first (Expo), public web (Next.js), FastAPI backend.
 

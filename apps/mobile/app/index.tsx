@@ -16,7 +16,7 @@ export default function Index() {
   }, [router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.paper }} accessibilityLabel="Loading HireAsian">
+    <View style={{ flex: 1, backgroundColor: theme.paper }} accessibilityLabel="Loading OpenJobClaw">
       <Redirect href="/welcome" />
     </View>
   );

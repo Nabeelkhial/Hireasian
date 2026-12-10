@@ -1,0 +1,59 @@
+# Production override for one AWS EC2 server. Run from the repo root:
+#   docker compose --env-file .env.production -f docker-compose.yml -f deploy/aws/docker-compose.prod.yml up -d --build
+# Only Caddy (80/443) is reachable from outside; everything else stays on the private network.
+# ponytail: one server, local Postgres with nightly S3 backups. Move Postgres to RDS when the
+# database outgrows the disk or downtime for a server restart stops being acceptable.
+
+x-app-env: &app-env
+  HIREASIAN_ENV: production
+  HIREASIAN_FREE_LAUNCH: "1"
+  REQUIRE_EMAIL_VERIFICATION: "false"
+  AUTO_SUBMIT_LIVE: "0"
+  REDIS_URL: redis://redis:6379/0
+  TYPESENSE_API_KEY: ${TYPESENSE_API_KEY:?set in .env.production}
+  HIREASIAN_OPS_TOKEN: ${HIREASIAN_OPS_TOKEN:?set in .env.production}
+
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+  typesense:
+    ports: !reset []
+    restart: unless-stopped
+    command: ["--data-dir", "/data", "--api-key", "${TYPESENSE_API_KEY:?set in .env.production}"]
+  api:
+    ports: !reset []
+    restart: unless-stopped
+    env_file: !override [.env.production]
+    environment: *app-env
+  worker:
+    restart: unless-stopped
+    env_file: !override [.env.production]
+    environment: *app-env
+  collector:
+    restart: unless-stopped
+    env_file: !override [.env.production]
+    environment:
+      <<: *app-env
+      INGESTION_SCHEDULER_ENABLED: "1"
+      # 16 boards at a time (each job site still capped at 8): first pass over ~39k boards in about 3 hours.
+      INGESTION_BOARD_CONCURRENCY: "16"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set in .env.production}
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:

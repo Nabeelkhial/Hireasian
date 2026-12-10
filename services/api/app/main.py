@@ -21,6 +21,7 @@ from app.api.v1 import (
     employer,
     marketplace,
     notifications,
+    openui,
     entitlements,
     health,
     intelligence,
@@ -93,7 +94,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="HireAsian API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="OpenJobClaw API", version="0.1.0", lifespan=lifespan)
 
 _cors = os.getenv(
     "CORS_ORIGINS",
@@ -112,6 +113,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-Id"],  # so web clients can show an error reference
 )
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
@@ -130,3 +132,4 @@ app.include_router(employer.router, prefix="/api/v1")
 app.include_router(marketplace.router, prefix="/api/v1")
 app.include_router(admin_ops.router, prefix="/api/v1")
 app.include_router(webhooks.router, prefix="/api/v1")
+app.include_router(openui.router, prefix="/api/v1")

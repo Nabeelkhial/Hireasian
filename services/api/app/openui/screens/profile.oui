@@ -1,0 +1,6 @@
+root = Screen([identity, setup, account, more], "Profile")
+p = Query("profile", {}, {name: "", subtitle: "", plan: "Free", discoverable: false, steps: {labels: [], done: [], complete: true}})
+identity = Card([Text(p.name, "title"), Text(p.subtitle, "muted"), Chips([p.plan], "neutral")])
+setup = p.steps.complete ? null : Checklist("Finish your profile", p.steps.labels, p.steps.done, @Navigate("/onboarding/1"))
+account = List([ToggleRow("discoverable", "Visible to employers", "Verified employers can find your profile. You choose what they see.", p.discoverable), Row("Resume", "Upload, review and score", @Navigate("/resume"), "file"), Row("Plan", p.plan, @Navigate("/paywall"), "zap")], "Account")
+more = List([Row("AI career assistant", "Ask about roles, skills and next steps", @AskAssistant("What should I focus on this week?", "career"), "sparkles"), Row("Notifications", null, @Navigate("/ui/screen/notifications"), "bell"), Row("Settings", null, @Navigate("/ui/screen/settings"), "settings")], "More")

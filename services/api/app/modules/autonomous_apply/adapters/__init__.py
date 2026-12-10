@@ -53,7 +53,7 @@ def select_adapter(job: Any, *, allowed_channels: list[str] | None = None):
 def assisted_fallback_reason(job: Any) -> str:
     src = str(getattr(job, "source", "") or "")
     if getattr(job, "ownership", None) == "employer":
-        return "Use HireAsian in-platform channel (enable in consent)."
+        return "Use OpenJobClaw in-platform channel (enable in consent)."
     if src.lower() in ("greenhouse", "lever", "ashby", "smartrecruiters"):
         return (
             f"{src} submission requires employer-issued API credentials. "

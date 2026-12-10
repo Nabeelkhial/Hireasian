@@ -133,7 +133,8 @@ export default function ResumeReviewScreen() {
         );
         return;
       }
-      router.replace("/paywall");
+      // Free launch: nothing to buy, so go straight to matches.
+      router.replace(candidate?.free_launch ? "/discover" : "/paywall");
     } catch (e) {
       setError(userFacingApiError(e, "Couldn’t save facts"));
     } finally {

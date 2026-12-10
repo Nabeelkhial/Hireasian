@@ -839,15 +839,36 @@ def ingestion_coverage(session: Session = Depends(get_session)) -> CoverageOut:
 @router.get("/ops/autonomous-apply/outcomes")
 def autonomous_apply_outcomes(session: Session = Depends(get_session)) -> dict[str, Any]:
     """The number that matters: of autonomous attempts, how many the employer confirmed, per site."""
+    summary = outcome_summary(outcome_rows(session))
+    return {"data": {**summary, "alerts": low_sent_rate_alerts(summary)}}
+
+
+def outcome_rows(session: Session, since: datetime | None = None):
     from app.models.application import Application
 
-    rows = session.execute(
+    q = (
         select(Job.source, Application.status, func.count())
         .join(Job, Job.id == Application.job_id)
         .where(Application.application_mode == "autonomous")
         .group_by(Job.source, Application.status)
-    ).all()
-    return {"data": outcome_summary(rows)}
+    )
+    if since is not None:
+        q = q.where(Application.updated_at >= since)
+    return session.execute(q).all()
+
+
+# ponytail: one floor for every site; per-site floors once sites settle at very different rates.
+SENT_RATE_FLOOR = 0.3
+
+
+def low_sent_rate_alerts(summary: dict[str, Any], floor: float = SENT_RATE_FLOOR, min_finished: int = 10) -> list[dict[str, Any]]:
+    """Sites whose employer-confirmed rate fell below the floor, once there are enough finished attempts to judge."""
+    out = []
+    for source, b in summary["by_source"].items():
+        finished = b["sent"] + b["handed_off"] + b["other"]
+        if finished >= min_finished and b["sent_rate"] is not None and b["sent_rate"] < floor:
+            out.append({"source": source, "sent_rate": b["sent_rate"], "finished": finished})
+    return out
 
 
 _SENT = {"applied"}

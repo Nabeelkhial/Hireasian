@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.db import get_database_url
 from app.models.job import Base
+import app.platform.outbox  # noqa: F401  outbox lives outside app.models; without this autogenerate drops it
 
 config = context.config
 if config.config_file_name is not None:

@@ -292,19 +292,47 @@ def seed_registry_if_empty() -> dict[str, int] | None:
     """Fresh database: load the vendored employer registry so the collector has boards to sync."""
     from hireasian_ingestion.registry import import_registry
 
+    from hireasian_ingestion.registry import schedule_unscheduled_registry_boards
+
     with SessionLocal(bind=make_engine()) as session:
         if session.scalar(select(CompanyBoard.id).limit(1)) is not None:
+            # Existing database: schedule boards whose provider gained an importer since loading.
+            n = schedule_unscheduled_registry_boards(session)
+            if n:
+                logger.info("registry_boards_scheduled count=%s", n)
             return None
         stats = import_registry(session, activate=True)
     logger.info("registry_seeded %s", stats)
     return stats
 
 
+def log_low_sent_rate() -> list[dict[str, Any]]:
+    """Hourly: WARN (one JSON line, for log alerting) when a site's last-24h autonomous sent rate drops."""
+    import json
+
+    from app.api.v1.admin_ops import low_sent_rate_alerts, outcome_summary, outcome_rows
+
+    try:
+        with SessionLocal(bind=make_engine()) as session:
+            since = datetime.now(timezone.utc) - timedelta(hours=24)
+            alerts = low_sent_rate_alerts(outcome_summary(outcome_rows(session, since)))
+    except Exception:  # noqa: BLE001 - monitoring must never stop the collector
+        logger.exception("autonomous_apply_outcome_check_failed")
+        return []
+    for a in alerts:
+        logger.warning(json.dumps({"msg": "autonomous_apply_sent_rate_low", "window_hours": 24, **a}))
+    return alerts
+
+
 def run_forever() -> None:
     """Collector loop: drain due boards back to back; sleep only when nothing is due."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     seed_registry_if_empty()
+    next_outcome_check = 0.0
     while True:
+        if time.monotonic() >= next_outcome_check:
+            log_low_sent_rate()
+            next_outcome_check = time.monotonic() + 3600
         result = run_scheduler_tick()
         if result.get("skipped") or not result.get("attempted"):
             time.sleep(tick_seconds())

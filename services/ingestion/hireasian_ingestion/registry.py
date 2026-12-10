@@ -110,8 +110,11 @@ REGISTRY_PATH = Path(__file__).resolve().parents[1] / "data" / "career_ops_regis
 REGISTRY_SOURCE = "career-ops-registry"
 # Providers with a native adapter. Greenhouse/Lever adapters read only the US host, so their
 # `@eu` boards wait; Personio reads `slug@com` itself.
-REGISTRY_SCHEDULABLE = frozenset({"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "personio", "workable"})
-_REGION_AWARE = frozenset({"personio"})
+REGISTRY_SCHEDULABLE = frozenset({
+    "greenhouse", "lever", "ashby", "smartrecruiters", "workday", "personio", "workable",
+    "recruitee", "breezy", "pinpoint", "rippling", "teamtailor", "jazzhr",
+})
+_REGION_AWARE = frozenset({"personio", "greenhouse", "lever"})
 
 
 def import_registry(
@@ -196,6 +199,35 @@ def import_registry(
         session.add_all(pending)
         session.commit()
     return stats
+
+
+def schedule_unscheduled_registry_boards(session: Session) -> int:
+    """Schedule registry boards whose provider gained an importer after they were loaded.
+
+    Only boards never scheduled and never attempted are touched, so a board the scheduler has
+    already worked on (or given up on) stays as it is. First syncs are spread over an hour.
+    """
+    import random
+
+    now = datetime.now(timezone.utc)
+    rows = session.scalars(
+        select(CompanyBoard).where(
+            CompanyBoard.discovery_source == REGISTRY_SOURCE,
+            CompanyBoard.provider.in_(REGISTRY_SCHEDULABLE),
+            CompanyBoard.next_sync_at.is_(None),
+            CompanyBoard.last_sync_attempt_at.is_(None),
+        )
+    ).all()
+    count = 0
+    for board in rows:
+        provider, region = board.provider, board.board_identifier.partition("@")[2]
+        if region and provider not in _REGION_AWARE:
+            continue
+        board.is_active = True  # import left it off because its provider had no importer then
+        board.next_sync_at = now + timedelta(seconds=random.randint(0, board.sync_interval_seconds or 3600))
+        count += 1
+    session.commit()
+    return count
 
 
 def import_boards_csv(session: Session, path: Path) -> dict[str, int]:

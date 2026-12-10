@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -22,6 +22,7 @@ class CandidateScreeningAnswer(Base):
             "normalized_question_hash",
             name="uq_candidate_screening_answer_user_hash",
         ),
+        Index("ix_candidate_screening_answers_hash", "normalized_question_hash"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -31,7 +32,7 @@ class CandidateScreeningAnswer(Base):
         nullable=False,
         index=True,
     )
-    normalized_question_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    normalized_question_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     normalized_question_text: Mapped[str] = mapped_column(Text, nullable=False)
     raw_question_label: Mapped[str] = mapped_column(Text, nullable=False)
     answer_value: Mapped[str] = mapped_column(Text, nullable=False)

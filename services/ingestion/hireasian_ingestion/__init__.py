@@ -1,1 +1,1 @@
-"""Job ingestion for HireAsian."""
+"""Job ingestion for OpenJobClaw."""

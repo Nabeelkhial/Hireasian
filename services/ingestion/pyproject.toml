@@ -1,7 +1,7 @@
 [project]
 name = "hireasian-ingestion"
 version = "0.1.0"
-description = "HireAsian job ingestion workers"
+description = "OpenJobClaw job ingestion workers"
 requires-python = ">=3.12"
 dependencies = [
   "httpx>=0.28.0",

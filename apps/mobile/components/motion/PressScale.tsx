@@ -32,6 +32,7 @@ export function PressScale({
 
   return (
     <Pressable
+      accessibilityRole="button"
       hitSlop={8}
       pressRetentionOffset={16}
       style={pressableStyle}

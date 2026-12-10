@@ -27,7 +27,7 @@ export async function shareExportPayload(
   }
   try {
     const fn: ShareFn = share ?? (await import("react-native")).Share.share;
-    await fn({ message, title: "HireAsian data export" });
+    await fn({ message, title: "OpenJobClaw data export" });
     return { ok: true, bytes: message.length };
   } catch (e) {
     return {

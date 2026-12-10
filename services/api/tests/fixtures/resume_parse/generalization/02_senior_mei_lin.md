@@ -25,4 +25,4 @@ BSc Computer Science — National University of Singapore · 2016
 Roadmaps · Payments · SQL · A/B testing · Stakeholder management · Figma (basic) · Mandarin (working)
 
 ## Right to work
-Singapore citizen — stated by candidate, not inferred by HireAsian
+Singapore citizen — stated by candidate, not inferred by OpenJobClaw

@@ -333,7 +333,7 @@ export default function OnboardingStepScreen() {
                 trackColor={{ false: theme.line, true: theme.jade }}
               />
               <Text style={styles.consentText}>
-                I agree to the Terms and Privacy Policy, and HireAsian may use my
+                I agree to the Terms and Privacy Policy, and OpenJobClaw may use my
                 resume and answers to match me with jobs. I can delete them any time.
               </Text>
             </View>
@@ -458,7 +458,7 @@ export default function OnboardingStepScreen() {
 
             <Text style={styles.bundleLabel}>Right to work (optional)</Text>
             <Text style={styles.hint}>
-              Answer yourself — HireAsian never auto-fills or infers this.
+              Answer yourself — OpenJobClaw never auto-fills or infers this.
             </Text>
             <View style={styles.choiceStack}>
               {RIGHT_TO_WORK_OPTIONS.map((opt) => {

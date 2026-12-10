@@ -59,14 +59,81 @@ _SKILL_LEXICON = (
     "data science",
     "product management",
     "figma",
+    "c++",
+    "c#",
+    ".net",
+    "php",
+    "ruby",
+    "rails",
+    "vue",
+    "angular",
+    "graphql",
+    "redis",
+    "kafka",
+    "spark",
+    "airflow",
+    "dbt",
+    "snowflake",
+    "tableau",
+    "power bi",
+    "excel",
+    "salesforce",
+    "sap",
+    "hubspot",
+    "seo",
+    "google analytics",
+    "photoshop",
+    "illustrator",
+    "jira",
+    "pandas",
+    "pytorch",
+    "tensorflow",
+    "llm",
+    "flutter",
+    "react native",
+    "android",
+    "ios",
+    "linux",
+    "ci/cd",
+    "selenium",
+    "cypress",
 )
+
+# Other spellings of one skill: extraction and matching both use the canonical (key) name, so a
+# job never lists "go" and "golang" as two requirements and a resume saying either one counts.
+SKILL_ALIASES: dict[str, tuple[str, ...]] = {
+    "go": ("golang",),
+    "postgres": ("postgresql",),
+    "next.js": ("nextjs",),
+    "machine learning": ("ml",),
+    "kubernetes": ("k8s",),
+    "react": ("react.js", "reactjs"),
+    "node": ("node.js", "nodejs"),
+    "power bi": ("powerbi",),
+}
+_ALIAS_TO_CANON = {a: c for c, al in SKILL_ALIASES.items() for a in al}
+
+
+def canonical_skill(name: str) -> str:
+    key = name.strip().lower()
+    return _ALIAS_TO_CANON.get(key, key)
 
 _SALARY_RE = re.compile(
     r"(?P<cur>\$|€|£|USD|EUR|GBP|AED|SAR|SGD|INR|PKR|MYR|QAR)?\s*"
-    r"(?P<a>\d{2,3}(?:[,\s]?\d{3})*(?:\.\d+)?)\s*[kK]?\s*"
+    r"(?P<a>(?:\d{1,3}(?:[,\s]\d{3})+|\d+)(?:\.\d+)?)(?!\d)\s*[kK]?\s*"
     r"(?:-|–|to)\s*"
     r"(?P<cur2>\$|€|£|USD|EUR|GBP|AED|SAR|SGD|INR|PKR|MYR|QAR)?\s*"
-    r"(?P<b>\d{2,3}(?:[,\s]?\d{3})*(?:\.\d+)?)\s*[kK]?",
+    r"(?P<b>(?:\d{1,3}(?:[,\s]\d{3})+|\d+)(?:\.\d+)?)(?!\d)\s*[kK]?",
+    re.I,
+)
+
+# One figure ("USD 120k+", "$45/hour", "From $120,000"): only with a currency AND a pay signal
+# (+, from/starting at, or a per-period unit), so "$2M raised" or a lone "$150,000" never count.
+_SINGLE_SALARY_RE = re.compile(
+    r"(?P<from>\b(?:from|starting at)\s+)?"
+    r"(?P<cur>\$|€|£|USD|EUR|GBP|AED|SAR|SGD|INR|PKR|MYR|QAR)\s*"
+    r"(?P<a>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?!\d)\s*(?P<k>[kK])?(?![\w.,]*\s*(?:m\b|mn\b|million|b\b|bn\b|billion))"
+    r"\s*(?P<plus>\+)?\s*(?:/\s*|per\s+|an?\s+)?(?P<per>(?:hour|hr|year|yr|annum|month|mo)\b)?",
     re.I,
 )
 
@@ -161,17 +228,22 @@ _CASED_SKILLS = {
     "ml": re.compile(r"(?<![\w-])ML(?![\w-])"),
     "rust": re.compile(r"(?<![\w-])Rust(?![\w-])"),
     "swift": re.compile(r"(?<![\w-])Swift(?![\w-])(?!\s+(?:code|transfer|payment))"),
+    "excel": re.compile(r"(?<![\w-])Excel(?![\w-])(?! (?:at|in)\b)"),
+    "spark": re.compile(r"(?<![\w-])Spark(?![\w-])"),
+    "sap": re.compile(r"(?<![\w-])SAP(?![\w-])"),
+    "ios": re.compile(r"(?<![\w-])iOS(?![\w-])"),
 }
 _SKILL_PATTERNS = {
     skill: _CASED_SKILLS.get(skill) or re.compile(rf"(?<![\w-]){re.escape(skill)}(?![\w-])", re.I)
-    for skill in _SKILL_LEXICON
+    for skill in dict.fromkeys((*_SKILL_LEXICON, *_ALIAS_TO_CANON))
 }
 
 
 def extract_skills(title: str, description: str | None) -> list[str]:
     """Whole-word skill mentions, in lexicon order, unique."""
     blob = f"{title} {description or ''}"
-    return [skill for skill, pattern in _SKILL_PATTERNS.items() if pattern.search(blob)]
+    found = (canonical_skill(skill) for skill, pattern in _SKILL_PATTERNS.items() if pattern.search(blob))
+    return list(dict.fromkeys(found))
 
 
 def parse_salary(text: str | None) -> tuple[float | None, float | None, str | None, str | None]:
@@ -179,7 +251,7 @@ def parse_salary(text: str | None) -> tuple[float | None, float | None, str | No
         return None, None, None, None
     match = _SALARY_RE.search(text)
     if not match:
-        return None, None, None, None
+        return _parse_single_salary(text)
     a_raw = match.group("a")
     b_raw = match.group("b")
     span = match.group(0)
@@ -208,6 +280,22 @@ def parse_salary(text: str | None) -> tuple[float | None, float | None, str | No
     if period == "YEAR" and hi < 1000:  # "$50-75" with no period: unknown unit, don't guess
         return None, None, None, None
     return lo, hi, currency, period
+
+
+def _parse_single_salary(text: str) -> tuple[float | None, float | None, str | None, str | None]:
+    for m in _SINGLE_SALARY_RE.finditer(text):
+        per = (m.group("per") or "").lower()
+        if not (m.group("plus") or m.group("from") or per):
+            continue
+        value = _parse_amount(m.group("a"), bool(m.group("k")))
+        period = "HOUR" if per in {"hour", "hr"} else "MONTH" if per in {"month", "mo"} else "YEAR"
+        if period == "YEAR" and value < 1000:
+            continue
+        cur = m.group("cur")
+        currency = _CURRENCY_MAP.get(cur) or _CURRENCY_MAP.get(cur.upper())
+        open_ended = bool(m.group("plus") or m.group("from"))
+        return value, (None if open_ended else value), currency, period
+    return None, None, None, None
 
 
 def enrich_job(

@@ -1,4 +1,4 @@
-"""Google/Apple sign-in: Supabase session → HireAsian session, with safe email linking."""
+"""Google/Apple sign-in: Supabase session → OpenJobClaw session, with safe email linking."""
 
 from __future__ import annotations
 

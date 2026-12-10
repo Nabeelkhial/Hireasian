@@ -150,10 +150,13 @@ export default function ApplyScreen() {
 
   const disabledReason = useMemo(() => {
     if (prepBlocked) {
+      if (candidate?.free_launch) {
+        return "You've used today's applications. More tomorrow.";
+      }
       if (!candidate?.can_prepare) {
         return "Subscribe to prepare applications";
       }
-      return "Daily application cap reached — come back tomorrow or upgrade";
+      return "Daily application cap reached. Come back tomorrow or upgrade";
     }
     if (!notice.trim()) return "Add your notice period";
     if (!workAuth.trim()) {

@@ -117,10 +117,10 @@ export async function confirmPasswordReset(
 
 export function describeEmailDelivery(delivery: PasswordResetRequestOut["email_delivery"]): string {
   if (delivery.status === "blocked") {
-    return "Email delivery is not configured on the server (RESEND_API_KEY). If an account exists, a reset token was still issued — ask your admin or check server logs in dev.";
+    return "Reset by email isn't available yet. Sign in with Google or Apple using the same email.";
   }
-  if (delivery.status === "skipped") {
-    return "If an account exists for that email, we attempted delivery. Check your inbox and spam.";
+  if (delivery.status === "attempted" || delivery.status === "skipped") {
+    return "Check your inbox and spam folder.";
   }
   if (delivery.status === "sent" || delivery.status === "ok") {
     return "Check your email for a one-time reset token.";

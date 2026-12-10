@@ -1,0 +1,8 @@
+root = Screen([stats, needs, all], "Applied")
+a = Query("applications", {}, {rows: [], needs_you: [], counts: {active: 0, applied: 0, needs_you: 0, total: 0}})
+stats = StatRow([Stat("Active", a.counts.active), Stat("Applied", a.counts.applied), Stat("Needs you", a.counts.needs_you, true)])
+needs = a.counts.needs_you > 0 ? Section("Needs you", [needsList]) : null
+needsList = List(@Each(a.needs_you, "n", Row(n.title, n.subtitle, @Navigate("/application/" + n.id), null, n.company, n.label, n.tone)))
+all = a.counts.total > 0 ? Section("All applications", [allList], "Autonomous apply", @Navigate("/autonomous-apply")) : empty
+allList = List(@Each(a.rows, "r", Row(r.title, r.subtitle, @Navigate("/application/" + r.id), null, r.company, r.label, r.tone)))
+empty = Empty("empty", "No applications yet", "When you apply, every step shows up here with proof. Nothing is marked Applied until you confirm.", "Find jobs", @Navigate("/ui/discover"))

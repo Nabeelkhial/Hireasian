@@ -60,6 +60,8 @@ export type FieldAssignment = {
   status: MatchStatus;
   factKey?: keyof VerifiedFacts;
   answerId?: string;
+  /** An AI draft the candidate hasn't approved yet: shown for review, never filled on its own. */
+  aiDraft?: string;
 };
 
 export type ScanResultMessage = {

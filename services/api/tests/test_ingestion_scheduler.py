@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 os.environ["TYPESENSE_ENABLED"] = "0"
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session as OrmSession, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.models.company_board import CompanyBoard
@@ -86,3 +86,28 @@ def test_seed_registry_only_on_empty_db(monkeypatch):
     stats = scheduler.seed_registry_if_empty()
     assert stats and stats["active"] > 1000
     assert scheduler.seed_registry_if_empty() is None
+
+
+def test_existing_db_schedules_boards_whose_provider_gained_an_importer(monkeypatch):
+    from datetime import datetime, timezone
+
+    from app.models.company_board import CompanyBoard
+    from app.modules.ingestion import scheduler
+    from hireasian_ingestion.registry import REGISTRY_SOURCE
+
+    eng = create_engine("sqlite+pysqlite:///:memory:", poolclass=StaticPool)
+    Base.metadata.create_all(eng)
+    monkeypatch.setattr(scheduler, "make_engine", lambda: eng)
+    with OrmSession(eng) as s:
+        def board(provider, ident, **kw):
+            s.add(CompanyBoard(company_name=ident, provider=provider, board_identifier=ident,
+                               discovery_source=REGISTRY_SOURCE, is_active=False, **kw))
+        board("recruitee", "newly-supported")
+        board("lever", "eu-board@eu")
+        board("join", "still-unsupported")
+        board("breezy", "already-tried", last_sync_attempt_at=datetime.now(timezone.utc))
+        s.commit()
+    assert scheduler.seed_registry_if_empty() is None
+    with OrmSession(eng) as s:
+        on = {b.board_identifier for b in s.query(CompanyBoard).filter(CompanyBoard.next_sync_at.isnot(None))}
+    assert on == {"newly-supported", "eu-board@eu"}

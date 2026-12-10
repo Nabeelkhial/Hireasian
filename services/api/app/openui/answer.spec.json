@@ -1,0 +1,1405 @@
+{
+  "root": "Answer",
+  "components": {
+    "Answer": {
+      "signature": "Answer(children: (Section | Card | FollowUps | Text | Buttons | Button | StatRow | Hero | ScoreRing | Meter | Funnel | ScoreBreakdown | Chips | NextStep | Carousel | List | RankRow | Checklist | Empty)[])",
+      "description": "Root of every assistant answer: blocks top to bottom. Start with a one-sentence Text that answers the question, then cards, then FollowUps."
+    },
+    "FollowUps": {
+      "signature": "FollowUps(questions: string[])",
+      "description": "2-3 short follow-up questions the user can tap to ask next. Put at the end of an answer."
+    },
+    "Section": {
+      "signature": "Section(title: string, children: (Text | Buttons | Button | StatRow | Hero | ScoreRing | Meter | Funnel | ScoreBreakdown | Chips | NextStep | Carousel | List | RankRow | Checklist | Empty)[], linkLabel?: string, linkAction?: ActionExpression)",
+      "description": "A titled group of blocks. Optional link on the right (e.g. \"See all\") with its action."
+    },
+    "Card": {
+      "signature": "Card(children: (Text | Buttons | Button | StatRow | Hero | ScoreRing | Meter | Funnel | ScoreBreakdown | Chips | NextStep | Carousel | List | RankRow | Checklist | Empty)[])",
+      "description": "A white card holding a few blocks, e.g. a Funnel with a Text hint."
+    },
+    "Text": {
+      "signature": "Text(text: string, variant?: \"body\" | \"muted\" | \"title\" | \"eyebrow\")",
+      "description": "A line or paragraph of text. variant: body (default, 15pt), muted (secondary 13pt), title (card title 16pt), eyebrow (small uppercase jade label)."
+    },
+    "Button": {
+      "signature": "Button(label: string, action?: ActionExpression, variant?: \"primary\" | \"dark\" | \"secondary\" | \"ghost\", icon?: \"bell\" | \"chevronRight\" | \"arrowUpRight\" | \"bookmark\" | \"briefcase\" | \"sparkles\" | \"pin\" | \"clock\" | \"check\" | \"file\" | \"target\" | \"zap\" | \"send\" | \"trend\" | \"settings\" | \"shield\" | \"user\" | \"alert\" | \"eye\")",
+      "description": "A button. variant: primary (jade, the one main action), dark, secondary (outlined), ghost (text only). Use one primary per screen."
+    },
+    "Buttons": {
+      "signature": "Buttons(buttons: Button[], direction?: \"row\" | \"column\")",
+      "description": "Two or three buttons side by side (row) or stacked (column, default)."
+    },
+    "StatRow": {
+      "signature": "StatRow(stats: Stat[])",
+      "description": "Two to four Stats in one white card, divided by hairlines. Use for counts the user checks often."
+    },
+    "Stat": {
+      "signature": "Stat(label: string, value: number, highlight?: boolean)",
+      "description": "One number with a label, used inside StatRow. highlight makes the number jade when it is above 0."
+    },
+    "Meter": {
+      "signature": "Meter(label: string, value: number)",
+      "description": "A labelled 0-100 bar, e.g. a resume sub-score or one fit factor."
+    },
+    "Funnel": {
+      "signature": "Funnel(labels: string[], values: number[], hints?: string[])",
+      "description": "Pipeline stages with proportional bars. labels and values are parallel arrays; hints optional."
+    },
+    "ScoreRing": {
+      "signature": "ScoreRing(score: number, caption?: string, size?: number)",
+      "description": "A 0-100 score as a ring that sweeps on load. Use for fit and resume quality only, never as a hiring probability."
+    },
+    "ScoreBreakdown": {
+      "signature": "ScoreBreakdown(score: number, caption: string, labels: string[], values: number[])",
+      "description": "A ScoreRing beside 2-6 Meters, e.g. resume strength or a fit breakdown (Skills, Experience, Salary, Location). labels and values are parallel."
+    },
+    "Chips": {
+      "signature": "Chips(items: string[], tone?: \"match\" | \"gap\" | \"neutral\")",
+      "description": "Short tags in a wrapping row. tone: match (jade check, a matched skill), gap (muted, missing), neutral."
+    },
+    "NextStep": {
+      "signature": "NextStep(title: string, body: string, action: ActionExpression, eyebrow?: string, icon?: \"bell\" | \"chevronRight\" | \"arrowUpRight\" | \"bookmark\" | \"briefcase\" | \"sparkles\" | \"pin\" | \"clock\" | \"check\" | \"file\" | \"target\" | \"zap\" | \"send\" | \"trend\" | \"settings\" | \"shield\" | \"user\" | \"alert\" | \"eye\")",
+      "description": "The single most useful next action, as a tappable card with an icon tile, eyebrow, title and one-line body."
+    },
+    "Carousel": {
+      "signature": "Carousel(cards: JobCard[])",
+      "description": "Horizontal scrolling row of JobCards; the next card peeks so the scroll is obvious."
+    },
+    "JobCard": {
+      "signature": "JobCard(title: string, company: string, meta: string, fit?: number, reasons?: string[], action?: ActionExpression)",
+      "description": "A job in a horizontal carousel: company initials, fit ring (0-100), title, meta line (company · city · posted), up to 2 reasons it fits."
+    },
+    "List": {
+      "signature": "List(rows: (Row | ToggleRow)[], title?: string)",
+      "description": "A white rounded group of Rows / ToggleRows with hairline dividers. Optional title above it."
+    },
+    "Row": {
+      "signature": "Row(title: string, subtitle?: string, action?: ActionExpression, icon?: \"bell\" | \"chevronRight\" | \"arrowUpRight\" | \"bookmark\" | \"briefcase\" | \"sparkles\" | \"pin\" | \"clock\" | \"check\" | \"file\" | \"target\" | \"zap\" | \"send\" | \"trend\" | \"settings\" | \"shield\" | \"user\" | \"alert\" | \"eye\", logo?: string, value?: string, status?: \"active\" | \"waiting\" | \"done\" | \"closed\")",
+      "description": "A list row: optional icon tile or company initials (logo), title, subtitle, a trailing value or status, and a chevron when it has an action."
+    },
+    "Checklist": {
+      "signature": "Checklist(title: string, labels: string[], done: boolean[], action?: ActionExpression)",
+      "description": "Setup progress: a bar plus numbered steps; done steps show a check and are struck through."
+    },
+    "Empty": {
+      "signature": "Empty(kind: \"empty\" | \"error\" | \"offline\" | \"info\", title: string, body: string, actionLabel?: string, action?: ActionExpression)",
+      "description": "An empty, error or offline state with one way forward. kind: empty, error, offline, info."
+    }
+  },
+  "functions": {
+    "Percent": {
+      "signature": "Percent(part: number, total: number) → number",
+      "description": "part / total as a whole number 0-100."
+    }
+  },
+  "actions": {
+    "Navigate": {
+      "signature": "Navigate(href: string)",
+      "description": "Open an app screen by route, e.g. \"/job/\" + job.id, \"/ui/screen/settings\", \"/paywall\"."
+    },
+    "SaveJob": {
+      "signature": "SaveJob(jobId: string)",
+      "description": "Save a job to the user's Saved list."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Answer": {
+        "$ref": "#/$defs/Answer"
+      },
+      "FollowUps": {
+        "$ref": "#/$defs/FollowUps"
+      },
+      "Section": {
+        "$ref": "#/$defs/Section"
+      },
+      "Card": {
+        "$ref": "#/$defs/Card"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "Button": {
+        "$ref": "#/$defs/Button"
+      },
+      "Buttons": {
+        "$ref": "#/$defs/Buttons"
+      },
+      "StatRow": {
+        "$ref": "#/$defs/StatRow"
+      },
+      "Stat": {
+        "$ref": "#/$defs/Stat"
+      },
+      "Meter": {
+        "$ref": "#/$defs/Meter"
+      },
+      "Funnel": {
+        "$ref": "#/$defs/Funnel"
+      },
+      "ScoreRing": {
+        "$ref": "#/$defs/ScoreRing"
+      },
+      "ScoreBreakdown": {
+        "$ref": "#/$defs/ScoreBreakdown"
+      },
+      "Chips": {
+        "$ref": "#/$defs/Chips"
+      },
+      "NextStep": {
+        "$ref": "#/$defs/NextStep"
+      },
+      "Carousel": {
+        "$ref": "#/$defs/Carousel"
+      },
+      "JobCard": {
+        "$ref": "#/$defs/JobCard"
+      },
+      "List": {
+        "$ref": "#/$defs/List"
+      },
+      "Row": {
+        "$ref": "#/$defs/Row"
+      },
+      "Checklist": {
+        "$ref": "#/$defs/Checklist"
+      },
+      "Empty": {
+        "$ref": "#/$defs/Empty"
+      }
+    },
+    "required": [
+      "Answer",
+      "FollowUps",
+      "Section",
+      "Card",
+      "Text",
+      "Button",
+      "Buttons",
+      "StatRow",
+      "Stat",
+      "Meter",
+      "Funnel",
+      "ScoreRing",
+      "ScoreBreakdown",
+      "Chips",
+      "NextStep",
+      "Carousel",
+      "JobCard",
+      "List",
+      "Row",
+      "Checklist",
+      "Empty"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Section"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/FollowUps"
+                },
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/StatRow"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "pill": {
+                      "type": "string"
+                    },
+                    "children": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "values",
+                              "labels"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "required": [
+                              "labels",
+                              "values"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "eyebrow",
+                    "value",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/ScoreRing"
+                },
+                {
+                  "$ref": "#/$defs/Meter"
+                },
+                {
+                  "$ref": "#/$defs/Funnel"
+                },
+                {
+                  "$ref": "#/$defs/ScoreBreakdown"
+                },
+                {
+                  "$ref": "#/$defs/Chips"
+                },
+                {
+                  "$ref": "#/$defs/NextStep"
+                },
+                {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "fit": {
+                      "type": "number"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "risk": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "$ref": "#/$defs/ActionExpression"
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "name",
+                    "headline",
+                    "fit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/Checklist"
+                },
+                {
+                  "$ref": "#/$defs/Empty"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "id": "Answer",
+        "description": "Root of every assistant answer: blocks top to bottom. Start with a one-sentence Text that answers the question, then cards, then FollowUps."
+      },
+      "Section": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/StatRow"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "pill": {
+                      "type": "string"
+                    },
+                    "children": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "values",
+                              "labels"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "required": [
+                              "labels",
+                              "values"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "eyebrow",
+                    "value",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/ScoreRing"
+                },
+                {
+                  "$ref": "#/$defs/Meter"
+                },
+                {
+                  "$ref": "#/$defs/Funnel"
+                },
+                {
+                  "$ref": "#/$defs/ScoreBreakdown"
+                },
+                {
+                  "$ref": "#/$defs/Chips"
+                },
+                {
+                  "$ref": "#/$defs/NextStep"
+                },
+                {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "fit": {
+                      "type": "number"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "risk": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "$ref": "#/$defs/ActionExpression"
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "name",
+                    "headline",
+                    "fit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/Checklist"
+                },
+                {
+                  "$ref": "#/$defs/Empty"
+                }
+              ]
+            }
+          },
+          "linkLabel": {
+            "type": "string"
+          },
+          "linkAction": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "id": "Section",
+        "description": "A titled group of blocks. Optional link on the right (e.g. \"See all\") with its action."
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "body",
+              "muted",
+              "title",
+              "eyebrow"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "id": "Text",
+        "description": "A line or paragraph of text. variant: body (default, 15pt), muted (secondary 13pt), title (card title 16pt), eyebrow (small uppercase jade label)."
+      },
+      "Buttons": {
+        "type": "object",
+        "properties": {
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Button"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          }
+        },
+        "required": [
+          "buttons"
+        ],
+        "additionalProperties": false,
+        "id": "Buttons",
+        "description": "Two or three buttons side by side (row) or stacked (column, default)."
+      },
+      "Button": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "dark",
+              "secondary",
+              "ghost"
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "bell",
+              "chevronRight",
+              "arrowUpRight",
+              "bookmark",
+              "briefcase",
+              "sparkles",
+              "pin",
+              "clock",
+              "check",
+              "file",
+              "target",
+              "zap",
+              "send",
+              "trend",
+              "settings",
+              "shield",
+              "user",
+              "alert",
+              "eye"
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "id": "Button",
+        "description": "A button. variant: primary (jade, the one main action), dark, secondary (outlined), ghost (text only). Use one primary per screen."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "id": "ActionExpression"
+      },
+      "StatRow": {
+        "type": "object",
+        "properties": {
+          "stats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Stat"
+            }
+          }
+        },
+        "required": [
+          "stats"
+        ],
+        "additionalProperties": false,
+        "id": "StatRow",
+        "description": "Two to four Stats in one white card, divided by hairlines. Use for counts the user checks often."
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "id": "Stat",
+        "description": "One number with a label, used inside StatRow. highlight makes the number jade when it is above 0."
+      },
+      "ScoreRing": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "additionalProperties": false,
+        "id": "ScoreRing",
+        "description": "A 0-100 score as a ring that sweeps on load. Use for fit and resume quality only, never as a hiring probability."
+      },
+      "Meter": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "id": "Meter",
+        "description": "A labelled 0-100 bar, e.g. a resume sub-score or one fit factor."
+      },
+      "Funnel": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "id": "Funnel",
+        "description": "Pipeline stages with proportional bars. labels and values are parallel arrays; hints optional."
+      },
+      "ScoreBreakdown": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "score",
+          "caption",
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "id": "ScoreBreakdown",
+        "description": "A ScoreRing beside 2-6 Meters, e.g. resume strength or a fit breakdown (Skills, Experience, Salary, Location). labels and values are parallel."
+      },
+      "Chips": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "match",
+              "gap",
+              "neutral"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "id": "Chips",
+        "description": "Short tags in a wrapping row. tone: match (jade check, a matched skill), gap (muted, missing), neutral."
+      },
+      "NextStep": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "bell",
+              "chevronRight",
+              "arrowUpRight",
+              "bookmark",
+              "briefcase",
+              "sparkles",
+              "pin",
+              "clock",
+              "check",
+              "file",
+              "target",
+              "zap",
+              "send",
+              "trend",
+              "settings",
+              "shield",
+              "user",
+              "alert",
+              "eye"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "action"
+        ],
+        "additionalProperties": false,
+        "id": "NextStep",
+        "description": "The single most useful next action, as a tappable card with an icon tile, eyebrow, title and one-line body."
+      },
+      "Carousel": {
+        "type": "object",
+        "properties": {
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/JobCard"
+            }
+          }
+        },
+        "required": [
+          "cards"
+        ],
+        "additionalProperties": false,
+        "id": "Carousel",
+        "description": "Horizontal scrolling row of JobCards; the next card peeks so the scroll is obvious."
+      },
+      "JobCard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "string"
+          },
+          "fit": {
+            "type": "number"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "title",
+          "company",
+          "meta"
+        ],
+        "additionalProperties": false,
+        "id": "JobCard",
+        "description": "A job in a horizontal carousel: company initials, fit ring (0-100), title, meta line (company · city · posted), up to 2 reasons it fits."
+      },
+      "List": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Row"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false,
+        "id": "List",
+        "description": "A white rounded group of Rows / ToggleRows with hairline dividers. Optional title above it."
+      },
+      "Row": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "bell",
+              "chevronRight",
+              "arrowUpRight",
+              "bookmark",
+              "briefcase",
+              "sparkles",
+              "pin",
+              "clock",
+              "check",
+              "file",
+              "target",
+              "zap",
+              "send",
+              "trend",
+              "settings",
+              "shield",
+              "user",
+              "alert",
+              "eye"
+            ]
+          },
+          "logo": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "waiting",
+              "done",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "id": "Row",
+        "description": "A list row: optional icon tile or company initials (logo), title, subtitle, a trailing value or status, and a chevron when it has an action."
+      },
+      "Checklist": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "title",
+          "labels",
+          "done"
+        ],
+        "additionalProperties": false,
+        "id": "Checklist",
+        "description": "Setup progress: a bar plus numbered steps; done steps show a check and are struck through."
+      },
+      "Empty": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "empty",
+              "error",
+              "offline",
+              "info"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "actionLabel": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "body"
+        ],
+        "additionalProperties": false,
+        "id": "Empty",
+        "description": "An empty, error or offline state with one way forward. kind: empty, error, offline, info."
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/StatRow"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "pill": {
+                      "type": "string"
+                    },
+                    "children": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "values",
+                              "labels"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "labels": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "values": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "required": [
+                              "labels",
+                              "values"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "eyebrow",
+                    "value",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/ScoreRing"
+                },
+                {
+                  "$ref": "#/$defs/Meter"
+                },
+                {
+                  "$ref": "#/$defs/Funnel"
+                },
+                {
+                  "$ref": "#/$defs/ScoreBreakdown"
+                },
+                {
+                  "$ref": "#/$defs/Chips"
+                },
+                {
+                  "$ref": "#/$defs/NextStep"
+                },
+                {
+                  "$ref": "#/$defs/Carousel"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "fit": {
+                      "type": "number"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "risk": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "$ref": "#/$defs/ActionExpression"
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "name",
+                    "headline",
+                    "fit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/Checklist"
+                },
+                {
+                  "$ref": "#/$defs/Empty"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "id": "Card",
+        "description": "A white card holding a few blocks, e.g. a Funnel with a Text hint."
+      },
+      "FollowUps": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false,
+        "id": "FollowUps",
+        "description": "2-3 short follow-up questions the user can tap to ask next. Put at the end of an answer."
+      }
+    },
+    "functions": {
+      "Percent": {
+        "description": "part / total as a whole number 0-100.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "number"
+            },
+            "total": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "part",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "number"
+        }
+      }
+    },
+    "actions": {
+      "Navigate": {
+        "description": "Open an app screen by route, e.g. \"/job/\" + job.id, \"/ui/screen/settings\", \"/paywall\".",
+        "params": {
+          "type": "object",
+          "properties": {
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "href"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "SaveJob": {
+        "description": "Save a job to the user's Saved list.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jobId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "id": "hireasian-answers",
+  "promptOptions": {
+    "preamble": "You answer inside the HireAsian mobile app. Every answer is native UI built from the components below, read on a phone: short, specific, scannable.",
+    "additionalRules": [
+      "Root is Answer. First child is one Text sentence that answers the question directly.",
+      "Show the user's real data with Query; never invent jobs, companies, salaries, fit scores or statuses.",
+      "Fit scores describe skill and experience overlap, never a chance of being hired.",
+      "Use ScoreBreakdown or Meter for scores, Chips with tone match/gap for skills, Carousel of JobCard for jobs.",
+      "Job actions use @Navigate(\"/ui/screen/job?id=\" + job.id) or @SaveJob(job.id). Never claim to apply, pay or message anyone.",
+      "End with FollowUps holding 2-3 short questions the user is likely to ask next.",
+      "Data tools for Query(name, args, defaults): today: The candidate's week: name, week {counts, labels, total}, saved, in_progress, needs_you, applied, next {title, body, href}, resume {has, score, labels, values}. | matches: Top job matches. Args {limit}. Result {rows: [{id, title, company, meta, fit, reasons}]}. | applications: Applications. Result {rows: [{id, title, company, subtitle, label, tone}], counts {active, applied, needs_you, total}}. | saved: Saved jobs. Result {rows: [{id, title, company, subtitle, closed}], count}. | job: One job with fit. Args {id}. Result {title, company, meta, about, fit, has_fit, reasons, labels, values, matched, missing}."
+    ],
+    "examples": [
+      "root = Answer([lead, jobs, FollowUps([\"Why is the top one a strong fit?\", \"What would raise my scores?\"])])\nlead = Text(\"These three roles match your product and payments experience best right now.\")\nm = Query(\"matches\", {limit: 3}, {rows: []})\njobs = Section(\"Top matches\", [Carousel(@Each(m.rows, \"r\", JobCard(r.title, r.company, r.meta, r.fit, r.reasons, @Navigate(\"/ui/screen/job?id=\" + r.id))))])"
+    ]
+  }
+}

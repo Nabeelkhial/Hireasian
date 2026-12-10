@@ -44,6 +44,8 @@ def run_with_tools(
             tools=tools or None,
             tool_choice="auto" if tools else None,
             max_tokens=max_tokens,
+            session=session,
+            candidate_id=auth.candidate_id,
         )
         if session is not None:
             usage_from_llm_result(

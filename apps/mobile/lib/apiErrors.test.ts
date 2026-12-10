@@ -22,3 +22,13 @@ describe("userFacingApiError", () => {
     expect(userFacingApiError(new Error("boom"), "Couldn't save.")).toBe("Couldn't save.");
   });
 });
+
+describe("server error reference", () => {
+  it("adds a short ref from the request id on 5xx only", () => {
+    const id = "3f2a9c1e-7b44-4d2a-9e10-aa55bb66cc77";
+    expect(userFacingApiError({ status: 500, message: "Internal error", requestId: id }, "Couldn't load jobs. Try again."))
+      .toBe("Couldn't load jobs. Try again. (ref 3f2a9c1e)");
+    expect(userFacingApiError({ status: 500, message: "Internal error" }, "Try again.")).toBe("Try again.");
+    expect(userFacingApiError({ status: 404, message: "Job not found", requestId: id })).toBe("Job not found");
+  });
+});

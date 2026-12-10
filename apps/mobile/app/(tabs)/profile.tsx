@@ -314,13 +314,14 @@ export default function ProfileScreen() {
             <EnterUp delayMs={120} style={styles.planCard}>
               <Text style={styles.sectionLabel}>Plan</Text>
               <Text style={styles.planName}>
-                {humanEnum(plan) ?? "No active plan"}
+                {candidate?.free_launch ? "Free" : (humanEnum(plan) ?? "No active plan")}
               </Text>
               <Text style={styles.planMeta}>
-                {plan
+                {plan || candidate?.free_launch
                   ? `${used} of ${cap} applications used today`
                   : "Subscribe to prepare applications"}
               </Text>
+              {candidate?.free_launch ? null : (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push("/paywall")}
@@ -328,6 +329,7 @@ export default function ProfileScreen() {
               >
                 <Text style={styles.planCtaText}>{plan ? "Change plan" : "See plans"}</Text>
               </Pressable>
+              )}
             </EnterUp>
 
             <EnterUp delayMs={160} style={styles.factsSection}>

@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
     >
       <View style={styles.topRow}>
         <LogoMark />
-        <Text style={[styles.wordmark, { color: theme.ink }]}>HireAsian</Text>
+        <Text style={[styles.wordmark, { color: theme.ink }]}>OpenJobClaw</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -85,7 +85,7 @@ export default function WelcomeScreen() {
       </Text>
       <Text style={[styles.sub, { color: theme.muted }]}>
         Global roles, one at a time, from London to Singapore to Remote. Every match
-        explained. Every application approved by you.
+        explained. Nothing is sent without your OK.
       </Text>
 
       <View style={styles.ctaBlock}>

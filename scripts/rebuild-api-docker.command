@@ -1,6 +1,6 @@
 #!/bin/zsh
 set -euo pipefail
-cd /Users/nabeelkhayal/HireAsian
+cd /Users/nabeelkhayal/OpenJobClaw
 echo "Rebuilding api + worker..."
 docker compose --env-file .env.docker up -d --build api worker
 echo

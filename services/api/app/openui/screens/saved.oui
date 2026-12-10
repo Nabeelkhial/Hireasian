@@ -1,0 +1,4 @@
+root = Screen([body], "Saved", "Roles you swiped right on, newest first.")
+s = Query("saved", {}, {rows: [], count: 0})
+body = s.count > 0 ? List(@Each(s.rows, "j", Row(j.title, j.subtitle, @Navigate("/ui/screen/job?id=" + j.id), null, j.company, j.closed ? "Closed" : null, j.closed ? "closed" : null))) : empty
+empty = Empty("empty", "Nothing saved yet", "Swipe right in Discover, or tap the bookmark on any job.", "Go to Discover", @Navigate("/ui/discover"))

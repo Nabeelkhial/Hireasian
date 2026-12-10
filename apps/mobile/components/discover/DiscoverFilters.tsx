@@ -7,7 +7,7 @@ import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { EMPTY_FILTERS, countActiveFilters, filtersToQuery, type DiscoverFilterState } from "./filterQuery";
+import { EMPTY_FILTERS, countActiveFilters, filtersToQuery, resumePresets, type DiscoverFilterState, type ResumePreset } from "./filterQuery";
 
 export { EMPTY_FILTERS, countActiveFilters, filtersToQuery, type DiscoverFilterState } from "./filterQuery";
 
@@ -29,8 +29,17 @@ export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const [count, setCount] = useState<number | null>(null);
+  const [presets, setPresets] = useState<ResumePreset[]>(resumePresets(null));
   const active = countActiveFilters(value);
   const set = (k: keyof DiscoverFilterState) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
+
+  // Resume presets load once, the first time the sheet opens; "Remote" works even if this fails.
+  useEffect(() => {
+    if (!open || presets.length > 1) return;
+    apiGet<Parameters<typeof resumePresets>[0]>("/api/v1/auth/me")
+      .then((me) => setPresets(resumePresets(me)))
+      .catch(() => undefined);
+  }, [open, presets.length]);
 
   // Live "Show N roles": debounced 300ms after the last change.
   useEffect(() => {
@@ -104,13 +113,33 @@ export function DiscoverFilters({ value, onApply }: { value: DiscoverFilterState
       </PressScale>
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <Pressable style={s.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Close filters" />
+        <Pressable accessibilityRole="button" style={s.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Close filters" />
         <View style={[s.sheet, { paddingBottom: insets.bottom + 12 }]} accessibilityViewIsModal>
           <View style={s.grabber} />
           <Text style={s.sheetTitle} accessibilityRole="header">
             Filters
           </Text>
           <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+            <Text style={s.label}>From your resume</Text>
+            <View style={s.row}>
+              {presets.map((p) => {
+                const on = Object.entries(p.patch).every(([k, v]) => draft[k as keyof DiscoverFilterState] === v);
+                return (
+                  <PressScale
+                    key={p.label}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => {
+                      hapticSelection();
+                      setDraft((d) => ({ ...d, ...Object.fromEntries(Object.keys(p.patch).map((k) => [k, on ? EMPTY_FILTERS[k as keyof DiscoverFilterState] : p.patch[k as keyof DiscoverFilterState]])) }));
+                    }}
+                    style={[s.chip, on && s.chipOn]}
+                  >
+                    <Text style={[s.chipText, on && s.chipTextOn]}>{p.label}</Text>
+                  </PressScale>
+                );
+              })}
+            </View>
             <Text style={s.label}>Role keywords</Text>
             {Field({ k: "q", label: "Role keywords", placeholder: "Product manager, data" })}
             <Text style={s.label}>Location</Text>
@@ -203,7 +232,7 @@ function makeStyles(t: ThemeColors) {
     pairSmall: { width: 96 },
     pairBig: { flex: 1 },
     row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.divider, justifyContent: "center" },
+    chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.divider, justifyContent: "center" },
     chipOn: { backgroundColor: t.ink },
     chipText: { fontSize: 14, fontFamily: "Inter_500Medium", color: t.ink },
     chipTextOn: { color: t.paper },

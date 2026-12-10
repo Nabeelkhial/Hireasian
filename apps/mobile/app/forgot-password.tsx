@@ -27,6 +27,7 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [deliveryNote, setDeliveryNote] = useState<string | null>(null);
+  const [emailOff, setEmailOff] = useState(false);
 
   const disabledLabel = useMemo(() => {
     if (!isValidEmail(email)) return "Add a valid email to continue";
@@ -39,18 +40,8 @@ export default function ForgotPasswordScreen() {
     setDeliveryNote(null);
     try {
       const res = await requestPasswordReset(email);
-      const note = describeEmailDelivery(res.email_delivery);
-      setDeliveryNote(`${res.message}\n\n${note}`);
-      if (res.email_delivery.status === "blocked") {
-        Alert.alert(
-          "Email may not arrive",
-          "Password reset was requested, but outbound email is blocked on this server. Use the token from your email when delivery is configured, or paste a token you received in dev.",
-          [
-            { text: "Enter token", onPress: () => router.push("/reset-password") },
-            { text: "OK", style: "cancel" },
-          ],
-        );
-      }
+      setEmailOff(res.email_delivery.status === "blocked");
+      setDeliveryNote(describeEmailDelivery(res.email_delivery));
     } catch (e) {
       Alert.alert(
         "Couldn’t request reset",
@@ -61,6 +52,22 @@ export default function ForgotPasswordScreen() {
     }
   };
 
+  // Email isn't switched on yet: Google or Apple with the same verified email opens the same account.
+  if (deliveryNote && emailOff) {
+    return (
+      <DataState
+        fill
+        kind="info"
+        title="Reset by email isn't on yet"
+        body={`Sign in with Google or Apple using ${email.trim()} to get back into your account. Your profile, saved jobs and applications are kept.`}
+        actionLabel="Back to sign in"
+        onAction={() => router.replace("/sign-in")}
+        secondaryLabel="Use a different email"
+        onSecondary={() => setDeliveryNote(null)}
+      />
+    );
+  }
+
   // Lightyear / Wealthfront pattern: after sending, swap the form for a "check your email" state.
   if (deliveryNote) {
     return (
@@ -69,7 +76,7 @@ export default function ForgotPasswordScreen() {
         kind="info"
         glyph="✉"
         title="Check your email"
-        body={`If ${email.trim()} has an account, a one-time reset token is on its way.\n\n${deliveryNote}`}
+        body={`If ${email.trim()} has an account, a one-time reset token is on its way. ${deliveryNote}`}
         actionLabel="Enter reset token"
         onAction={() => router.push("/reset-password")}
         secondaryLabel="Use a different email"

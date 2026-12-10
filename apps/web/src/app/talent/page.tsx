@@ -7,7 +7,7 @@ export default function TalentPage() {
         className="text-sm font-semibold uppercase tracking-[0.08em] text-[color:var(--color-jade)]"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        HireAsian
+        OpenJobClaw
       </p>
       <h1
         className="mt-3 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold tracking-[-0.02em] text-[color:var(--color-ink)]"

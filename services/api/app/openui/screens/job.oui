@@ -1,0 +1,7 @@
+root = Screen([head, fitHero, skills, about, actions])
+j = Query("job", {id: "{{id}}"}, {id: "", title: "", company: "", meta: "", about: "", fit: 0, has_fit: false, reasons: [], labels: [], values: [], matched: [], missing: []})
+head = Card([Text(j.company, "eyebrow"), Text(j.title, "title"), Text(j.meta, "muted")])
+fitHero = j.has_fit ? Section("Your fit", [Card([ScoreBreakdown(j.fit, "fit", j.labels, j.values), Chips(j.reasons, "match")])], "Why?", @AskAssistant("Why is this my fit score for " + j.title + "?", "job_fit", j.id)) : null
+skills = @Count(j.matched) + @Count(j.missing) > 0 ? Section("Skills", [Chips(j.matched, "match"), Chips(j.missing, "gap")]) : null
+about = j.about != "" ? Section("About the role", [Text(j.about)]) : null
+actions = Buttons([Button("Prepare application", @Navigate("/apply/" + j.id), "primary", "send"), Button("Save job", @SaveJob(j.id), "secondary", "bookmark"), Button("Open full details", @Navigate("/job/" + j.id), "ghost")])

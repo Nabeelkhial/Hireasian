@@ -485,3 +485,61 @@ def test_corridor_inventory_endpoint():
     assert "corridor_active_jobs" in data
     assert "priority_supply_gaps" in data
     assert "PK" in data["corridor_active_jobs"]
+
+
+def test_other_user_cannot_touch_my_application():
+    """IDOR guard: every application-id route answers 404 to a different signed-in user."""
+    _clear()
+    token, headers = _cand(f"own22-{uuid.uuid4().hex[:6]}@example.com")
+    _grant(headers)
+    _, _, job_id = _employer_job()
+    app_id = _swipe_enqueue(token, headers, job_id)["application_id"]
+    _, intruder = _cand(f"idor22-{uuid.uuid4().hex[:6]}@example.com")
+    calls = [
+        ("get", f"/api/v1/autonomous-apply/applications/{app_id}", None),
+        ("post", f"/api/v1/autonomous-apply/applications/{app_id}/process", None),
+        ("post", f"/api/v1/autonomous-apply/applications/{app_id}/retry", None),
+        ("post", f"/api/v1/autonomous-apply/applications/{app_id}/cancel", None),
+        ("get", f"/api/v1/applications/{app_id}", None),
+        ("get", f"/api/v1/applications/{app_id}/interview-status", None),
+        ("patch", f"/api/v1/applications/{app_id}", {"status": "withdrawn"}),
+    ]
+    for method, url, body in calls:
+        r = getattr(client, method)(url, headers=intruder, **({"json": body} if body else {}))
+        assert r.status_code == 404, (method, url, r.status_code)
+    # Owner still sees it, untouched.
+    mine = client.get(f"/api/v1/autonomous-apply/applications/{app_id}", headers=headers)
+    assert mine.status_code == 200
+
+
+def test_other_user_cannot_touch_my_notifications_chats_or_screening_answers():
+    """IDOR guard for candidate-owned rows outside applications: 404 to another user, owner still works."""
+    from app.models.ai_chat import AiConversation
+    from app.models.notification import Notification
+
+    _clear()
+    _, headers = _cand(f"own29-{uuid.uuid4().hex[:6]}@example.com")
+    _, intruder = _cand(f"idor29-{uuid.uuid4().hex[:6]}@example.com")
+    me = uuid.UUID(client.get("/api/v1/auth/me", headers=headers).json()["id"])
+    s = TestingSession()
+    note = Notification(id=uuid.uuid4(), candidate_id=me, kind="test", title="t", body="b")
+    chat = AiConversation(id=uuid.uuid4(), candidate_id=me, title="t")
+    s.add_all([note, chat])
+    s.commit()
+    note_id, chat_id = note.id, chat.id
+    s.close()
+    ans = client.put("/api/v1/candidate/screening-answers", headers=headers,
+                     json={"raw_question_label": "Notice period?", "answer_value": "2 weeks"})
+    assert ans.status_code == 200, ans.text
+    ans = ans.json()["data"]["id"]
+
+    calls = [
+        ("post", f"/api/v1/notifications/{note_id}/read"),
+        ("get", f"/api/v1/assistant/conversations/{chat_id}"),
+        ("delete", f"/api/v1/candidate/screening-answers/{ans}"),
+    ]
+    got = {url: getattr(client, m)(url, headers=intruder).status_code for m, url in calls}
+    assert set(got.values()) == {404}, got
+    # Control: the owner gets the same routes.
+    own = {url: getattr(client, m)(url, headers=headers).status_code for m, url in calls}
+    assert all(200 <= c < 300 for c in own.values()), own

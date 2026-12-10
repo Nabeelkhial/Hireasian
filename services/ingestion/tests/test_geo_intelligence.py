@@ -123,7 +123,7 @@ def test_skills_are_whole_words_not_substrings():
 
     # Everyday words that used to become "go", "ml", "rust" and "java".
     assert x("Product Manager", "Own go-to-market. We go live soon. Good HTML. Trust us. JavaScript") == ["javascript"]
-    assert x("Backend", "Go, Rust and ML. Node.js") == ["node", "go", "rust", "ml"]
+    assert x("Backend", "Go, Rust and ML. Node.js") == ["node", "go", "rust", "machine learning"]
 
 
 def test_strip_html_decodes_escaped_greenhouse_content():

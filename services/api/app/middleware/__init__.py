@@ -1,1 +1,1 @@
-"""ASGI middleware for HireAsian API."""
+"""ASGI middleware for OpenJobClaw API."""

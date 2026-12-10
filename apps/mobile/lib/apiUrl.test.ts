@@ -54,10 +54,10 @@ describe("resolveApiUrl", () => {
     const { resolveApiUrl } = await import("./apiUrl");
     expect(
       resolveApiUrl({
-        envUrl: "https://api.hireasian.com/",
+        envUrl: "https://api.openjobclaw.org/",
         isDev: false,
         requireHttpsProduction: true,
       }),
-    ).toBe("https://api.hireasian.com");
+    ).toBe("https://api.openjobclaw.org");
   });
 });

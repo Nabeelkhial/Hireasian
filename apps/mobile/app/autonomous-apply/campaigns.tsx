@@ -181,7 +181,7 @@ export default function AutonomousCampaignsScreen() {
           <DataState
             kind="empty"
             title="No campaigns yet"
-            body="Create a named campaign above. Nothing is submitted until consent and limits allow it."
+            body="Campaigns are named labels for now and don't apply on their own. Auto-apply runs on jobs you swipe right on."
           />
         </View>
       ) : null}

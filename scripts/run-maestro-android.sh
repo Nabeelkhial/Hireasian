@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run HireAsian candidate Maestro flows on Android (physical device preferred).
+# Run OpenJobClaw candidate Maestro flows on Android (physical device preferred).
 # Modes:
-#   APP_MODE=standalone (default) — APK com.hireasian.candidate (EAS profile e2e-android)
+#   APP_MODE=standalone (default) — APK org.openjobclaw.app (EAS profile e2e-android)
 #   APP_MODE=expogo — Expo Go + Metro (EXPO_URL, reverse 8081/8082)
 #     Start Metro with beta-honest flags (04 asserts no lab unlocks):
 #     EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 EXPO_PUBLIC_ALLOW_QA_ENTITLEMENTS=0 npx expo start --port 8082
@@ -30,7 +30,7 @@ export PATH="${JAVA_HOME}/bin:${HOME}/.maestro/bin:${ANDROID_HOME}/platform-tool
 mkdir -p "$OUT"
 exec > >(tee "$OUT/runner.log") 2>&1
 
-echo "== HireAsian Maestro Android =="
+echo "== OpenJobClaw Maestro Android =="
 echo "APP_MODE=$APP_MODE  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 df -h / | tail -1 || true
 
@@ -108,7 +108,7 @@ fi
 adb -s "$SERIAL" reverse --list || true
 
 if [[ "$APP_MODE" == "standalone" ]]; then
-  APP_ID="${APP_ID:-com.hireasian.candidate}"
+  APP_ID="${APP_ID:-org.openjobclaw.app}"
   if [[ -n "${APK:-}" && -f "$APK" ]]; then
     echo "Installing APK: $APK"
     adb -s "$SERIAL" install -r -t "$APK"

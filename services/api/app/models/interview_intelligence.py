@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, JSON, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -13,6 +13,7 @@ from app.models.job import Base
 
 class InterviewMockSession(Base):
     __tablename__ = "interview_mock_sessions"
+    __table_args__ = (Index("ix_ii_mock_cand_created", "candidate_id", "created_at"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     candidate_id: Mapped[uuid.UUID] = mapped_column(
@@ -28,7 +29,7 @@ class InterviewMockSession(Base):
         index=True,
     )
     engine_version: Mapped[str] = mapped_column(String(32), nullable=False)
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="in_progress")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="in_progress", index=True)
     current_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     question_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     plan: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)

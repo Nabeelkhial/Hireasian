@@ -267,3 +267,23 @@ def test_reactivation_after_expiry():
     assert row is not None
     assert row.is_active is True
     assert row.status == "active"
+
+
+def test_parse_salary_single_figure_needs_pay_signal():
+    from hireasian_ingestion.enrichment import parse_salary
+
+    assert parse_salary("USD 120k+") == (120000.0, None, "USD", "YEAR")
+    assert parse_salary("From $120,000") == (120000.0, None, "USD", "YEAR")
+    assert parse_salary("$45/hour") == (45.0, 45.0, "USD", "HOUR")
+    assert parse_salary("$90k+ base, $1M equity pool")[0] == 90000.0
+    for noise in ("We raised $2M", "$150,000", "$5 coffee", "Series A $12.5 million"):
+        assert parse_salary(noise) == (None, None, None, None), noise
+
+
+def test_parse_salary_four_digit_monthly_amounts():
+    from hireasian_ingestion.enrichment import parse_salary
+
+    assert parse_salary("SGD 8,000 - 10,000 per month") == (8000.0, 10000.0, "SGD", "MONTH")
+    assert parse_salary("$5000 - $7000 a month") == (5000.0, 7000.0, "USD", "MONTH")
+    assert parse_salary("$5,000 per month") == (5000.0, 5000.0, "USD", "MONTH")
+    assert parse_salary("We raised $1-2M") == (None, None, None, None)

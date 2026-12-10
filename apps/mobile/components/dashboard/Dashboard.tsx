@@ -1,6 +1,7 @@
 import { CountUp } from "@/components/motion/CountUp";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
+import { fontSizes } from "@/lib/theme/type";
 import { useEffect, type ReactNode } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: "row", justifyContent: "space-between", height: 92 },
   weekCol: { alignItems: "center", flex: 1, gap: 6 },
   weekTrack: { flex: 1, justifyContent: "flex-end" },
-  weekLabel: { fontSize: 11, fontWeight: "600" },
+  weekLabel: { fontSize: fontSizes.label, fontWeight: "600" },
   funnel: { gap: 14 },
   funnelRow: { gap: 6 },
   funnelTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },

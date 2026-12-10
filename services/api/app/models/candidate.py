@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, Integer, String, Text, func
+from sqlalchemy import Boolean, DateTime, Integer, JSON, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -13,11 +13,16 @@ from app.models.job import Base
 
 class Candidate(Base):
     __tablename__ = "candidates"
+    # Migrations made named UNIQUE constraints plus plain indexes; declare them as they exist.
+    __table_args__ = (
+        UniqueConstraint("auth_sub", name="candidates_auth_sub_key"),
+        UniqueConstraint("email", name="candidates_email_key"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     # Supabase `sub` when linked; equals str(id) for local email/password accounts
-    auth_sub: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
-    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
+    auth_sub: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     first: Mapped[str] = mapped_column(String(128), nullable=False, default="")

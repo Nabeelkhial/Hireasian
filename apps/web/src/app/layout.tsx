@@ -17,7 +17,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "HireAsian",
+  title: "OpenJobClaw",
   description:
     "Global AI career and hiring platform — match-1.0 fits, resume intelligence, consent-controlled applications.",
 };

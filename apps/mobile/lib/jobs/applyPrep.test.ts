@@ -20,6 +20,7 @@ const analysis: JsriAnalysis = {
     { requirement_id: "r1", display_name: "Kubernetes", priority: "mandatory", classification: "no_evidence_found" },
     { requirement_id: "r2", display_name: "Go", priority: "preferred", classification: "no_evidence_found" },
     { requirement_id: "r3", display_name: "Docker", priority: "mandatory", classification: "partial_evidence" },
+    { requirement_id: "r4", display_name: "Vienna, Austria", priority: "mandatory", kind: "location", classification: "no_evidence_found" },
   ],
 };
 
@@ -116,5 +117,10 @@ describe("loadApplyPrep", () => {
     expect(p.status).toBe("partial");
     expect(p.readiness).toBe("unavailable");
     expect(p.pending.length).toBe(2);
+  });
+
+  it("lists only skills as missing skills, not a job's location", () => {
+    const names = deriveApplyPrep({ analysis, version: null }).mandatoryGaps.map((g) => g.display_name);
+    expect(names).not.toContain("Vienna, Austria");
   });
 });

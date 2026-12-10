@@ -84,12 +84,15 @@ export class ApiError extends Error {
   status: number;
   code?: string;
   body?: unknown;
+  /** Server's X-Request-Id: matches the API log line for this failure. */
+  requestId?: string;
 
-  constructor(status: number, message: string, opts?: { code?: string; body?: unknown }) {
+  constructor(status: number, message: string, opts?: { code?: string; body?: unknown; requestId?: string }) {
     super(message);
     this.status = status;
     this.code = opts?.code;
     this.body = opts?.body;
+    this.requestId = opts?.requestId;
   }
 }
 
@@ -97,7 +100,7 @@ async function parseJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message =
       res.status === 429
-        ? "Too many attempts — wait a moment and try again"
+        ? "Too many attempts. Wait a moment and try again"
         : `HTTP ${res.status}`;
     let code: string | undefined;
     let body: unknown;
@@ -105,7 +108,7 @@ async function parseJson<T>(res: Response): Promise<T> {
       body = await res.json();
       const detail = (body as { detail?: unknown }).detail;
       if (res.status === 429) {
-        message = "Too many attempts — wait a moment and try again";
+        message = "Too many attempts. Wait a moment and try again";
       } else if (typeof detail === "string") {
         message = detail;
       } else if (detail && typeof detail === "object") {
@@ -116,7 +119,7 @@ async function parseJson<T>(res: Response): Promise<T> {
     } catch {
       // ignore
     }
-    throw new ApiError(res.status, message, { code, body });
+    throw new ApiError(res.status, message, { code, body, requestId: res.headers.get("x-request-id") ?? undefined });
   }
   return (await res.json()) as T;
 }

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-echo "HireAsian worker: outbox + ingestion scheduler loop"
+echo "OpenJobClaw worker: outbox + ingestion scheduler loop"
 echo "INGESTION_SCHEDULER_ENABLED=${INGESTION_SCHEDULER_ENABLED:-0}"
 HEARTBEAT_PATH="${WORKER_HEARTBEAT_PATH:-/tmp/hireasian-worker-heartbeat}"
 # Compose note: mount a volume or probe this file / GET /api/v1/ops/outbox/stats for worker health.

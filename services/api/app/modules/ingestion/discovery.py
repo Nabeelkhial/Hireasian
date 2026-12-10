@@ -14,7 +14,7 @@ from hireasian_ingestion.registry import RegisterBoardInput, register_board
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = "HireAsianDiscovery/0.1 (+https://hireasian.app)"
+USER_AGENT = "HireAsianDiscovery/0.1 (+https://openjobclaw.org)"
 
 
 @dataclass(frozen=True)

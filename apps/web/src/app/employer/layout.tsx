@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmployerAuthGate } from "@/components/employer/EmployerAuthGate";
 
 export const metadata: Metadata = {
-  title: "Employer · HireAsian",
+  title: "Employer · OpenJobClaw",
   description: "Recruit with ranked candidates and transparent fit scores.",
 };
 

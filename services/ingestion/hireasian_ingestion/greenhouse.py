@@ -9,7 +9,7 @@ def fetch_greenhouse_board(board_token: str, *, client: httpx.Client | None = No
     """Fetch public Greenhouse board JSON. Prefer fixtures in tests."""
     url = GREENHOUSE_BOARD_URL.format(token=board_token)
     owns = client is None
-    http = client or httpx.Client(timeout=30.0, headers={"User-Agent": "HireAsianIngestion/0.1"})
+    http = client or httpx.Client(timeout=30.0, headers={"User-Agent": "OpenJobClawIngestion/0.1"})
     try:
         response = http.get(url, params={"content": "true"})
         response.raise_for_status()

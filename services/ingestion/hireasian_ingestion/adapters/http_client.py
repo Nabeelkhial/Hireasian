@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 
-DEFAULT_HEADERS = {"User-Agent": "HireAsianIngestion/0.2 (+https://hireasian.app)"}
+DEFAULT_HEADERS = {"User-Agent": "OpenJobClawIngestion/0.2 (+https://openjobclaw.org)"}
 DEFAULT_TIMEOUT = 30.0
 
 

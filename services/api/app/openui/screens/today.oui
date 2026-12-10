@@ -1,0 +1,14 @@
+root = Screen([greet, hero, next, matchesSection, pipeline, resumeSection])
+t = Query("today", {}, {name: "", unread: 0, pill: "", week: {counts: [0, 0, 0, 0, 0, 0, 0], labels: ["", "", "", "", "", "", ""], total: 0}, saved: 0, in_progress: 0, needs_you: 0, applied: 0, has_apps: false, next: {title: "Review today's matches", body: "Swipe right to save, left to pass.", href: "/ui/discover"}, resume: {has: false, score: 0, labels: [], values: []}})
+m = Query("matches", {limit: 5}, {rows: []})
+greet = Greeting(t.name, t.unread)
+hero = Hero("This week", t.week.total, t.week.total == 1 ? "application" : "applications", t.pill, [bars, heroStats])
+bars = WeekBars(t.week.counts, t.week.labels)
+heroStats = HeroStats(["Saved", "In progress", "Needs you"], [t.saved, t.in_progress, t.needs_you])
+next = NextStep(t.next.title, t.next.body, @Navigate(t.next.href))
+matchesSection = Section("Top matches", [carousel], "See all", @Navigate("/ui/discover"))
+carousel = Carousel(@Each(m.rows, "r", JobCard(r.title, r.company, r.meta, r.fit, r.reasons, @Navigate("/ui/screen/job?id=" + r.id))))
+pipeline = t.has_apps ? Section("Pipeline", [pipelineCard], "Tracker", @Navigate("/ui/applications")) : null
+pipelineCard = Card([Funnel(["Saved", "In progress", "Needs you", "Applied"], [t.saved, t.in_progress, t.needs_you, t.applied], ["", "", "", "Only counted after you confirm"])])
+resumeSection = t.resume.has ? Section("Resume strength", [resumeCard], "Improve", @Navigate("/resume/intelligence")) : null
+resumeCard = Card([ScoreBreakdown(t.resume.score, "Quality", t.resume.labels, t.resume.values)])

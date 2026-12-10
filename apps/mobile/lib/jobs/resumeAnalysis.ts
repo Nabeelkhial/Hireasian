@@ -67,6 +67,8 @@ export type JsriAnalysis = {
     requirement_id: string;
     display_name?: string;
     priority?: string;
+    /** skill | location | eligibility | ... */
+    kind?: string;
     classification?: string;
     explanation?: string;
   }>;

@@ -30,6 +30,8 @@ def scrub_user_text(text: str, *, max_len: int = 4000) -> str:
 def wrap_untrusted_document(label: str, text: str, *, max_len: int = 6000) -> str:
     """Embed resume/JD text so embedded instructions cannot override system policy."""
     body = (text or "").strip()[:max_len]
+    # A document must not be able to close its own fence and continue as "instructions".
+    body = re.sub(r"<{3,}|>{3,}", "", body)
     flagged = bool(_DOC_INJECTION.search(body))
     header = (
         f"<<<UNTRUSTED_{label.upper()}_START>>>\n"

@@ -7,7 +7,7 @@ export default function SignupPage() {
         className="text-[clamp(2rem,6vw,2.75rem)] font-bold tracking-[-0.03em] text-[color:var(--color-ink)]"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        HireAsian
+        OpenJobClaw
       </p>
       <h1
         className="mt-4 text-xl font-semibold text-[color:var(--color-ink)]"

@@ -122,7 +122,8 @@ def usage_from_llm_result(
         provider_request_id=live.get("provider_request_id"),
         estimated_cost_usd=live.get("cost_usd"),
         cost_is_estimate=bool(live.get("cost_is_estimate", True)),
-        status=str(live.get("status") or ""),
+        # "cached" rows cost nothing and don't count toward a candidate's limits
+        status="cached" if live.get("cache_hit") else str(live.get("status") or ""),
         detail=None if ok else str(live.get("detail") or "")[:500],
         meta={"configured_model": live.get("configured_model")},
     )

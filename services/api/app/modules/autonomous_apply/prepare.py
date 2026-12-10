@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -24,6 +25,23 @@ SENSITIVE_MARKERS = (
     "conviction",
     "sponsorship",
     "visa",
+)
+
+
+def is_sensitive_question(text: str) -> bool:
+    """Questions a model must never draft an answer to (the candidate's own saved answer is still used)."""
+    return bool(_SENSITIVE_RE.search(text or ""))
+
+
+# Whole words, so "embrace" or "tracing" don't match "race". Work authorization, pay history and
+# personal characteristics are the candidate's to state; a model must never guess them.
+_SENSITIVE_RE = re.compile(
+    r"\b(?:" + "|".join(SENSITIVE_MARKERS) + r"|authori[sz]ed to work|work authori[sz]ation|right to work|"
+    r"work permit|citizenship|citizen|nationality|current salary|salary history|previous salary|"
+    r"expected salary|current (?:ctc|compensation)|date of birth|birth ?date|age|religio\w*|"
+    r"marital|pregnan\w*|sexual orientation|ethnic\w*|disabilit\w*|veterans?|convicted|"
+    r"background check|passport|national id)\b",
+    re.I,
 )
 
 
@@ -109,6 +127,8 @@ def prepare_answers(
     for field in schema.get("fields", []):
         fid = str(field.get("id") or "")
         label = str(field.get("label") or fid).lower()
+        # ponytail: form review keeps its original marker list; widening it holds more applications
+        # for the candidate, which is a submission-behaviour change that needs a product decision.
         if any(m in label or m in fid.lower() for m in SENSITIVE_MARKERS):
             needs_review.append(fid or label)
             if field.get("required"):

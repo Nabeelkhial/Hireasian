@@ -428,7 +428,7 @@ def create_invite(
 
         email_result = send_invitation_email(
             to_email=email,
-            organization_name=session.get(Organization, org_id).name if session.get(Organization, org_id) else "HireAsian",
+            organization_name=session.get(Organization, org_id).name if session.get(Organization, org_id) else "OpenJobClaw",
             invite_token=invite.token,
             role=body.role,
             idempotency_key=f"invite:{invite.id}",
@@ -721,7 +721,7 @@ def create_job(
     if org is None:
         raise HTTPException(status_code=404, detail="Organization not found")
     jid = uuid4()
-    apply_url = (body.apply_url or "").strip() or f"https://hireasian.app/jobs/{jid}"
+    apply_url = (body.apply_url or "").strip() or f"https://openjobclaw.org/jobs/{jid}"
     job = Job(
         id=jid,
         source="hireasian",
@@ -966,7 +966,7 @@ def job_lifecycle(
             salary_currency=job.salary_currency,
             benefits=job.benefits,
             application_method=job.application_method,
-            apply_url=f"https://hireasian.app/jobs/{new_id}",
+            apply_url=f"https://openjobclaw.org/jobs/{new_id}",
             description_text=job.description_text,
             is_active=False,
             status="draft",
@@ -2225,7 +2225,7 @@ def recruiter_assistant(
     live = try_complete_llm(
         task=body.task,
         system=(
-            "You are a recruiter assistant for HireAsian. Advisory only. "
+            "You are a recruiter assistant for OpenJobClaw. Advisory only. "
             "Humans make all hiring decisions. Never autonomously reject, shortlist, hire, "
             "or send offers. Never invent candidate experience or employment history. "
             "Never infer sensitive personal characteristics (age, gender, ethnicity, religion, "
@@ -2239,6 +2239,7 @@ def recruiter_assistant(
             f"{job_ctx}\n"
             "Respond with advisory guidance only."
         ),
+        session=session,
     )
     usage_from_llm_result(
         live,

@@ -244,30 +244,30 @@ export default function AutonomousApplyHome() {
           ) : (
             <>
               {paused ? (
-                <Pressable style={styles.btnPrimary} disabled={busy} onPress={() => void onResume()}>
+                <Pressable accessibilityRole="button" style={styles.btnPrimary} disabled={busy} onPress={() => void onResume()}>
                   <Text style={styles.btnPrimaryText}>Resume</Text>
                 </Pressable>
               ) : (
-                <Pressable style={styles.btnSecondary} disabled={busy} onPress={() => void onPause()}>
+                <Pressable accessibilityRole="button" style={styles.btnSecondary} disabled={busy} onPress={() => void onPause()}>
                   <Text style={styles.btnSecondaryText}>Pause</Text>
                 </Pressable>
               )}
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={styles.btnSecondary}
                 onPress={() => router.push("/autonomous-apply/queue")}
               >
                 <Text style={styles.btnSecondaryText}>See what's queued</Text>
               </Pressable>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={styles.btnSecondary}
                 onPress={() => router.push("/autonomous-apply/campaigns")}
               >
                 <Text style={styles.btnSecondaryText}>Manage campaigns</Text>
               </Pressable>
-              <Pressable style={styles.btnSecondary} disabled={busy} onPress={() => void switchAssisted()}>
+              <Pressable accessibilityRole="button" style={styles.btnSecondary} disabled={busy} onPress={() => void switchAssisted()}>
                 <Text style={styles.btnSecondaryText}>Turn off</Text>
               </Pressable>
-              <Pressable style={styles.btnDanger} disabled={busy} onPress={onRevoke}>
+              <Pressable accessibilityRole="button" style={styles.btnDanger} disabled={busy} onPress={onRevoke}>
                 <Text style={styles.btnDangerText}>Revoke consent</Text>
               </Pressable>
             </>

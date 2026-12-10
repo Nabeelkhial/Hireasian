@@ -184,6 +184,7 @@ export default function DiscoverScreen() {
           jobs={jobs}
           onDecision={onDecision}
           onUndo={onUndo}
+          onSeeSimilar={(id) => router.push({ pathname: "/job/[id]", params: { id } })}
           resumeReady={resumeReady}
           prefsComplete={prefsComplete}
           emptyTitle="You’re caught up"

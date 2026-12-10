@@ -67,7 +67,7 @@ export function HeroParallax() {
           style={{ fontFamily: "var(--font-display)" }}
           data-enter={entered ? "1" : "0"}
         >
-          HireAsian
+          OpenJobClaw
         </p>
         <h1
           className="mt-5 max-w-xl text-[clamp(1.35rem,3vw,1.875rem)] font-semibold leading-tight tracking-[-0.02em] text-[color:var(--color-ink)]"

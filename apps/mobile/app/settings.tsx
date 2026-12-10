@@ -130,7 +130,7 @@ export default function SettingsScreen() {
         bytes: result.bytes ?? 0,
       });
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Try again";
+      const message = userFacingApiError(e, "Couldn’t export your data");
       setExportError(message);
       Alert.alert("Export failed", message, [
         { text: "Dismiss", style: "cancel" },
@@ -217,7 +217,7 @@ export default function SettingsScreen() {
           />
           <Row
             title="Autonomous apply"
-            body="Opt in, pause, revoke — assisted remains default"
+            body="Opt in, pause or revoke. Assisted stays the default"
             onPress={() => router.push("/autonomous-apply")}
           />
         </View>
@@ -252,7 +252,7 @@ export default function SettingsScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.rowTitle}>Show my salary target</Text>
               <Text style={styles.rowBody}>
-                Saved on this device and your profile preference — employers only see it if you share
+                Saved on this device and your profile preference. Employers only see it if you share
               </Text>
             </View>
             <Switch
@@ -266,7 +266,7 @@ export default function SettingsScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.rowTitle}>Prefer AI-assisted drafts</Text>
               <Text style={styles.rowBody}>
-                Saved on this device — live AI stays off unless configured. You still approve every draft.
+                Saved on this device. Live AI stays off unless configured. You still approve every draft.
               </Text>
             </View>
             <Switch
@@ -286,8 +286,8 @@ export default function SettingsScreen() {
               exporting
                 ? "Preparing your export…"
                 : exportError
-                  ? `Last attempt failed — ${exportError}. Tap to retry.`
-                  : "Profile, applications, AI chats — opens the share sheet"
+                  ? `${exportError}. Tap to retry.`
+                  : "Profile, applications and AI chats. Opens the share sheet"
             }
             onPress={exporting ? undefined : () => void exportData()}
             trailing={exporting ? <ActivityIndicator color={colors.jade} /> : undefined}

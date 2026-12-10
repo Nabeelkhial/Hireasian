@@ -34,16 +34,17 @@ _MONTH = (
     r"aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 )
 # 2021 – Present | 2019-2021 | Jan 2024 – Jun 2024 | January 2024 - Present
+# also 01/2021 - Current | March 2019 to December 2020 | 1998 - 2003
 DATE_RANGE_RE = re.compile(
-    rf"(?:{_MONTH}\.?\s+)?20\d{{2}}\s*[–\-—]\s*"
-    rf"(?:(?:{_MONTH}\.?\s+)?20\d{{2}}|present|now|current)",
+    rf"(?:{_MONTH}\.?\s+|\b\d{{1,2}}/)?(?:19|20)\d{{2}}\s*(?:[–\-—]|\bto\b)\s*"
+    rf"(?:(?:{_MONTH}\.?\s+|\d{{1,2}}/)?(?:19|20)\d{{2}}|present|now|current)",
     re.I,
 )
 YEAR_ONLY_RE = re.compile(r"^20\d{2}$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 # PDF extractors often strip glyphs; keep common bullets + private-use Wingdings-ish.
 BULLET_RE = re.compile(
-    r"^[ \t]*(?:[-*•▪‣◦●·]|\uf0b7|\u25cf|\u25a0)\s+(.*)$"
+    r"^[ \t]*(?:[-*•▪‣◦●·]|\uf0b7|\u25cf|\u25a0|\x7f|∙)\s+(.*)$"
 )
 SECTION_ALIASES = {
     "experience": "experience",
@@ -51,11 +52,24 @@ SECTION_ALIASES = {
     "employment": "experience",
     "work history": "experience",
     "professional experience": "experience",
+    "employment history": "experience",
+    "career history": "experience",
+    "relevant experience": "experience",
+    "academic background": "education",
+    "education & training": "education",
+    "qualifications": "education",
+    "skills & tools": "skills",
+    "skills and tools": "skills",
+    "key skills": "skills",
+    "technical skills & tools": "skills",
     "education": "education",
     "education & certification": "education",
     "education, certification & recognition": "education",
     "education certification & recognition": "education",
     "credentials": "education",
+    "education and awards": "education",
+    "education & awards": "education",
+    "how i use ai": "notes",
     "certifications": "certifications",
     "certification": "certifications",
     "skills": "skills",
@@ -83,7 +97,8 @@ _CERT_TOKEN_RE = re.compile(
     re.I,
 )
 _DEGREE_TOKEN_RE = re.compile(
-    r"\b(university|bachelor|b\.?s\.?\b|b\.?e\.?\b|bsc\b|mba\b|master|phd\b|college|diploma)\b",
+    r"\b(university|bachelor|b\.?s\.?\b|b\.?e\.?\b|bsc\b|mba\b|master|phd\b|college|diploma|"
+    r"[bm]\.\s?sc\b|msc\b|[bm]\.?\s?tech\b|b\.a\b|m\.s\b|m\.a\b|polytechnic|institute of technology)\b",
     re.I,
 )
 _ACTION_START_RE = re.compile(
@@ -373,7 +388,7 @@ def _emit_education_or_cert(facts: list[ResumeFact], line: str) -> None:
 def _emit_skill_tokens(facts: list[ResumeFact], line: str) -> None:
     """Pull explicit skill tokens from a skills-section line without inventing."""
     body = re.sub(r"^[^:]{1,40}:\s*", "", line.strip())
-    for tok in re.split(r"[,;|]|·|•", body):
+    for tok in re.split(r"[,;|]|·|•|\.\s+|\b[A-Z][a-z]+:\s*", body):
         skill = tok.strip(" \t-–—/")
         if not skill or len(skill) < 2 or len(skill) > 48:
             continue
@@ -422,6 +437,7 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
 
     section: str | None = None
     pending_role: str | None = None
+    pending_company: str | None = None
     pending_bullet: str | None = None
     role_count = 0
     active_role = False  # True after a role is flushed until next role/section
@@ -437,8 +453,12 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
         facts.append(ResumeFact("experience", body[:400], "resume", True, "bullet"))
 
     def flush_role(title: str, dates: str = "") -> None:
-        nonlocal role_count, active_role
+        nonlocal role_count, active_role, pending_company
         flush_bullet()
+        # "Company" on its own line above "Title, dates": keep the employer with the role.
+        if pending_company and pending_company.lower() not in title.lower():
+            title = f"{title.strip(' |,')}, {pending_company}"
+        pending_company = None
         value = " · ".join(p for p in [title.strip(" |"), dates.strip()] if p)
         if not value:
             return
@@ -527,6 +547,9 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
             if level == 0:
                 if re.match(r"^(awards?|languages?|interests?)\s*:", line, re.I):
                     continue
+                # Awards share "Education and awards" sections; they are not credentials.
+                if re.search(r"\b(award|hackathon|finalist|runner-up|winner|world cup)\b", line, re.I):
+                    continue
                 if (
                     facts
                     and facts[-1].kind in ("degree", "certification")
@@ -575,6 +598,8 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                     skill_carry = line
                     continue
                 _emit_skill_tokens(facts, line)
+            elif bullet_m:  # "• Analytics: Amplitude, SQL" lists skills too
+                _emit_skill_tokens(facts, line)
             continue
 
         if section == "summary":
@@ -605,9 +630,12 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                     pending_role = None
                 else:
                     # Date-only line (legacy heuristic) still counts as a role anchor
-                    facts.append(ResumeFact("role", line, "resume", True, f"date:{line[:40]}"))
-                    role_count += 1
-                    active_role = True
+                    if pending_company:
+                        flush_role(line)
+                    else:
+                        facts.append(ResumeFact("role", line, "resume", True, f"date:{line[:40]}"))
+                        role_count += 1
+                        active_role = True
                 continue
 
             if pending_role and _looks_like_role_continuation(line):
@@ -653,6 +681,14 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
                     facts.append(ResumeFact("role", line, "resume", True, line[:120]))
                     role_count += 1
                     active_role = True
+                continue
+
+            if (
+                section == "experience" and not pending_role
+                and (not pending_bullet or pending_bullet.rstrip().endswith((".", "!", "?")))
+                and len(line.split()) <= 5 and not re.search(r"[.:;!?]$", line)
+            ):
+                pending_company = line  # ponytail: a short bare line here is the next role's employer
                 continue
 
             # Glyph-less prose under a role → experience bullet (no paraphrasing)
@@ -740,7 +776,7 @@ def parse_resume_text(text: str) -> list[ResumeFact]:
             facts.append(
                 ResumeFact(
                     "role",
-                    f"Likely targeting: {content[:80]}",
+                    f"Likely targeting: {re.split(r'[.|;]\s|\s[-–—]\s', content)[0][:80].strip()}",
                     "ai_guessed",
                     False,
                     "inferred from header lines",

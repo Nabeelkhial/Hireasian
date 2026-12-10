@@ -23,7 +23,7 @@ export default function SessionExpiredScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <SignInForm
           title="Session ended"
-          subtitle="Your session expired or your account is scheduled for deletion. Sign in again to continue — signing in cancels a pending deletion."
+          subtitle="Your session expired or your account is scheduled for deletion. Sign in again to continue. Signing in cancels a pending deletion."
           primaryLabel="Sign in"
           onSuccess={() => router.replace("/(tabs)")}
         />

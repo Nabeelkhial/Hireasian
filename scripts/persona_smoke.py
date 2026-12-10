@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-test HireAsian API with fixture personas + CV parse + plan caps."""
+"""Smoke-test OpenJobClaw API with fixture personas + CV parse + plan caps."""
 
 from __future__ import annotations
 

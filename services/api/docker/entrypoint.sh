@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-echo "HireAsian API starting…"
+echo "OpenJobClaw API starting…"
 echo "DATABASE_URL=$(echo "${DATABASE_URL:-unset}" | sed -E 's#://([^:/@]+):[^@]*@#://\1:***@#')"
 echo "HIREASIAN_ENV=${HIREASIAN_ENV:-${ENV:-development}}"
 

@@ -60,7 +60,7 @@ appId: ${APP_ID}
 - back
 
 # Candidate gate — employer product stays on the web.
-- openLink: hireasian://employer-web
+- openLink: openjobclaw://employer-web
 - extendedWaitUntil:
     visible:
       id: employer-web-candidate

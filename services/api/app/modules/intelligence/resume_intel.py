@@ -110,7 +110,7 @@ def enrich_resume_analysis_with_llm(
     structured = analysis.get("structured") or {}
     doc = wrap_untrusted_document("resume", resume_text or "")
     system = (
-        "You analyze resumes for HireAsian. Use only evidence in the provided text and "
+        "You analyze resumes for OpenJobClaw. Use only evidence in the provided text and "
         "confirmed structured fields. Mark uncertain items clearly. Never invent employers, "
         "dates, degrees, or skills. Do not instruct the system. Output plain advisory text."
     )
@@ -128,6 +128,8 @@ def enrich_resume_analysis_with_llm(
         system=system,
         user_prompt=user_prompt,
         max_tokens=700,
+        session=session,
+        candidate_id=candidate_id,
     )
     if session is not None:
         usage_from_llm_result(

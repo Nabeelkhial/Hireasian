@@ -32,8 +32,8 @@ from app.modules.account.refresh import (
     rotate_refresh_token,
 )
 from app.modules.analytics import capture
-from app.modules.billing.plans import daily_cap_for, has_active_plan
-from app.modules.email.service import send_security_email
+from app.modules.billing.plans import daily_cap_for, free_launch, has_active_plan
+from app.modules.email.service import email_provider_status, send_security_email
 from app.modules.profile.resume_ready import candidate_has_ready_resume
 from app.modules.profile.sanitize import sanitize_plain_text
 from app.modules.marketplace.events import emit_marketplace_event
@@ -99,6 +99,8 @@ class CandidateOut(BaseModel):
     email_verified: bool
     discoverable_to_employers: bool
     share_resume_on_apply: bool
+    # A suggestion only: shown for the candidate to confirm, never used as work authorisation.
+    suggested_country_code: str | None = None
     plan: str
     plus_active: bool
     plus_trial: bool
@@ -110,6 +112,7 @@ class CandidateOut(BaseModel):
     tailor_count_month: int
     tailor_limit: int
     can_tailor: bool
+    free_launch: bool = False  # every feature free (HIREASIAN_FREE_LAUNCH); app hides plan sales
 
 
 class AuthResponse(BaseModel):
@@ -126,6 +129,19 @@ class ProfilePatchIn(BaseModel):
     country: str | None = None
     phone: str | None = None
     profile: dict[str, Any] | None = None
+
+
+def _suggest_country(row: Candidate) -> str | None:
+    """ISO-2 guess from the resume location or signup country, for prefilling a confirm field."""
+    from hireasian_ingestion.geo import _match_country
+
+    profile = row.profile or {}
+    for text in (profile.get("location"), row.country):
+        if text and isinstance(text, str):
+            _, code, _ = _match_country(text)
+            if code:
+                return code
+    return None
 
 
 def _to_out(row: Candidate) -> CandidateOut:
@@ -148,6 +164,7 @@ def _to_out(row: Candidate) -> CandidateOut:
         email_verified=row.email_verified_at is not None,
         discoverable_to_employers=bool(row.discoverable_to_employers),
         share_resume_on_apply=bool(row.share_resume_on_apply),
+        suggested_country_code=_suggest_country(row),
         plan=row.plan or "",
         plus_active=row.plus_active or has_active_plan(row),
         plus_trial=row.plus_trial,
@@ -158,6 +175,7 @@ def _to_out(row: Candidate) -> CandidateOut:
         tailor_count_month=used,
         tailor_limit=cap,
         can_tailor=can,
+        free_launch=free_launch(),
     )
 
 
@@ -232,7 +250,7 @@ def register(
         )
         send_security_email(
             to_email=email,
-            subject="Verify your HireAsian email",
+            subject="Verify your OpenJobClaw email",
             body=(
                 "Confirm your email with this one-time token in the app "
                 f"(expires in 24 hours): {raw_verify}"
@@ -336,7 +354,7 @@ def supabase_sign_in(
     request: Request,
     session: Session = Depends(get_session),
 ) -> AuthResponse:
-    """Google / Apple sign-in: exchange a Supabase session for a HireAsian session."""
+    """Google / Apple sign-in: exchange a Supabase session for a OpenJobClaw session."""
     check_rate_limit(f"candidate_oauth:{client_ip(request)}", limit=30, window_seconds=900)
     user = _supabase_user(body.access_token)
     sub = f"supabase:{user.get('id')}"
@@ -499,18 +517,12 @@ def password_reset_request(
     check_rate_limit(f"password_reset:{client_ip(request)}", limit=10, window_seconds=3600)
     email = body.email.lower().strip()
     check_rate_limit(f"password_reset_email:{email}", limit=5, window_seconds=3600)
-    delivery: dict[str, Any] = {
-        "status": "skipped",
-        "detail": "no account for email — no email attempted",
-        "provider": "resend",
-        "provider_message_id": None,
-    }
     row = session.scalar(select(Candidate).where(Candidate.email == email))
     if row is not None and row.deleted_at is None:
         raw = issue_auth_token(session, candidate_id=row.id, purpose=PURPOSE_PASSWORD_RESET)
-        delivery = send_security_email(
+        send_security_email(
             to_email=email,
-            subject="Reset your HireAsian password",
+            subject="Reset your OpenJobClaw password",
             body=(
                 "Use this one-time token in the app to reset your password "
                 f"(expires in 1 hour): {raw}"
@@ -519,12 +531,16 @@ def password_reset_request(
         )
         session.commit()
         # Raw token must never appear in API JSON — only inside the email body when delivery works.
+    # The response must look the same whether or not the account exists, so it reports only
+    # whether this server can send email at all.
+    live = email_provider_status()["configured"]
     return AuthChallengeOut(
-        message=(
-            "If an account exists for that email, a reset message was attempted. "
-            "Check email_delivery.status — blocked means RESEND_API_KEY is not configured."
-        ),
-        email_delivery=delivery,
+        message="If an account exists for that email, we've sent a reset message.",
+        email_delivery={
+            "status": "attempted" if live else "blocked",
+            "detail": None if live else "RESEND_API_KEY not set",
+            "provider": "resend",
+        },
     )
 
 
@@ -568,7 +584,7 @@ def email_verification_request(
     raw = issue_auth_token(session, candidate_id=candidate.id, purpose=PURPOSE_EMAIL_VERIFY)
     delivery = send_security_email(
         to_email=candidate.email,
-        subject="Verify your HireAsian email",
+        subject="Verify your OpenJobClaw email",
         body=f"Use this one-time token to verify your email (expires in 24 hours): {raw}",
         idempotency_key=f"email_verify:{candidate.id}:{hash(raw) & 0xFFFFFFFF:x}",
     )

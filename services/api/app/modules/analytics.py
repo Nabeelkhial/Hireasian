@@ -8,11 +8,29 @@ from typing import Any
 logger = logging.getLogger("hireasian.analytics")
 
 
+import re
+
+# Whole keys, and key parts split on "_"/"-" ("candidate_email", "access_token", "first_name").
+_BLOCKED_KEYS = {"first", "last", "amount", "work_auth", "rtw"}
+_BLOCKED_PARTS = {"email", "phone", "password", "token", "secret", "name", "resume", "address", "salary"}
+_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+def scrub(props: dict[str, Any]) -> dict[str, Any]:
+    """Drop PII-looking keys and any value that looks like an email address."""
+    out: dict[str, Any] = {}
+    for k, v in props.items():
+        key = str(k).lower()
+        if key in _BLOCKED_KEYS or _BLOCKED_PARTS & set(re.split(r"[_\-]", key)):
+            continue
+        if isinstance(v, str) and _EMAIL.search(v):
+            continue
+        out[k] = v
+    return out
+
+
 def capture(event: str, *, properties: dict[str, Any] | None = None) -> None:
-    props = properties or {}
-    # Soft allow-list guard against accidental PII keys
-    blocked = {"email", "name", "first", "last", "resume", "password", "amount", "work_auth"}
-    safe = {k: v for k, v in props.items() if k.lower() not in blocked}
+    safe = scrub(properties or {})
     logger.info("analytics event=%s props=%s", event, safe)
     # Optional PostHog sink — never claimed sent when blocked
     try:

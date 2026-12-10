@@ -38,6 +38,20 @@ function field(partial: Partial<ScannedField> & Pick<ScannedField, "label">): Sc
 }
 
 describe("semantic-matcher", () => {
+  it("never fills an unapproved AI draft; offers it for review instead", async () => {
+    const { hash } = await screeningQuestionHash("Why this role?");
+    const result = await matchFields({
+      fields: [field({ fieldId: "q", label: "Why this role?" })],
+      verifiedFacts: emptyFacts(),
+      screeningAnswers: [{
+        id: "d1", normalized_question_hash: hash, normalized_question_text: "why this role",
+        raw_question_label: "Why this role?", answer_value: "I build Python services.",
+        answer_type: "text", source: "ai_draft",
+      }],
+    });
+    expect(result[0]).toMatchObject({ status: "needs_user_input", value: null, aiDraft: "I build Python services." });
+  });
+
   it("maps contact labels to verified facts and cached screening answers", async () => {
     const facts = emptyFacts();
     facts.first_name = "Ada";

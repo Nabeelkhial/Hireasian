@@ -208,6 +208,19 @@ export async function matchFields(args: {
 
     const { hash } = await screeningQuestionHash(field.label);
     const cached = byHash.get(hash);
+    if (cached?.answer_value && cached.source === "ai_draft") {
+      out.push({
+        fieldId: field.fieldId,
+        label: field.label,
+        inputType: field.inputType,
+        value: null,
+        options: field.options,
+        status: "needs_user_input",
+        answerId: cached.id,
+        aiDraft: cached.answer_value,
+      });
+      continue;
+    }
     if (cached?.answer_value) {
       out.push({
         fieldId: field.fieldId,

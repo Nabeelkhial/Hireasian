@@ -331,3 +331,37 @@ def test_talent_contact_hidden_and_analytics_denominator():
     assert rates["denominator"] == "total_applications_in_scope"
     assert rates["reporting_window"] == "all_time"
     assert rates["hire_rate"] is None  # no apps yet
+
+
+def test_other_org_cannot_reach_my_applicants_or_jobs_via_its_own_org_path():
+    """Org B uses its own org id in the path with org A's job/applicant ids: never a 2xx."""
+    _clear()
+    t1, org1 = _register("a10@one.example.com", "One")
+    t2, org2 = _register("b10@two.example.com", "Two")
+    client.post(f"/api/v1/ops/organizations/{org1}/verify?status_value=verified", headers=OPS)
+    client.post(f"/api/v1/ops/organizations/{org2}/verify?status_value=verified", headers=OPS)
+    h1 = {"Authorization": f"Bearer {t1}"}
+    h2 = {"Authorization": f"Bearer {t2}"}
+    job = client.post(f"/api/v1/employer/orgs/{org1}/jobs", headers=h1, json={"title": "PM", "description_text": "Ship"}).json()["data"]
+    client.post(f"/api/v1/employer/orgs/{org1}/jobs/{job['id']}/publish", headers=h1)
+    cand = _cand("idor10@example.com")
+    ats = client.post(f"/api/v1/employer/apply/{job['id']}", headers={"Authorization": f"Bearer {cand}"}).json()["data"]["id"]
+
+    base = f"/api/v1/employer/orgs/{org2}"
+    calls = [
+        ("get", f"{base}/ats/{ats}", None),
+        ("get", f"{base}/ats/{ats}/resume", None),
+        ("patch", f"{base}/ats/{ats}/stage", {"stage": "reviewing"}),
+        ("post", f"{base}/ats/{ats}/notes", {"text": "x"}),
+        ("post", f"{base}/ats/{ats}/tags", {"tags": ["x"]}),
+        ("get", f"{base}/ats/{ats}/interviews", None),
+        ("get", f"{base}/jobs/{job['id']}/applicants", None),
+        ("patch", f"{base}/jobs/{job['id']}", {"title": "Hijacked"}),
+        ("post", f"{base}/jobs/{job['id']}/close", None),
+    ]
+    got = {path.replace(base, ""): getattr(client, m)(path, headers=h2, **({"json": body} if body else {})).status_code for m, path, body in calls}
+    assert all(code in (403, 404) for code in got.values()), got
+    # Control: the same bodies succeed for the owning org, so the 403/404s above are ownership, not validation.
+    own = f"/api/v1/employer/orgs/{org1}"
+    ok = {p: getattr(client, m)(p.replace(base, own), headers=h1, **({"json": b} if b else {})).status_code for m, p, b in calls[:6]}
+    assert all(200 <= c < 300 for c in ok.values()), ok

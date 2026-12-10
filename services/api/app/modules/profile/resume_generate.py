@@ -165,7 +165,7 @@ def render_html(candidate: Any, document: dict[str, Any] | None = None) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>{html.escape(_name(candidate))} — HireAsian resume</title>
+<title>{html.escape(_name(candidate))} — OpenJobClaw resume</title>
 <style>
   body {{ margin: 0; padding: 32px 24px; font-family: Inter, system-ui, sans-serif;
          background: #F6F4EF; color: #14171A; line-height: 1.5; }}

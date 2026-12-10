@@ -107,7 +107,8 @@ def test_password_reset_request_unknown_email_no_leak():
     )
     assert r.status_code == 200
     assert r.json()["ok"] is True
-    assert r.json()["email_delivery"]["status"] == "skipped"
+    # Same answer as for a real account: nothing reveals whether the email is registered.
+    assert r.json()["email_delivery"]["status"] == "blocked"
 
 
 def test_password_reset_confirm_updates_password():

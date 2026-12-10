@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live API QA audit against Docker HireAsian API. Synthetic data only."""
+"""Live API QA audit against Docker OpenJobClaw API. Synthetic data only."""
 
 from __future__ import annotations
 

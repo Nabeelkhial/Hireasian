@@ -36,7 +36,7 @@ export default function OpsHomePage() {
           className="text-[length:var(--fontSize-title)] font-bold tracking-[-0.03em]"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          HireAsian Ops
+          OpenJobClaw Ops
         </h1>
         <p className="mt-2 text-[length:var(--fontSize-small)] text-[color:var(--color-muted)]">
           Internal tools only. Uses <code className="text-[length:var(--fontSize-label)]">X-Ops-Token</code> — not

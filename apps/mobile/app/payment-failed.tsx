@@ -20,7 +20,7 @@ export default function PaymentFailedScreen() {
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
   const reassurance = storeBillingEnabled()
-    ? "If your store shows a charge, it will be refunded or confirmed by the store — your plan updates once the purchase is verified. Your account, profile and saved jobs are untouched."
+    ? "If your store shows a charge, it will be refunded or confirmed by the store. Your plan updates once the purchase is verified. Your account, profile and saved jobs are untouched."
     : "Store billing is not live in this build, so nothing was charged. Your account, profile and saved jobs are untouched.";
 
   return (

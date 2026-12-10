@@ -543,17 +543,27 @@ def related_jobs(
     row = session.get(Job, job_id)
     if row is None or not row.is_active:
         raise HTTPException(status_code=404, detail="Job not found")
+    from app.modules.autonomous_apply.policy import _country_reason, _work_countries
+
+    # Suggestions must be roles this candidate can actually take: drop country-limited jobs that exclude
+    # them, and when this job itself excludes them, look in their countries instead of its country.
+    mine = _work_countries(candidate) if candidate is not None else set()
+    excluded_here = bool(mine) and _country_reason(candidate, row) == "country_not_eligible"
     stmt = (
         select(Job)
         .where(Job.is_active.is_(True), Job.id != job_id)
         .order_by(Job.fetched_at.desc())
-        .limit(limit * 3)
+        .limit(limit * (6 if mine else 3))
     )
-    if row.country_code:
+    if excluded_here:
+        stmt = stmt.where(or_(Job.country_code.in_(mine), Job.workplace_type == "remote"))
+    elif row.country_code:
         stmt = stmt.where(
             or_(Job.country_code == row.country_code, Job.workplace_type == "remote")
         )
     candidates = list(session.scalars(stmt).all())
+    if mine:
+        candidates = [j for j in candidates if _country_reason(candidate, j) != "country_not_eligible"]
     # Prefer same company or overlapping skills
     job_skills = set(row.skills or []) if isinstance(row.skills, list) else set()
 

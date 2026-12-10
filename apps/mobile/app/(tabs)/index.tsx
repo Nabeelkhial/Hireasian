@@ -173,6 +173,7 @@ export default function TodayScreen() {
   const nextAction = deriveNextAction({
     signedIn: Boolean(accessToken),
     resumeReady,
+    resumeStatus: me?.resume_status ?? candidate?.resume_status,
     ri,
     topRec: recs[0] ? { id: recs[0].id, title: recs[0].title, company_name: recs[0].company_name, reason: recs[0].reason } : null,
   });
@@ -395,7 +396,11 @@ export default function TodayScreen() {
             {/* Resume strength */}
             {accessToken && resumeReady && riScore != null ? (
               <EnterUp delayMs={180}>
-                <PressScale accessibilityRole="button" onPress={() => router.push("/resume/intelligence")}>
+                <PressScale
+                  accessibilityRole="button"
+                  accessibilityLabel={`Resume strength ${riScore} out of 100. Open details`}
+                  onPress={() => router.push("/resume/intelligence")}
+                >
                   <Card>
                     <SectionHead title="Resume strength" right={<Icon name="chevronRight" color={colors.muted} />} />
                     <View style={styles.resumeRow}>

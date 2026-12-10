@@ -117,7 +117,7 @@ export const ONBOARDING_STEPS: Record<number, OnboardingStepDef> = {
   4: {
     kind: "summary",
     title: "You're ready to swipe",
-    sub: "Discover next. Fit scores explain profile match — not a chance of getting hired. Every application still needs your approval before we call it Applied.",
+    sub: "Discover next. Fit scores show how well your profile matches the role. A right swipe saves a job; we only apply for you if you turn on auto-apply.",
   },
 };
 

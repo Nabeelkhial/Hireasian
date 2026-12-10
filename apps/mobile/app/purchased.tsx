@@ -92,16 +92,16 @@ export default function PurchasedScreen() {
   const honesty = storeBillingEnabled()
     ? "Your store subscription is active for this account."
     : allowQaEntitlements()
-      ? "Lab entitlement activated — not a real App Store or Play purchase."
+      ? "Lab entitlement activated. Not a real App Store or Play purchase."
       : "Plan status refreshed from your account.";
 
   const unlocked = [
-    "AI-tailored resume and cover letter drafts for each job — you approve every one",
+    "AI-tailored resume and cover letter drafts for each job. You approve every one",
     cap > 0
       ? `Up to ${cap} prepared applications a day`
       : "A daily cap on prepared applications that protects your reputation",
-    "Assisted apply: we prefill, you press submit — nothing is marked Applied without your confirmation",
-    "Explainable fit scores based on skills and experience — never a chance of being hired",
+    "Assisted apply: we prefill, you press submit. Nothing is marked Applied without your confirmation",
+    "Explainable fit scores based on skills and experience, not a hiring prediction",
   ];
 
   return (
@@ -127,7 +127,7 @@ export default function PurchasedScreen() {
           <Text style={styles.sub}>
             {honesty}
             {cap > 0 ? ` You can prepare up to ${cap} applications a day with this plan.` : ""}{" "}
-            Fit scores stay skills-based — never a chance of getting hired.
+            Fit scores stay skills-based. They show fit, not a hiring prediction.
           </Text>
         </EnterUp>
 

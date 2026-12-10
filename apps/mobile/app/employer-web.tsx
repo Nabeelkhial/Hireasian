@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontSizes } from "@/lib/theme/type";
 
 /**
- * Employer accounts are managed on the HireAsian web app.
+ * Employer accounts are managed on the OpenJobClaw web app.
  * This screen is a gate — not an employer product surface.
  */
 export default function EmployerWebGateScreen() {
@@ -36,7 +36,7 @@ export default function EmployerWebGateScreen() {
     >
       <View style={styles.brandRow}>
         <LogoMark />
-        <Text style={styles.wordmark}>HireAsian</Text>
+        <Text style={styles.wordmark}>OpenJobClaw</Text>
       </View>
 
       <View style={styles.body}>
@@ -44,7 +44,7 @@ export default function EmployerWebGateScreen() {
         <Text style={styles.title}>Employer tools live on the web</Text>
         <Text style={styles.copy}>
           This mobile app is for candidates. Company profiles, jobs, pipelines, and interviews are
-          managed in the HireAsian web application — your employer account is unchanged.
+          managed in the OpenJobClaw web application — your employer account is unchanged.
         </Text>
       </View>
 

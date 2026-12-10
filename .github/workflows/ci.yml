@@ -21,13 +21,34 @@ jobs:
       HIREASIAN_DISABLE_RATE_LIMIT: "1"
       # Deterministic local tests — no production secrets, no paid AI, no email send.
       HIREASIAN_OPS_TOKEN: test-ops-token
+    # Real Postgres for migrations and FOR UPDATE concurrency tests (they skip on SQLite).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hireasian
+          POSTGRES_PASSWORD: hireasian
+          POSTGRES_DB: hireasian
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hireasian" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
       - name: Sync dependencies
-        run: uv sync --group dev
+        run: uv sync --group dev --extra browser
+      - name: Chromium for the autonomous-apply form tests
+        run: uv run playwright install --with-deps chromium
+      - name: Migrations apply on Postgres, models match them, concurrency tests
+        env:
+          DATABASE_URL: postgresql+psycopg://hireasian:hireasian@127.0.0.1:5432/hireasian
+          PHASE20_DATABASE_URL: postgresql+psycopg://hireasian:hireasian@127.0.0.1:5432/hireasian
+        run: |
+          uv run alembic -c alembic.ini upgrade head
+          uv run alembic -c alembic.ini check
+          uv run pytest -q tests/test_refresh_concurrency.py
       - name: Unit & integration tests
         run: uv run pytest -q --tb=short --junitxml=pytest-results.xml
       - name: Alembic config loads
@@ -121,12 +142,17 @@ jobs:
         run: pnpm exec tsc --noEmit
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      - name: Web lint
+        working-directory: apps/web
+        run: pnpm lint
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
 
   dependency-audit:
     name: Dependency vulnerability audit
     runs-on: ubuntu-latest
-    # Findings should not soft-pass forever — still surface in CI UI.
-    continue-on-error: true
+    # Hard gate: clean at high/critical on 2026-12-09 (pip-audit API + ingestion, pnpm audit --prod).
+    # ponytail: a registry outage also fails this job; re-run it, or soft-pass network errors if that bites.
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

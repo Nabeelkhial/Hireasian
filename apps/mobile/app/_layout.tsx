@@ -52,7 +52,7 @@ export default function RootLayout() {
   }, [hydrate]);
 
   useEffect(() => {
-    // Hand off from OS splash to branded HireAsian motion ASAP.
+    // Hand off from OS splash to branded OpenJobClaw motion ASAP.
     void SplashScreen.hideAsync();
   }, []);
 
@@ -66,7 +66,7 @@ export default function RootLayout() {
     return (
       <BrandLoader
         variant="splash"
-        label={loaded ? "Preparing your workspace…" : "Loading HireAsian…"}
+        label={loaded ? "Preparing your workspace…" : "Loading OpenJobClaw…"}
       />
     );
   }
@@ -104,6 +104,7 @@ export default function RootLayout() {
         <Stack.Screen name="resume/preview" options={{ headerShown: false }} />
         <Stack.Screen name="resume/intelligence" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="ui" options={{ headerShown: false }} />
         <Stack.Screen name="job/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="job/resume-analysis/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="job/resume-tailor/[id]" options={{ headerShown: false }} />

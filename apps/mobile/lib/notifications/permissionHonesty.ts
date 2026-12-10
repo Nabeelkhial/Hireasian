@@ -30,7 +30,7 @@ export function inAppAlertsCopy(): {
 } {
   return {
     title: "Notification preferences",
-    body: "In-app alerts are active: matches, replies and reminders appear in your inbox inside HireAsian.",
+    body: "In-app alerts are active: matches, replies and reminders appear in your inbox inside OpenJobClaw.",
     pushNote:
       "Remote push delivery is rolling out. Saving this preference does not ask your phone for permission and does not mean push is on yet.",
     emailNote:

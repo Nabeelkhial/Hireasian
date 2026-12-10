@@ -1,12 +1,13 @@
 import { userFacingApiError } from "@/lib/apiErrors";
 import { DataState } from "@/components/ui/DataState";
 import { putConsent } from "@/lib/autonomous-apply/api";
+import { apiGet, apiPatch } from "@/lib/api";
 import { consentChannels } from "@/lib/autonomous-apply/channels";
 import { useSessionStore } from "@/stores/session";
 import { useThemeColors, type ThemeColors } from "@/lib/theme/colors";
 import { space } from "@hireasian/tokens";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -31,6 +32,18 @@ export default function AutonomousConsentScreen() {
   const router = useRouter();
   const accessToken = useSessionStore((s) => s.accessToken);
   const [workAuth, setWorkAuth] = useState("");
+  // Country-limited jobs ("Remote, US only") are checked against this. Prefilled from the saved code,
+  // else a suggestion from the resume location; the candidate always sees and confirms it.
+  const [workCountry, setWorkCountry] = useState("");
+  useEffect(() => {
+    if (!accessToken) return;
+    apiGet<{ profile?: { country_code?: string }; suggested_country_code?: string | null }>("/api/v1/auth/me")
+      .then((me) => {
+        const code = me.profile?.country_code || me.suggested_country_code || "";
+        if (code) setWorkCountry((c) => c || code.toUpperCase());
+      })
+      .catch(() => {});
+  }, [accessToken]);
   const [answerGen, setAnswerGen] = useState(false);
   const [browserAuto, setBrowserAuto] = useState(false);
   const [affirm, setAffirm] = useState(false);
@@ -52,8 +65,13 @@ export default function AutonomousConsentScreen() {
       );
       return;
     }
+    if (!/^[A-Z]{2}$/.test(workCountry)) {
+      Alert.alert("Country required", "Enter the 2-letter code of the country you can work from, e.g. PK or SG.");
+      return;
+    }
     setBusy(true);
     try {
+      await apiPatch("/api/v1/auth/me", { profile: { country_code: workCountry } });
       await putConsent({
         channels: consentChannels(browserAuto),
         resume_and_profile_usage: true,
@@ -113,7 +131,7 @@ export default function AutonomousConsentScreen() {
 
       <View style={styles.card}>
         <Text style={styles.item}>• We may use your profile, preferences, and approved resume snapshot.</Text>
-        <Text style={styles.item}>• We may submit only through channels you authorise (starting with HireAsian employer jobs).</Text>
+        <Text style={styles.item}>• We may submit only through channels you authorise (starting with OpenJobClaw employer jobs).</Text>
         <Text style={styles.item}>• Job preferences and limits control selection; missing salary never counts as meeting a salary floor.</Text>
         <Text style={styles.item}>• Sensitive or unclear questions still need your review.</Text>
         <Text style={styles.item}>• You can pause or revoke anytime. Revocation cannot undo an application already accepted by an employer.</Text>
@@ -123,7 +141,7 @@ export default function AutonomousConsentScreen() {
       <View style={styles.card}>
         <Text style={styles.label}>Work authorisation (required)</Text>
         <Text style={styles.hint}>
-          Write this yourself. HireAsian never auto-answers or infers right-to-work from your profile.
+          Write this yourself. OpenJobClaw never auto-answers or infers right-to-work from your profile.
         </Text>
         <TextInput
           style={styles.input}
@@ -133,6 +151,17 @@ export default function AutonomousConsentScreen() {
           value={workAuth}
           onChangeText={setWorkAuth}
           accessibilityLabel="Work authorisation instructions"
+        />
+        <Text style={styles.hint}>Country you can work from (2-letter code)</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="PK"
+          placeholderTextColor={colors.muted}
+          value={workCountry}
+          onChangeText={(t) => setWorkCountry(t.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase())}
+          autoCapitalize="characters"
+          maxLength={2}
+          accessibilityLabel="Country you can work from, 2-letter code"
         />
       </View>
 

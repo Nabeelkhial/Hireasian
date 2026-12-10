@@ -1,5 +1,5 @@
 import { TabBar } from "@/components/nav/TabBar";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 
 const TABS = [
   { name: "index", title: "Today" },
@@ -9,7 +9,11 @@ const TABS = [
   { name: "profile", title: "Profile" },
 ];
 
+// Flip to 1 to serve the tabs as OpenUI screens (app/ui). Every entry into the native tabs lands here.
+const OPENUI_SCREENS = process.env.EXPO_PUBLIC_OPENUI_SCREENS === "1";
+
 export default function TabLayout() {
+  if (OPENUI_SCREENS) return <Redirect href="/ui" />;
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, animation: "none" }}>
       {TABS.map(({ name, title }) => (

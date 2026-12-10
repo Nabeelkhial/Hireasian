@@ -194,7 +194,7 @@ export default function ResumeManagerScreen() {
               />
             )}
             <Button
-              label="Upload a new resume"
+              label={!data.resume_ready && data.resume_status === "draft" ? "Review and confirm" : "Upload a new resume"}
               variant={data.resume_ready ? "secondary" : "primary"}
               onPress={() => router.push("/resume/review")}
             />

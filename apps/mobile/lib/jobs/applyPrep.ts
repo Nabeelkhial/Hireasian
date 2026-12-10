@@ -80,6 +80,7 @@ function gapsFrom(analysis: JsriAnalysis | null): MandatoryGap[] {
   if (analysis.gaps?.length) {
     for (const g of analysis.gaps) {
       if (g.priority !== "mandatory") continue;
+      if (g.kind && g.kind !== "skill") continue; // the UI calls these "required skills"; a city isn't one
       if (g.classification && !GAP_CLASSES.has(g.classification)) continue;
       add(g.requirement_id, g.display_name, g.classification);
     }
@@ -87,6 +88,7 @@ function gapsFrom(analysis: JsriAnalysis | null): MandatoryGap[] {
   }
   for (const r of analysis.requirements ?? []) {
     if (r.priority !== "mandatory") continue;
+    if (r.kind && r.kind !== "skill") continue;
     const cls = r.mapping?.classification;
     if (!cls || !GAP_CLASSES.has(cls)) continue;
     add(r.requirement_id, r.display_name ?? r.display_text, cls);

@@ -146,7 +146,7 @@ export default function AutonomousQueueScreen() {
           <DataState
             kind="empty"
             title="No autonomous applications yet"
-            body="When autonomous mode is on, swiping interested/priority on an eligible HireAsian employer job will appear here."
+            body="When autonomous mode is on, swiping interested/priority on an eligible OpenJobClaw employer job will appear here."
             actionLabel="Autonomous apply settings"
             onAction={() => router.replace("/autonomous-apply")}
           />
@@ -209,7 +209,7 @@ export default function AutonomousQueueScreen() {
                 </Text>
               ) : null}
             {canCancel ? (
-              <Pressable style={styles.cancelBtn} onPress={() => onCancel(item)}>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => onCancel(item)}>
                 <Text style={styles.cancelText}>Cancel before submit</Text>
               </Pressable>
             ) : null}

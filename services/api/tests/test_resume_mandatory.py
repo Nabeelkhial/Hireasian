@@ -104,7 +104,7 @@ def test_from_template_ready_and_download():
 
     html = client.get("/api/v1/resumes/me/preview", headers=headers)
     assert html.status_code == 200
-    assert "HireAsian" in html.text or "Product Manager" in html.text
+    assert "OpenJobClaw" in html.text or "Product Manager" in html.text
 
 
 def test_upload_confirm_ready():

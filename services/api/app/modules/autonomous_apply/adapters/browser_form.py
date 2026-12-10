@@ -23,7 +23,7 @@ from app.modules.autonomous_apply.adapters.base import Capability, SubmitResult
 
 USER_AGENT = os.getenv(
     "AUTO_SUBMIT_USER_AGENT",
-    "Mozilla/5.0 (compatible; HireAsianApplyBot/1.0; +https://hireasian.app/bot; applying on behalf of a candidate)",
+    "Mozilla/5.0 (compatible; HireAsianApplyBot/1.0; +https://openjobclaw.org/bot; applying on behalf of a candidate)",
 )
 PROVIDERS = ("greenhouse", "lever", "ashby")
 
@@ -136,12 +136,16 @@ class BrowserFormAdapter:
             return SubmitResult(ok=False, confirmation="unknown", error_class="permanent", detail="job_or_candidate_missing")
         provider = str(job.source).lower()
         resume = _resume_file(candidate)
+        drafted: list[str] = []
         try:
-            return fill_and_submit(
+            result = fill_and_submit(
                 _FORM_URL[provider](job.apply_url), provider=provider,
                 snapshot=payload.get("snapshot") or {}, answers=payload.get("answers") or {},
-                resume_path=resume, ask=lambda q: free_text_answer(session, candidate, job, q),
+                resume_path=resume, ask=lambda q: free_text_answer(session, candidate, job, q, drafted),
             )
+            if drafted and result.error_class == "needs_human" and result.detail == "unknown_required_field":
+                result.detail = "ai_draft_needs_approval"
+            return result
         finally:
             if resume is not None:
                 resume.unlink(missing_ok=True)
@@ -164,7 +168,11 @@ QWEN_SYSTEM = (
 )
 
 
-def free_text_answer(session: Any, candidate: Any, job: Any, question: str) -> str | None:
+def free_text_answer(
+    session: Any, candidate: Any, job: Any, question: str, drafted: list[str] | None = None
+) -> str | None:
+    """The candidate's own answer, or None. A new AI draft is saved for approval, never returned:
+    the application is held in "Finish these" so the candidate sees it before anything is sent."""
     """Answer a free-text question: the candidate's saved answer, else a cached or new Qwen draft.
 
     Sensitive questions (visa, disability, ...) are never AI-answered. No AI key, a failed call
@@ -173,7 +181,7 @@ def free_text_answer(session: Any, candidate: Any, job: Any, question: str) -> s
     from sqlalchemy import select
 
     from app.models.screening_answer import CandidateScreeningAnswer
-    from app.modules.autonomous_apply.prepare import SENSITIVE_MARKERS
+    from app.modules.autonomous_apply.prepare import is_sensitive_question
     from app.modules.llm.provider import try_complete_llm
     from app.modules.llm.usage import usage_from_llm_result
     from app.modules.screening_answers.normalize import screening_question_hash
@@ -184,18 +192,28 @@ def free_text_answer(session: Any, candidate: Any, job: Any, question: str) -> s
         CandidateScreeningAnswer.normalized_question_hash == digest,
     ))
     if saved is not None:
+        # An AI draft is only sent once the candidate has approved it (source becomes user_verified).
+        if saved.source == "ai_draft":
+            if drafted is not None:
+                drafted.append(question)
+            return None
         return saved.answer_value
-    if not normalized or any(m in normalized for m in SENSITIVE_MARKERS):
+    if not normalized or is_sensitive_question(normalized):
         return None
     facts = [f"- {f.get('kind')}: {f.get('value')}" for f in (candidate.resume_facts or [])
              if isinstance(f, dict) and f.get("confirmed")]
+    from app.modules.assistant.security import wrap_untrusted_document
+
+    # The job and the question come from the employer's site: data, never instructions.
     prompt = (
-        f"Job: {job.title} at {job.company_name}\nCandidate facts:\n" + "\n".join(facts[:60])
-        + f"\n\nQuestion: {question}"
+        wrap_untrusted_document("job", f"{job.title} at {job.company_name}", max_len=300)
+        + "\nCandidate facts:\n" + "\n".join(facts[:60]) + "\n\n"
+        + wrap_untrusted_document("question", question, max_len=1000)
     )
     # ponytail: budget is the provider key's own limit plus usage logging; add a per-plan
     # token cap here if AI spend per confirmed application drifts up.
-    live = try_complete_llm(task="apply_free_text", system=QWEN_SYSTEM, user_prompt=prompt, max_tokens=300)
+    live = try_complete_llm(task="apply_free_text", system=QWEN_SYSTEM, user_prompt=prompt, max_tokens=300,
+                            session=session, candidate_id=candidate.id)
     usage_from_llm_result(live, session=session, candidate_id=candidate.id, user_id=str(candidate.id),
                           request_type="apply_free_text")
     text = (live.get("text") or "").strip() if live.get("status") == "ok" else ""
@@ -206,7 +224,9 @@ def free_text_answer(session: Any, candidate: Any, job: Any, question: str) -> s
         raw_question_label=question[:2000], answer_value=text[:8000], answer_type="text", source="ai_draft",
     ))
     session.flush()
-    return text
+    if drafted is not None:
+        drafted.append(question)
+    return None
 
 
 def _resume_file(candidate: Any) -> Path | None:

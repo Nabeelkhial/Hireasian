@@ -35,7 +35,7 @@ def email_provider_status() -> dict[str, Any]:
         "configured": bool(key),
         "status": "ready" if key else "blocked",
         "detail": None if key else "RESEND_API_KEY not set",
-        "from": (os.getenv("RESEND_FROM") or "HireAsian <noreply@hireasian.app>").strip(),
+        "from": (os.getenv("RESEND_FROM") or "OpenJobClaw <noreply@openjobclaw.org>").strip(),
     }
 
 
@@ -97,7 +97,7 @@ def send_email(
         if cached and cached.get("status") == "sent":
             return {**cached, "idempotent_replay": True}
 
-    from_addr = (os.getenv("RESEND_FROM") or "HireAsian <noreply@hireasian.app>").strip()
+    from_addr = (os.getenv("RESEND_FROM") or "OpenJobClaw <noreply@openjobclaw.org>").strip()
     payload: dict[str, Any] = {
         "from": from_addr,
         "to": [to_email],
@@ -118,7 +118,7 @@ def send_email(
             "Content-Type": "application/json",
             "Idempotency-Key": key,
             # Cloudflare rejects Python-urllib’s default UA (error 1010).
-            "User-Agent": "HireAsian-API/1.0 (+https://hireasian.app)",
+            "User-Agent": "OpenJobClaw-API/1.0 (+https://openjobclaw.org)",
             "Accept": "application/json",
         },
         method="POST",

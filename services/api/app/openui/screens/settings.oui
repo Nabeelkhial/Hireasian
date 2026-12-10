@@ -1,0 +1,5 @@
+root = Screen([account, privacy, apply, help], "Settings")
+account = List([Row("Subscription", "Plans and billing", @Navigate("/paywall"), "zap"), Row("Resumes", "Master resume and tailored versions", @Navigate("/resume"), "file"), Row("Notifications", "Matches, replies, reminders", @Navigate("/notifications-permission"), "bell")], "Account")
+privacy = List([Row("Privacy and visibility", "What employers can see", @Navigate("/settings"), "shield")], "Privacy")
+apply = List([Row("Autonomous apply", "Opt in, pause or revoke. Assisted stays the default.", @Navigate("/autonomous-apply"), "send")], "Applying")
+help = List([Row("Help and feedback", null, @OpenUrl("https://hireasian.com/help"), "alert")], "Support")

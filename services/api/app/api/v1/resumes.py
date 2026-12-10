@@ -19,6 +19,7 @@ from app.modules.profile.resume_generate import render_html, render_markdown, re
 from app.modules.profile.resume_ready import candidate_has_ready_resume
 from app.modules.profile.resume_service import apply_document, mark_ready_if_eligible
 from app.modules.profile.resume_templates import get_template, list_templates
+from app.modules.rate_limit import check_rate_limit
 from app.platform.outbox import enqueue_outbox
 from app.platform.workflow import run_workflow
 
@@ -319,7 +320,9 @@ async def upload_resume(
     if ext not in ALLOWED_EXT:
         raise HTTPException(status_code=422, detail="Only PDF or DOCX (or txt/md) allowed")
 
-    raw = await file.read()
+    # Each upload runs the parser; 30 an hour is far above honest use.
+    check_rate_limit(f"resume_upload:{candidate.id}", limit=30, window_seconds=3600)
+    raw = await file.read(MAX_BYTES + 1)  # never pull an oversized upload fully into memory
     if len(raw) > MAX_BYTES:
         raise HTTPException(
             status_code=422,

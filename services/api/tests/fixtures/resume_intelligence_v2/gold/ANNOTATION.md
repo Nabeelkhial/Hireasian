@@ -23,7 +23,7 @@ For each synthetic case:
 | `chronology.*` | Overlap / present / missing / gap expectations |
 | `uncertainty_notes` | Annotator uncertainty |
 
-Skill ids use HireAsian-native taxonomy ids when the concept is in the seed pack. Unmapped skills use `expect_unmapped_contains` instead of inventing runtime hashes in gold.
+Skill ids use OpenJobClaw-native taxonomy ids when the concept is in the seed pack. Unmapped skills use `expect_unmapped_contains` instead of inventing runtime hashes in gold.
 
 ---
 

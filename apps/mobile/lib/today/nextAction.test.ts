@@ -57,4 +57,9 @@ describe("deriveNextAction", () => {
     });
     expect(a.body).toMatch(/not a chance of being hired/i);
   });
+
+  it("asks to review, not upload, when the resume is an unreviewed draft", () => {
+    const a = deriveNextAction({ signedIn: true, resumeReady: false, resumeStatus: "draft", ri: null, topRec: null });
+    expect(a.title).toBe("Review your resume");
+  });
 });

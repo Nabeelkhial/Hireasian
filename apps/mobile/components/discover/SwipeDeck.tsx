@@ -7,8 +7,9 @@ import {
   undoDecision,
   type Decision,
   type DeckState,
+  NOT_OPEN_TOAST,
 } from "@/lib/discover/deck";
-import { SPRING_FLY, SPRING_SNAP } from "@/lib/motion/easing";
+import { SPRING_FLY, SPRING_SNAP, easeOutStrong } from "@/lib/motion/easing";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
 import { colors } from "@hireasian/tokens";
@@ -18,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  FadeIn,
   FadeInDown,
   FadeOutDown,
   runOnJS,
@@ -44,6 +46,8 @@ type Props = {
   /** May resolve to a toast that replaces the default once the server says what happened. */
   onDecision?: (jobId: string, decision: Decision) => void | Promise<string | void>;
   onUndo?: (jobId: string) => void;
+  /** "See similar" on the not-open-to-your-country toast; gets the job just swiped. */
+  onSeeSimilar?: (jobId: string) => void;
   emptyTitle?: string;
   emptyBody?: string;
   emptyPrimaryLabel?: string;
@@ -57,6 +61,7 @@ export function SwipeDeck({
   jobs,
   onDecision,
   onUndo,
+  onSeeSimilar,
   emptyTitle = "You're caught up",
   emptyBody = "New matches arrive each morning. Start over to review this deck again.",
   emptyPrimaryLabel = "Start over",
@@ -222,7 +227,24 @@ export function SwipeDeck({
       style={styles.toast}
       accessibilityRole="summary"
     >
-      <Text style={styles.toastText}>{state.toast}</Text>
+      {/* Keyed on the text: when the server's answer replaces "Saved as interested", the new line fades in. */}
+      <Animated.Text
+        key={state.toast}
+        entering={reduceMotion ? undefined : FadeIn.duration(180).easing(easeOutStrong)}
+        style={styles.toastText}
+      >
+        {state.toast}
+      </Animated.Text>
+      {state.toast === NOT_OPEN_TOAST && onSeeSimilar && state.history.at(-1) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="See similar roles open to you"
+          hitSlop={8}
+          onPress={() => onSeeSimilar(state.history.at(-1)!.jobId)}
+        >
+          <Text style={styles.undo}>See similar</Text>
+        </Pressable>
+      ) : null}
       <Pressable
         testID="discover-undo"
         accessibilityRole="button"

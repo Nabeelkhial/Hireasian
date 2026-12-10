@@ -4,6 +4,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import os
+
 import pytest
 
 pytest.importorskip("playwright.sync_api")
@@ -54,7 +56,8 @@ def _run(url, tmp_path):
     try:
         return fill_and_submit(url, provider="greenhouse", snapshot=SNAP, answers={}, resume_path=cv, timeout_ms=10000)
     except Exception as exc:  # chromium not installed
-        if "Executable doesn't exist" in str(exc):
+        # CI installs Chromium, so a missing browser there is a failure, not a skip.
+        if "Executable doesn't exist" in str(exc) and not os.getenv("CI"):
             pytest.skip("chromium not installed")
         raise
 

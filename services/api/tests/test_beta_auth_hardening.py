@@ -207,7 +207,7 @@ def test_production_guard_rejects_dev_secrets_and_accepts_strong(monkeypatch):
         "TYPESENSE_ENABLED": "1",
         "TYPESENSE_API_KEY": secrets.token_urlsafe(32),
         "DATABASE_URL": f"postgresql+psycopg://app:{secrets.token_urlsafe(24)}@db.internal:5432/app",
-        "CORS_ORIGINS": "https://hireasian.com,https://www.hireasian.com",
+        "CORS_ORIGINS": "https://openjobclaw.org,https://openjobclaw.org",
     }
     for k, v in strong.items():
         monkeypatch.setenv(k, v)
@@ -219,7 +219,7 @@ def test_production_guard_rejects_dev_secrets_and_accepts_strong(monkeypatch):
         "HIREASIAN_WEBHOOK_SECRET": "hireasian-dev-webhook",
         "TYPESENSE_API_KEY": "hireasian-dev-key",
         "DATABASE_URL": "postgresql+psycopg://hireasian:hireasian@postgres:5432/hireasian",
-        "CORS_ORIGINS": "http://localhost:3000,https://hireasian.com",
+        "CORS_ORIGINS": "http://localhost:3000,https://openjobclaw.org",
     }
     for k, v in dev.items():
         monkeypatch.setenv(k, v)

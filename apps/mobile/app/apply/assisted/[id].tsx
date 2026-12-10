@@ -195,6 +195,13 @@ export default function AssistedApplyScreen() {
       const ready = assignmentsReadyToFill(assignments);
       const needs = assignmentsNeedingInput(assignments);
       setPendingQuestions(needs);
+      // Pre-fill unapproved AI drafts so approving is one tap (keeps anything already typed).
+      setDraftAnswers((d) => {
+        const next = { ...d };
+        for (const q of needs) if (q.aiDraft && !next[q.fieldId]) next[q.fieldId] = q.aiDraft;
+        return next;
+      });
+      if (needs.some((q) => q.aiDraft)) setQuestionsOpen(true);
       setFillableCount(ready.length);
       const fill = await fillOnce(assignments);
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -211,15 +218,16 @@ export default function AssistedApplyScreen() {
     }
   }, [ctx, fillOnce, scanOnce]);
 
-  // Fill once on its own when the page and your answers are both ready: you only solve the
-  // CAPTCHA and press Submit. Later steps of multi-page forms still use "Fill Step".
-  const [pageLoaded, setPageLoaded] = useState(false);
-  const autoFilled = useRef(false);
+  // Fill on its own each time a new page of the form loads and your answers are ready: you only
+  // solve the CAPTCHA and press Submit. ponytail: keyed on URL, so single-page-app steps that
+  // don't navigate (no load event) still use "Fill Step"; add a DOM observer if that's common.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const autoFilledUrl = useRef<string | null>(null);
   useEffect(() => {
-    if (!pageLoaded || !ctx || autoFilled.current) return;
-    autoFilled.current = true;
+    if (!loadedUrl || !ctx || autoFilledUrl.current === loadedUrl) return;
+    autoFilledUrl.current = loadedUrl;
     void runFillStep();
-  }, [pageLoaded, ctx, runFillStep]);
+  }, [loadedUrl, ctx, runFillStep]);
 
   const saveAndFillOne = useCallback(
     async (item: FieldAssignment) => {
@@ -346,7 +354,7 @@ export default function AssistedApplyScreen() {
           source={{ uri: applyUrl }}
           style={styles.webview}
           onMessage={onMessage}
-          onLoadEnd={() => setPageLoaded(true)}
+          onLoadEnd={(e) => setLoadedUrl(e.nativeEvent.url)}
           startInLoadingState
           javaScriptEnabled
           // ATS session cookies stay in the WebView jar — we never read them.
@@ -467,10 +475,15 @@ export default function AssistedApplyScreen() {
                 pendingQuestions.map((q) => (
                   <View key={q.fieldId} style={styles.qCard}>
                     <Text style={styles.qLabel}>{q.label}</Text>
+                    {q.aiDraft ? (
+                      <Text style={styles.qDraftNote}>
+                        AI draft from your profile. Check it says only what's true, edit if needed.
+                      </Text>
+                    ) : null}
                     {q.options.length > 0 ? (
                       <View style={styles.optRow}>
                         {q.options.map((opt) => (
-                          <Pressable
+                          <Pressable accessibilityRole="button"
                             key={opt}
                             onPress={() =>
                               setDraftAnswers((d) => ({ ...d, [q.fieldId]: opt }))
@@ -490,6 +503,7 @@ export default function AssistedApplyScreen() {
                         onChangeText={(t) =>
                           setDraftAnswers((d) => ({ ...d, [q.fieldId]: t }))
                         }
+                        multiline={!!q.aiDraft}
                         placeholder="Your honest answer"
                         placeholderTextColor={colors.muted}
                         style={styles.qInput}
@@ -501,13 +515,15 @@ export default function AssistedApplyScreen() {
                       onPress={() => void saveAndFillOne(q)}
                       style={styles.fillSave}
                     >
-                      <Text style={styles.fillSaveText}>Fill & Save</Text>
+                      <Text style={styles.fillSaveText}>
+                        {q.aiDraft && draftAnswers[q.fieldId] === q.aiDraft ? "Approve & Fill" : "Fill & Save"}
+                      </Text>
                     </Pressable>
                   </View>
                 ))
               )}
             </ScrollView>
-            <Pressable onPress={() => setQuestionsOpen(false)} style={styles.sheetClose}>
+            <Pressable accessibilityRole="button" onPress={() => setQuestionsOpen(false)} style={styles.sheetClose}>
               <Text style={styles.sheetCloseText}>Close</Text>
             </Pressable>
           </View>
@@ -529,7 +545,7 @@ export default function AssistedApplyScreen() {
                   ["Summary", ctx?.tailored_resume?.summary_snippet],
                 ] as Array<[string, string | null | undefined]>
               ).map(([label, value]) => (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={label}
                   disabled={!value}
                   onPress={() => void copyFact(label, value)}
@@ -550,7 +566,7 @@ export default function AssistedApplyScreen() {
                 <Text style={styles.tailorNote}>No tailored resume for this job yet.</Text>
               )}
             </ScrollView>
-            <Pressable onPress={() => setFactsOpen(false)} style={styles.sheetClose}>
+            <Pressable accessibilityRole="button" onPress={() => setFactsOpen(false)} style={styles.sheetClose}>
               <Text style={styles.sheetCloseText}>Close</Text>
             </Pressable>
           </View>
@@ -558,14 +574,14 @@ export default function AssistedApplyScreen() {
       </Modal>
 
       <Modal visible={privacyOpen} animationType={reduceMotion ? "none" : "fade"} transparent>
-        <Pressable style={styles.sheetScrim} onPress={() => setPrivacyOpen(false)}>
+        <Pressable accessibilityRole="button" style={styles.sheetScrim} onPress={() => setPrivacyOpen(false)}>
           <View style={styles.privacyCard}>
             <Text style={styles.sheetTitle}>Local autofill privacy</Text>
             <Text style={styles.sheetSub}>
-              Local on-device fill only. HireAsian never reads your LinkedIn/ATS login cookies and
+              Local on-device fill only. OpenJobClaw never reads your LinkedIn/ATS login cookies and
               never clicks Submit for you. CAPTCHAs stay manual. Applied requires your confirmation.
             </Text>
-            <Pressable onPress={() => setPrivacyOpen(false)} style={styles.sheetClose}>
+            <Pressable accessibilityRole="button" onPress={() => setPrivacyOpen(false)} style={styles.sheetClose}>
               <Text style={styles.sheetCloseText}>Got it</Text>
             </Pressable>
           </View>
@@ -750,6 +766,7 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.paper,
     },
     qLabel: { fontSize: fontSizes.body, fontWeight: "600", color: colors.ink },
+    qDraftNote: { fontSize: fontSizes.small, color: colors.muted, marginTop: 4 },
     qInput: {
       minHeight: 44,
       borderWidth: 1,

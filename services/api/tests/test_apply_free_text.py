@@ -26,10 +26,16 @@ def test_qwen_answer_cached_per_question_and_sensitive_never_asked(monkeypatch):
         return {"status": "ok", "text": "I build Python services."}
 
     monkeypatch.setattr(provider, "try_complete_llm", fake_llm)
-    assert bf.free_text_answer(s, cand, job, "Why this role? *") == "I build Python services."
-    assert bf.free_text_answer(s, cand, job, "why this role") == "I build Python services."
-    assert len(calls) == 1 and "Python" in calls[0]
-    assert s.query(CandidateScreeningAnswer).one().source == "ai_draft"
+    # A new draft is saved but held: nothing AI-written is sent before the candidate approves it.
+    drafted: list[str] = []
+    assert bf.free_text_answer(s, cand, job, "Why this role? *", drafted) is None
+    assert bf.free_text_answer(s, cand, job, "why this role", drafted) is None
+    assert len(calls) == 1 and "Python" in calls[0] and len(drafted) == 2
+    row = s.query(CandidateScreeningAnswer).one()
+    assert row.source == "ai_draft" and row.answer_value == "I build Python services."
+    # Approving (the app saves it as the candidate's own answer) releases it for every later form.
+    row.source = "user_verified"
+    assert bf.free_text_answer(s, cand, job, "Why this role?") == "I build Python services."
 
     assert bf.free_text_answer(s, cand, job, "Do you require visa sponsorship?") is None
     monkeypatch.setattr(provider, "try_complete_llm", lambda **kw: {"status": "blocked"})

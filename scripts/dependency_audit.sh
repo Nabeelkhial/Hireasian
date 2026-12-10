@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FAILED=0
 RAN=0
 
-echo "== HireAsian dependency audit =="
+echo "== OpenJobClaw dependency audit =="
 
 if command -v uv >/dev/null 2>&1; then
   RAN=1

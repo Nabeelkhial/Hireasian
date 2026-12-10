@@ -1,0 +1,6 @@
+root = Screen([actions, body], "Notifications")
+n = Query("notifications", {}, {rows: [], unread: 0})
+markAll = Mutation("mark_all_read", {})
+actions = n.unread > 0 ? Buttons([Button("Mark all read", Action([@Run(markAll), @Run(n)]), "ghost")]) : null
+body = @Count(n.rows) > 0 ? List(@Each(n.rows, "r", Row(r.title, r.subtitle, null, r.unread ? "bell" : "check"))) : empty
+empty = Empty("empty", "You're all caught up", "New matches, replies and reminders will show up here.")

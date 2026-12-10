@@ -26,6 +26,12 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             status_code = response.status_code
             response.headers["X-Request-Id"] = request_id
             return response
+        except Exception:
+            # Tie the traceback to the request id a user or support sees.
+            logger.exception(json.dumps({"msg": "unhandled_error", "request_id": request_id,
+                                         "method": request.method, "path": request.url.path},
+                                        separators=(",", ":")))
+            raise
         finally:
             duration_ms = round((time.perf_counter() - started) * 1000, 2)
             logger.info(

@@ -1,4 +1,4 @@
-"""In-platform HireAsian employer job adapter (controlled E2E path)."""
+"""In-platform OpenJobClaw employer job adapter (controlled E2E path)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class HireAsianInPlatformAdapter:
             submission=True,
             confirmation=True,
             auth="candidate_session",
-            notes="Employer-owned HireAsian jobs only",
+            notes="Employer-owned OpenJobClaw jobs only",
         )
 
     def supports(self, job: Any) -> bool:
@@ -72,7 +72,7 @@ class HireAsianInPlatformAdapter:
                 ok=False,
                 confirmation="unknown",
                 error_class="permanent",
-                detail="Job not eligible for HireAsian in-platform submit",
+                detail="Job not eligible for OpenJobClaw in-platform submit",
             )
 
         candidate_id = payload.get("candidate_id")
@@ -125,7 +125,7 @@ class HireAsianInPlatformAdapter:
                 ats_application_id=row.id,
                 from_stage=None,
                 to_stage="applied",
-                note="Submitted via HireAsian in-platform adapter",
+                note="Submitted via OpenJobClaw in-platform adapter",
             )
         )
         emit_marketplace_event(

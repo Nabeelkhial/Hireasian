@@ -47,7 +47,7 @@ def _build_package(payload: dict[str, Any]) -> dict[str, Any]:
     cover = (
         f"I am applying for {title} at {company}. "
         f"My background includes {lead}. "
-        f"I would welcome the chance to contribute — every claim here is on my HireAsian profile."
+        f"I would welcome the chance to contribute — every claim here is on my OpenJobClaw profile."
     )
     if len(cover) > 600:
         cover = cover[:597] + "..."

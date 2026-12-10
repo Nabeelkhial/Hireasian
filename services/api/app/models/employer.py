@@ -28,9 +28,11 @@ ORG_VERIFICATION = frozenset({"unverified", "pending", "verified", "rejected"})
 
 class EmployerUser(Base):
     __tablename__ = "employer_users"
+    # Migrations made a named UNIQUE constraint plus a plain index; declare both as they exist.
+    __table_args__ = (UniqueConstraint("email", name="employer_users_email_key"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     first: Mapped[str] = mapped_column(String(128), nullable=False, default="")
     last: Mapped[str] = mapped_column(String(128), nullable=False, default="")
@@ -112,6 +114,7 @@ class OrganizationMembership(Base):
 class OrganizationInvite(Base):
     __tablename__ = "organization_invites"
     __table_args__ = (
+        UniqueConstraint("token", name="organization_invites_token_key"),
         UniqueConstraint("organization_id", "email", name="uq_org_invite_email"),
     )
 
@@ -124,7 +127,7 @@ class OrganizationInvite(Base):
     )
     email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
     role: Mapped[str] = mapped_column(String(32), nullable=False, default="recruiter")
-    token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    token: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     invited_by_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("employer_users.id", ondelete="SET NULL"), nullable=True
     )

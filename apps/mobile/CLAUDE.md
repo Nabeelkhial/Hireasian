@@ -1,4 +1,4 @@
-You are building HireAsian, an Expo (SDK 58) + expo-router mobile app in apps/mobile.
+You are building OpenJobClaw, an Expo (SDK 58) + expo-router mobile app in apps/mobile.
 
 Rules:
 1. Reuse before writing: components/ui (Button, Icon, ScoreRing, MatchPill, StatusPill, SegmentedControl, DataState,

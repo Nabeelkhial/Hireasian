@@ -33,12 +33,12 @@ def test_import_registry_activates_only_schedulable_and_is_idempotent(tmp_path):
     session = _session()
 
     stats = import_registry(session, src, activate=True)
-    assert stats == {"created": 3, "skipped": 0, "invalid": 2, "active": 2}
+    assert stats == {"created": 3, "skipped": 0, "invalid": 2, "active": 3}
 
     boards = {b.board_identifier: b for b in session.scalars(select(CompanyBoard))}
     assert boards["vercel"].is_active and boards["vercel"].next_sync_at is not None
     assert boards["vercel"].metadata_json["source"] == "community"
-    assert not boards["vercel@eu"].is_active  # adapter reads US host only
+    assert boards["vercel@eu"].is_active  # EU boards are served by the same Greenhouse API
     assert boards["nvidia/wd5/Site"].is_active  # native Workday adapter
 
     again = import_registry(session, src, activate=True)

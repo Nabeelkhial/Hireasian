@@ -1,10 +1,10 @@
 # Override: maestro test -e APP_ID=... -e APP_MODE=expogo|standalone ...
-# standalone (default): release/e2e APK com.hireasian.candidate — no Metro.
+# standalone (default): release/e2e APK org.openjobclaw.app — no Metro.
 # expogo: Expo Go + EXPO_URL (adb reverse Metro → 127.0.0.1).
 # Authenticated flows 02–04 need a seeded resume_ready candidate:
 #   -e BETA_CANDIDATE_EMAIL=... -e BETA_CANDIDATE_PASSWORD=...
 env:
-  APP_ID: com.hireasian.candidate
+  APP_ID: org.openjobclaw.app
   APP_MODE: standalone
   API_URL: http://127.0.0.1:8000
   EXPO_URL: exp://127.0.0.1:8082

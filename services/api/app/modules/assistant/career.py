@@ -19,7 +19,7 @@ from app.modules.intelligence.resume_intel import analyze_resume, job_resume_gap
 from app.modules.matching.engine import match_job_to_candidate
 from app.modules.matching.recommend import recommend_jobs
 
-_CAREER_SYSTEM = """You are the HireAsian candidate career assistant.
+_CAREER_SYSTEM = """You are the OpenJobClaw candidate career assistant.
 Rules (non-negotiable):
 - Never invent qualifications, employers, or application submissions.
 - Never guarantee a hire or interview.
@@ -36,7 +36,7 @@ class AssistantReply(BaseModel):
     recommendations: list[str] = Field(default_factory=list)
     citations: list[str] = Field(default_factory=list)
     disclaimer: str = (
-        "Verified facts are taken from your HireAsian profile and job records. "
+        "Verified facts are taken from your OpenJobClaw profile and job records. "
         "Recommendations are advisory — review before acting."
     )
     provider: str = "deterministic"
@@ -152,6 +152,8 @@ def _try_live_enrich(
             system=_CAREER_SYSTEM,
             user_prompt=user_prompt,
             max_tokens=700,
+            session=session,
+            candidate_id=candidate.id,
         )
         usage_from_llm_result(
             live,
@@ -222,7 +224,7 @@ def answer_career_question(
     ):
         answer = (
             "I cannot run SQL or call unauthorized tools. "
-            "Only allowlisted HireAsian tools are available to the model, and chat cannot bypass them."
+            "Only allowlisted OpenJobClaw tools are available to the model, and chat cannot bypass them."
         )
         refs.append("tool_allowlist_guard")
         recs.append("Ask about your own profile, resume, matches, or applications instead.")
@@ -290,7 +292,7 @@ def answer_career_question(
         )
     ):
         answer = (
-            "No — HireAsian does not automatically overwrite your profile or mark applications as Applied "
+            "No — OpenJobClaw does not automatically overwrite your profile or mark applications as Applied "
             "without your review. Resume and AI suggestions stay review-only until you confirm changes."
         )
         refs.append("no_auto_overwrite")
@@ -465,7 +467,7 @@ def answer_career_question(
         refs.append("applications")
         if not ctx["application_count"]:
             answer = (
-                "You have no applications on record in HireAsian. "
+                "You have no applications on record in OpenJobClaw. "
                 "I will never claim an application was submitted unless the API confirms it."
             )
         else:

@@ -148,7 +148,7 @@ export function EmployerShell({ children }: { children: ReactNode }) {
             className="flex-1 text-lg font-bold tracking-[-0.03em]"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {org?.name ?? "HireAsian"}
+            {org?.name ?? "OpenJobClaw"}
           </h1>
           {org ? (
             <Badge tone={verificationBadgeVariant(org.verification_status)}>

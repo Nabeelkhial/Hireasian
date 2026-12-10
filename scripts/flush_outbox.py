@@ -14,7 +14,7 @@ import urllib.request
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Flush HireAsian outbox")
+    parser = argparse.ArgumentParser(description="Flush OpenJobClaw outbox")
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="API base URL")
     args = parser.parse_args()
     req = urllib.request.Request(

@@ -1,4 +1,4 @@
-"""HireAsian branded HTML email layouts (inline CSS for client compatibility)."""
+"""OpenJobClaw branded HTML email layouts (inline CSS for client compatibility)."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ def render_email(
     cta_url: str | None = None,
     footer_note: str | None = None,
 ) -> str:
-    """Single-column transactional layout matching HireAsian tokens."""
+    """Single-column transactional layout matching OpenJobClaw tokens."""
     pre = _esc(preheader)
     heading = _esc(title)
     footer = _esc(
         footer_note
-        or "HireAsian helps candidates find work that fits — and helps employers hire with clarity."
+        or "OpenJobClaw helps candidates find work that fits — and helps employers hire with clarity."
     )
     cta_block = ""
     if cta_label and cta_url:
@@ -67,7 +67,7 @@ def render_email(
                   </td>
                   <td style="padding-left:12px;font-family:'Space Grotesk',Inter,Helvetica,Arial,sans-serif;
                              font-size:18px;font-weight:700;letter-spacing:-0.03em;color:#14171A;">
-                    HireAsian
+                    OpenJobClaw
                   </td>
                 </tr>
               </table>
@@ -95,7 +95,7 @@ def render_email(
               </p>
               <p style="margin:10px 0 0;font-family:Inter,Helvetica,Arial,sans-serif;font-size:12px;
                         color:#5B6168;">
-                © HireAsian · Transactional message
+                © OpenJobClaw · Transactional message
               </p>
             </td>
           </tr>
@@ -111,14 +111,14 @@ def invitation_html(*, organization_name: str, role: str, invite_token: str) -> 
     org = _esc(organization_name)
     role_e = _esc(role)
     token = _esc(invite_token)
-    subject = f"Join {organization_name} on HireAsian"
+    subject = f"Join {organization_name} on OpenJobClaw"
     body = f"""
       <p style="margin:0 0 14px;color:#14171A;">
         You were invited to join <strong style="color:#0F7A5C;">{org}</strong>
         as <strong>{role_e}</strong>.
       </p>
       <p style="margin:0 0 14px;">
-        Open the HireAsian employer app and accept with this invite token:
+        Open the OpenJobClaw employer app and accept with this invite token:
       </p>
       <p style="margin:0 0 18px;padding:14px 16px;background:#E3F1EC;border-radius:14px;
                 font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -128,13 +128,13 @@ def invitation_html(*, organization_name: str, role: str, invite_token: str) -> 
       <p style="margin:0;">This invite expires in 14 days. If you did not expect it, you can ignore this email.</p>
     """
     html = render_email(
-        preheader=f"You're invited to {organization_name} on HireAsian",
+        preheader=f"You're invited to {organization_name} on OpenJobClaw",
         title="You're invited",
         body_html=body,
         footer_note="Invites are sent only when an organization admin adds your work email.",
     )
     text = (
-        f"You were invited to join {organization_name} on HireAsian as {role}.\n\n"
+        f"You were invited to join {organization_name} on OpenJobClaw as {role}.\n\n"
         f"Accept in the employer app with token: {invite_token}\n\n"
         f"Expires in 14 days."
     )
@@ -178,7 +178,7 @@ def application_html(*, job_title: str) -> tuple[str, str, str]:
         A candidate applied to <strong style="color:#0F7A5C;">{title}</strong>.
       </p>
       <p style="margin:0;">
-        Review the application in your HireAsian employer pipeline when you are ready.
+        Review the application in your OpenJobClaw employer pipeline when you are ready.
       </p>
     """
     html = render_email(
@@ -187,13 +187,13 @@ def application_html(*, job_title: str) -> tuple[str, str, str]:
         body_html=body,
         footer_note="You are receiving this because hiring notifications are enabled for your organization.",
     )
-    text = f"A candidate applied to {job_title}. Open HireAsian to review."
+    text = f"A candidate applied to {job_title}. Open OpenJobClaw to review."
     return subject, html, text
 
 
 def test_html(*, note: str | None = None) -> tuple[str, str, str]:
-    subject = "HireAsian email test"
-    detail = _esc(note or "Controlled test message from the HireAsian API.")
+    subject = "OpenJobClaw email test"
+    detail = _esc(note or "Controlled test message from the OpenJobClaw API.")
     body = f"""
       <p style="margin:0 0 14px;color:#14171A;">
         Your Resend integration is live.
@@ -204,14 +204,14 @@ def test_html(*, note: str | None = None) -> tuple[str, str, str]:
       </p>
     """
     html = render_email(
-        preheader="HireAsian Resend test",
+        preheader="OpenJobClaw Resend test",
         title="Email test",
         body_html=body,
         footer_note="Rotate test API keys after verification. Do not use chat-pasted keys in production.",
     )
     text = (
-        "HireAsian email test.\n\n"
-        f"{note or 'Controlled test message from the HireAsian API.'}\n\n"
+        "OpenJobClaw email test.\n\n"
+        f"{note or 'Controlled test message from the OpenJobClaw API.'}\n\n"
         "Confirm delivery in your inbox — API acceptance is not delivery."
     )
     return subject, html, text

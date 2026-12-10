@@ -38,4 +38,10 @@ SUPPORTED_PROVIDERS = (
     "icims",
     "jobvite",
     "personio",
+    "recruitee",
+    "breezy",
+    "pinpoint",
+    "rippling",
+    "teamtailor",
+    "jazzhr",
 )

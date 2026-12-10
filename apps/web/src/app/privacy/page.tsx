@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <main className="mx-auto min-h-screen max-w-2xl px-6 py-12">
       <p className="text-sm text-[color:var(--color-muted)]">
         <Link href="/" className="underline-offset-2 hover:underline">
-          HireAsian
+          OpenJobClaw
         </Link>
       </p>
       <h1
@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       </p>
       <div className="mt-8 space-y-4 text-[15px] leading-relaxed text-[color:var(--color-ink)]">
         <p>
-          HireAsian is a global jobs and hiring platform. We process account,
+          OpenJobClaw is a global jobs and hiring platform. We process account,
           profile, resume, and application data to operate matching and hiring
           workflows.
         </p>

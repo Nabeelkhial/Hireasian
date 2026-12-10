@@ -22,3 +22,11 @@ def test_capture_scrubs_pii_keys(caplog):
     assert "secret@example.com" not in blob
     assert "Ada" not in blob
     assert "job_id" in blob or "abc" in blob
+
+
+def test_scrub_blocks_key_parts_and_email_values():
+    from app.modules.analytics import scrub
+
+    out = scrub({"candidate_email": "a", "access_token": "t", "first_name": "Ada", "phone": "1",
+                 "device_id": "ada@example.com", "job_id": "j1", "decision": "interested"})
+    assert out == {"job_id": "j1", "decision": "interested"}

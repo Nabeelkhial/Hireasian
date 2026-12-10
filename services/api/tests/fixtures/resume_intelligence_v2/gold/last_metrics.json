@@ -19,8 +19,8 @@
   "rq_prestige_invariant": true,
   "rq_stuffing_resistant": true,
   "rq_improves_with_evidence": true,
-  "latency_total_s": 0.092,
-  "latency_per_case_ms": 0.77,
+  "latency_total_s": 0.105,
+  "latency_per_case_ms": 0.87,
   "by_family": {
     "customer_support": {
       "precision": 1.0,

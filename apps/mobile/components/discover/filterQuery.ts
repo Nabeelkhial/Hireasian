@@ -67,3 +67,18 @@ export function filtersToQuery(f: DiscoverFilterState, opts: { limit?: number; n
 export function countActiveFilters(f: DiscoverFilterState): number {
   return Object.entries(f).filter(([k, v]) => k !== "sort" && String(v).trim()).length;
 }
+
+export type ResumePreset = { label: string; patch: Partial<DiscoverFilterState> };
+type Me = { profile?: { country_code?: string; skills?: unknown } | null; suggested_country_code?: string | null };
+
+/** One-tap filters from what the resume already says, so nobody types their own country or skills. */
+export function resumePresets(me: Me | null | undefined): ResumePreset[] {
+  const out: ResumePreset[] = [{ label: "Remote", patch: { workplace_type: "remote" } }];
+  const cc = (me?.profile?.country_code || me?.suggested_country_code || "").toUpperCase();
+  if (/^[A-Z]{2}$/.test(cc)) out.push({ label: `In ${cc}`, patch: { country_code: cc } });
+  const skills = Array.isArray(me?.profile?.skills)
+    ? (me!.profile!.skills as unknown[]).filter((x): x is string => typeof x === "string" && x.trim() !== "").slice(0, 3)
+    : [];
+  if (skills.length) out.push({ label: "My top skills", patch: { skills: skills.join(",") } });
+  return out;
+}

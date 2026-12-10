@@ -1,4 +1,4 @@
-"""HireAsian-native skill taxonomy seed + mapping contracts.
+"""OpenJobClaw-native skill taxonomy seed + mapping contracts.
 
 ESCO / O*NET: adapter fields present; no runtime API; no dataset import in Step 3.
 Attribution strings reserved for when packs are loaded.
@@ -387,7 +387,7 @@ def taxonomy_meta() -> dict[str, Any]:
         "esco_version": TAXONOMY_ESCO_VERSION,
         "onet_version": TAXONOMY_ONET_VERSION,
         "attribution": {
-            "hireasian_native": "HireAsian canonical skill pack (native).",
+            "hireasian_native": "OpenJobClaw canonical skill pack (native).",
             "esco": (
                 "This service uses the ESCO classification of the European Commission."
                 if TAXONOMY_ESCO_VERSION

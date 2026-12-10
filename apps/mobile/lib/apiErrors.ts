@@ -2,11 +2,12 @@ import { isLikelyOfflineError } from "./network";
 
 /** Calm, human copy for auth / AI rate limits — never dump raw HTTP text. */
 export const RATE_LIMIT_USER_MESSAGE =
-  "Too many attempts — wait a moment and try again";
+  "Too many attempts. Wait a moment and try again";
 
 type ErrorLike = {
   status?: number;
   message?: string;
+  requestId?: string;
 };
 
 export const OFFLINE_USER_MESSAGE = "You're offline. Check your connection and try again.";
@@ -24,6 +25,8 @@ export function userFacingApiError(
     if (e.status === 429) return RATE_LIMIT_USER_MESSAGE;
     const msg = (e.message || "").trim();
     if (e.status !== undefined && e.status >= 400 && e.status < 500 && msg && !/^HTTP \d+/i.test(msg)) return msg;
+    // Server faults carry a short reference support can find in the API log.
+    if (e.status !== undefined && e.status >= 500 && e.requestId) return `${fallback} (ref ${e.requestId.slice(0, 8)})`;
     return fallback;
   }
   if (isLikelyOfflineError(err)) return OFFLINE_USER_MESSAGE;

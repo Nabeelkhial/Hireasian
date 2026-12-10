@@ -1,4 +1,5 @@
 import { ON_DARK } from "@/components/dashboard/Dashboard";
+import { DataState } from "@/components/ui/DataState";
 import { userFacingApiError } from "@/lib/apiErrors";
 import { EnterUp } from "@/components/job/EnterUp";
 import { apiPost } from "@/lib/api";
@@ -44,12 +45,12 @@ const FEATURES = [
     body: "Up to 10 applications a day on every plan",
   },
   {
-    title: "Assisted apply — you press submit",
+    title: "Assisted apply: you press submit",
     body: "We prefill; you confirm. No bots, no CAPTCHA solving.",
   },
   {
     title: "Fit scores you can explain",
-    body: "Skills, experience, salary, industry, logistics — never a chance of being hired",
+    body: "Skills, experience, salary, industry, logistics. A fit score, not a hiring prediction",
   },
 ] as const;
 
@@ -251,6 +252,23 @@ export default function PaywallScreen() {
 
   const purchasesLive = purchasesAvailable();
 
+  // Free launch: nothing to buy. Say so plainly instead of showing plans and prices.
+  if (candidate?.free_launch) {
+    const cap = candidate.applications_daily_cap || 10;
+    return (
+      <View testID="paywall-screen" style={[styles.screen, { paddingTop: insets.top }]}>
+        <DataState
+          fill
+          kind="info"
+          title="OpenJobClaw is free right now"
+          body={`Every feature is included: matches, fit scores, tailored resumes, interview practice and up to ${cap} applications a day. No card, no trial.`}
+          actionLabel="Back to jobs"
+          onAction={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
+        />
+      </View>
+    );
+  }
+
   return (
     <View testID="paywall-screen" style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollOuter} showsVerticalScrollIndicator={false}>
@@ -270,7 +288,7 @@ export default function PaywallScreen() {
             </Pressable>
           </View>
           <EnterUp>
-            <Text style={styles.kicker}>HireAsian Plus</Text>
+            <Text style={styles.kicker}>OpenJobClaw Plus</Text>
             <Text style={styles.headline}>Land the role.{"\n"}Ten tailored applications a day.</Text>
           </EnterUp>
           <EnterUp delayMs={90} style={styles.heroPrice}>
@@ -429,7 +447,7 @@ const makeStyles = (theme: ThemeColors) =>
     },
     planNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     saveBadge: {
-      fontSize: 11,
+      fontSize: fontSizes.label,
       fontWeight: "700",
       color: theme.surface,
       backgroundColor: theme.jade,
@@ -439,7 +457,7 @@ const makeStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     planPriceCol: { alignItems: "flex-end" },
-    planPer: { fontSize: 11, color: theme.muted },
+    planPer: { fontSize: fontSizes.label, color: theme.muted },
     planMore: { marginTop: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
     planMoreText: { fontSize: fontSizes.small, lineHeight: 19, color: theme.ink },
     planHeadCopy: { flex: 1, gap: 4 },

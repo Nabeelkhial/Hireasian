@@ -455,7 +455,7 @@ export default function AtsReviewPage() {
             Interviews
           </h2>
           <p className="mt-1 text-[length:var(--fontSize-small)] text-[color:var(--color-muted)]">
-            Stored in HireAsian only. Calendar invitations are not emailed without a configured provider.
+            Stored in OpenJobClaw only. Calendar invitations are not emailed without a configured provider.
           </p>
         </div>
 

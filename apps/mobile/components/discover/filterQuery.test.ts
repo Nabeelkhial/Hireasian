@@ -15,3 +15,16 @@ describe("filtersToQuery", () => {
     expect(countActiveFilters({ ...EMPTY_FILTERS, q: "x", sort: "fit" })).toBe(1);
   });
 });
+
+describe("resumePresets", () => {
+  it("builds remote, country and top-3-skills presets from the profile", async () => {
+    const { resumePresets } = await import("./filterQuery");
+    expect(resumePresets({ profile: { country_code: "pk", skills: ["Python", "SQL", "React", "Go"] } })).toEqual([
+      { label: "Remote", patch: { workplace_type: "remote" } },
+      { label: "In PK", patch: { country_code: "PK" } },
+      { label: "My top skills", patch: { skills: "Python,SQL,React" } },
+    ]);
+    expect(resumePresets({ profile: {}, suggested_country_code: "SG" }).map((p) => p.label)).toEqual(["Remote", "In SG"]);
+    expect(resumePresets(null).map((p) => p.label)).toEqual(["Remote"]);
+  });
+});

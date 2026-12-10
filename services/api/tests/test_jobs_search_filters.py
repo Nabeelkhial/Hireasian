@@ -221,3 +221,37 @@ def test_related_jobs(monkeypatch):
     r = client.get(f"/api/v1/jobs/{a}/related")
     assert r.status_code == 200
     assert r.json()["meta"]["count"] >= 1
+
+
+def test_related_jobs_only_suggest_roles_open_to_the_candidates_country(monkeypatch):
+    from app.api.v1.jobs import related_jobs
+    from app.models import Candidate
+
+    _force_postgres(monkeypatch)
+    _clear()
+    us_only = _add(title="Remote US", workplace_type="remote", country_code="US", skills=["python"])
+    _add(title="Remote US 2", workplace_type="remote", country_code="US", skills=["python"])
+    _add(title="Remote anywhere", workplace_type="remote", skills=["python"])
+    _add(title="Lahore", country_code="PK", skills=["python"])
+    session = TestingSession()
+    for j in session.scalars(select(Job).where(Job.title.like("Remote US%"))):
+        j.eligible_countries = ["US"]
+    session.commit()
+    me = Candidate(id=uuid.uuid4(), auth_sub="x", email="pk@example.com", country="", profile={"country_code": "PK"})
+    titles = {j.title for j in related_jobs(us_only, session=session, candidate=me, limit=5).data}
+    anon = {j.title for j in related_jobs(us_only, session=session, candidate=None, limit=5).data}
+    session.close()
+    assert titles == {"Remote anywhere", "Lahore"}
+    assert "Remote US 2" in anon  # no candidate country: unchanged behaviour
+
+
+def test_skill_aliases_fold_into_one_requirement():
+    from types import SimpleNamespace
+
+    from app.modules.matching.engine import _has_evidence, _job_required_skills
+
+    job = SimpleNamespace(skills=["go", "golang", "postgres", "postgresql", "k8s"])
+    assert _job_required_skills(job) == ["go", "postgres", "kubernetes"]
+    assert _has_evidence("go", "Golang\nSQL", "")
+    assert _has_evidence("kubernetes", "k8s", "")
+    assert not _has_evidence("go", "", "Owned the go-to-market plan")

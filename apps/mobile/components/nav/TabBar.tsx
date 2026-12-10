@@ -2,6 +2,7 @@ import { PressScale } from "@/components/motion/PressScale";
 import * as Haptics from "expo-haptics";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { useThemeColors } from "@/lib/theme/colors";
+import { fontSizes } from "@/lib/theme/type";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
@@ -102,7 +103,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               style={styles.item}
             >
               <TabIcon name={route.name as IconName} filled={focused} color={color} />
-              <Text numberOfLines={1} style={[styles.label, { color }]}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color }]}>
                 {label}
               </Text>
             </PressScale>
@@ -130,5 +131,6 @@ const styles = StyleSheet.create({
   pill: { position: "absolute", top: PAD, bottom: PAD, left: PAD, borderRadius: 26, backgroundColor: "#0F7A5C" },
   cell: { flex: 1 },
   item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
-  label: { fontFamily: "Inter_600SemiBold", fontSize: 11, fontWeight: "600" },
+  // Fixed 64pt bar: capped like iOS tab bars; body text elsewhere scales fully.
+  label: { fontFamily: "Inter_600SemiBold", fontSize: fontSizes.label, fontWeight: "600" },
 });

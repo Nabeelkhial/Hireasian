@@ -326,7 +326,7 @@ export const PRODUCT_VALUE_PROPS = [
   },
   {
     title: "You approve every application",
-    body: "AI can draft materials, but HireAsian never marks Applied until you confirm or a confirmation email arrives.",
+    body: "AI can draft materials, but OpenJobClaw never marks Applied until you confirm or a confirmation email arrives.",
   },
   {
     title: "Your answers stay yours",
